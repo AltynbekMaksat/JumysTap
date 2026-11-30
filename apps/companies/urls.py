@@ -17,7 +17,7 @@ urlpatterns = [
         CompanyReviewListCreateView.as_view(),
     ),
     path(
-        "<int:company_id>/reviews.<int:review_id>/",
+        "<int:company_id>/reviews/<int:review_id>/",
         CompanyReviewDetailView.as_view(),
     ),
     path(
