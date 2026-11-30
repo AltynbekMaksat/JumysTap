@@ -73,13 +73,14 @@ class JobSeekerProfileSerializer(serializers.ModelSerializer):
             "id",
             "user",
             "phone",
-            "city",
+            "location",
             "bio",
             "created_at",
+            "updated_at",
         )
         read_only_fields = (
             "id",
             "user",
             "created_at",
+            "updated_at",
         )
-
