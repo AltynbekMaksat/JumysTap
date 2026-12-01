@@ -1,7 +1,13 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin, TabularInline
 
-from .models import Company, CompanyTranslation, Review
+from .models import (
+    Company,
+    CompanyNotificationLog,
+    CompanyTranslation,
+    CompanyVerification,
+    Review,
+)
 
 
 class CompanyTranslationInline(TabularInline):
@@ -20,3 +26,33 @@ class CompanyAdmin(ModelAdmin):
 class ReviewAdmin(ModelAdmin):
     list_display = ("id", "company", "user", "rating", "created_at")
     list_filter = ("rating",)
+
+@admin.register(CompanyVerification)
+class CompanyVerificationAdmin(ModelAdmin):
+    list_display = (
+        "id",
+        "company",
+        "status",
+        "updated_at",
+    )
+    list_filter = ("status",)
+
+
+@admin.register(CompanyNotificationLog)
+class CompanyNotificationLogAdmin(ModelAdmin):
+    list_display = (
+        "event_key",
+        "recipient",
+        "created_at",
+    )
+    readonly_fields = (
+        "event_key",
+        "recipient",
+        "created_at",
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
