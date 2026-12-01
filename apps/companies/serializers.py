@@ -25,6 +25,25 @@ class CompanySerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
+    def validate_name(self, value: str) -> str:
+        value = value.strip()
+
+        if len(value) < 2:
+            raise serializers.ValidationError(
+                "Company name must contain at least 2 characters."
+            )
+        
+        return value
+    
+    def validate_industry(self, value: str) -> str:
+        value = value.strip()
+
+        if not value:
+            raise serializers.ValidationError(
+                "Industry cannot be empty."
+            )
+        
+        return value
 
 class ReviewSerializer(serializers.ModelSerializer):
     class Meta:
@@ -45,3 +64,21 @@ class ReviewSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+    def validate_comment(self, value: str) -> str:
+        value = value.strip()
+
+        if not value:
+            raise serializers.ValidationError(
+                "Review comment cannot be empty."
+            )
+        
+        return value
+    
+    def validate_rating(self, value: int) -> int:
+        if not 1 <= value <= 5:
+            raise serializers.ValidationError(
+                "Rating must be between 1 and 5."
+            )
+        
+        return value
