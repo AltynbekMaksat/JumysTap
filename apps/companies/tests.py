@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
-from django.test import SimpleTestCase
+from django.core.cache import cache
+from django.test import SimpleTestCase, override_settings
 from django.urls import resolve
 from rest_framework.test import APITestCase
 
@@ -25,7 +26,19 @@ class CompaniesURLTests(SimpleTestCase):
         )
 
 
+@override_settings(
+    CACHES={
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "companies-tests",
+        }
+    }
+)
 class CompanyReviewCRUDTests(APITestCase):
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+
     @classmethod
     def setUpTestData(cls) -> None:
         User = get_user_model()
@@ -317,6 +330,8 @@ class CompanyReviewCRUDTests(APITestCase):
         )
 
     def test_company_translation_fallback(self) -> None:
+        cache.clear()
+
         response = self.client.get(
             f"/api/companies/{self.company.id}/",
             HTTP_ACCEPT_LANGUAGE="ru",

@@ -172,3 +172,14 @@ CELERY_BEAT_SCHEDULE = {
 
 DEFAULT_FROM_EMAIL = "noreply@jumystap.local"
 
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": "redis://127.0.0.1:6379/1",
+        "TIMEOUT": 300,
+        "KEY_PREFIX": "jumystap",
+    }
+}
+
+COMPANY_CACHE_TIMEOUT = 300
+COMPANY_REVIEW_CACHE_TIMEOUT =120
