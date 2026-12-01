@@ -1,12 +1,10 @@
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase
 from django.urls import resolve
-
 from rest_framework.test import APITestCase
 
-from.models import Company, Review
-
-from .views import CompanyReviewListCreateView, CompanyViewSet, CompanyReviewDetailView
+from .models import Company, Review
+from .views import CompanyReviewDetailView, CompanyReviewListCreateView, CompanyViewSet
 
 
 class CompaniesURLTests(SimpleTestCase):
@@ -25,6 +23,7 @@ class CompaniesURLTests(SimpleTestCase):
             match.func.view_class,
             CompanyReviewDetailView,
         )
+
 
 class CompanyReviewCRUDTests(APITestCase):
     @classmethod
@@ -109,9 +108,7 @@ class CompanyReviewCRUDTests(APITestCase):
         response = self.client.delete(url)
 
         self.assertEqual(response.status_code, 204)
-        self.assertFalse(
-            Company.objects.filter(id=self.company.id).exists()
-        )
+        self.assertFalse(Company.objects.filter(id=self.company.id).exists())
 
     def test_other_employer_cannot_update_company(self) -> None:
         self.client.force_authenticate(user=self.other_employer)
@@ -146,7 +143,6 @@ class CompanyReviewCRUDTests(APITestCase):
 
         self.assertEqual(review.rating, 5)
 
-
     def test_review_list(self) -> None:
         Review.objects.create(
             company=self.company,
@@ -158,7 +154,6 @@ class CompanyReviewCRUDTests(APITestCase):
         url = f"/api/companies/{self.company.id}/reviews/"
         response = self.client.get(url)
 
-
         self.assertEqual(response.status_code, 200)
 
     def test_review_detail(self) -> None:
@@ -169,15 +164,11 @@ class CompanyReviewCRUDTests(APITestCase):
             comment="Good company",
         )
 
-        url = (
-            f"/api/companies/{self.company.id}/"
-            f"reviews/{review.id}/"
-        )
+        url = f"/api/companies/{self.company.id}/reviews/{review.id}/"
 
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, 200)
-
 
     def test_review_update(self) -> None:
         review = Review.objects.create(
@@ -189,10 +180,7 @@ class CompanyReviewCRUDTests(APITestCase):
 
         self.client.force_authenticate(user=self.reviewer)
 
-        url = (
-            f"/api/companies/{self.company.id}/"
-            f"reviews/{review.id}/"
-        )
+        url = f"/api/companies/{self.company.id}/reviews/{review.id}/"
 
         response = self.client.patch(
             url,
@@ -204,7 +192,6 @@ class CompanyReviewCRUDTests(APITestCase):
         review.refresh_from_db()
         self.assertEqual(review.rating, 5)
 
-
     def test_review_delete(self) -> None:
         review = Review.objects.create(
             company=self.company,
@@ -215,18 +202,13 @@ class CompanyReviewCRUDTests(APITestCase):
 
         self.client.force_authenticate(user=self.reviewer)
 
-        url = (
-            f"/api/companies/{self.company.id}/"
-            f"reviews/{review.id}/"
-        )
+        url = f"/api/companies/{self.company.id}/reviews/{review.id}/"
 
         response = self.client.delete(url)
 
         self.assertEqual(response.status_code, 204)
 
-        self.assertFalse(
-            Review.objects.filter(id=review.id).exists()
-        )
+        self.assertFalse(Review.objects.filter(id=review.id).exists())
 
     def test_review_invalid_rating(self) -> None:
         self.client.force_authenticate(user=self.reviewer)
@@ -234,7 +216,7 @@ class CompanyReviewCRUDTests(APITestCase):
         url = f"/api/companies/{self.company.id}/reviews/"
 
         response = self.client.post(
-            url, 
+            url,
             {
                 "rating": 10,
                 "comment": "Invalid rating",
@@ -242,3 +224,54 @@ class CompanyReviewCRUDTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, 400)
+
+    def test_staff_can_update_company(self) -> None:
+        self.other_employer.is_staff = True
+        self.other_employer.save()
+
+        self.client.force_authenticate(user=self.other_employer)
+
+        response = self.client.patch(
+            f"/api/companies/{self.company.id}/",
+            {"name": "Admin Updated Company"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_staff_can_delete_review(self) -> None:
+        review = Review.objects.create(
+            company=self.company,
+            user=self.reviewer,
+            rating=4,
+            comment="Good company",
+        )
+
+        self.other_employer.is_staff = True
+        self.other_employer.save()
+
+        self.client.force_authenticate(user=self.other_employer)
+
+        response = self.client.delete(
+            f"/api/companies/{self.company.id}/reviews/{review.id}/"
+        )
+
+        self.assertEqual(response.status_code, 204)
+
+        self.assertFalse(Review.objects.filter(pk=review.pk).exists())
+
+    def test_other_user_cannot_edit_review(self) -> None:
+        review = Review.objects.create(
+            company=self.company,
+            user=self.reviewer,
+            rating=4,
+            comment="Good company",
+        )
+
+        self.client.force_authenticate(user=self.other_employer)
+
+        response = self.client.patch(
+            f"/api/companies/{self.company.id}/reviews/{review.id}/",
+            {"rating": 1},
+        )
+
+        self.assertEqual(response.status_code, 403)
