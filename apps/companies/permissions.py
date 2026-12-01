@@ -4,6 +4,8 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
+from .language import translate_message
+
 
 class IsEmployerOrReadOnly(BasePermission):
     message = "Only employers or administrators can create companies."
@@ -11,6 +13,8 @@ class IsEmployerOrReadOnly(BasePermission):
     def has_permission(self, request: Request, view: APIView) -> bool:
         if request.method in SAFE_METHODS:
             return True
+
+        self.message = translate_message(request, "company_employer_only")
 
         user = request.user
 
@@ -26,6 +30,8 @@ class IsCompanyOwnerOrReadOnly(BasePermission):
         if request.method in SAFE_METHODS:
             return True
 
+        self.message = translate_message(request, "company_owner_only")
+
         user = request.user
 
         return bool(
@@ -39,6 +45,8 @@ class IsReviewAuthorOrReadOnly(BasePermission):
     def has_object_permission(self, request: Request, view: APIView, obj: Any) -> bool:
         if request.method in SAFE_METHODS:
             return True
+
+        self.message = translate_message(request, "review_author_only")
 
         user = request.user
 

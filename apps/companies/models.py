@@ -61,3 +61,35 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.company.name} - {self.rating}/5"
+
+
+class CompanyTranslation(models.Model):
+    LANGUAGE_CHOICES = (
+        ("en", "English"),
+        ("ru", "Russian"),
+        ("kk", "Kazakh"),
+    )
+
+    company = models.ForeignKey(
+        Company,
+        on_delete=models.CASCADE,
+        related_name="translations",
+    )
+    language = models.CharField(
+        max_length=2,
+        choices=LANGUAGE_CHOICES,
+    )
+
+    name = models.CharField(max_length=100)
+    description = models.TextField()
+
+    class Meta:
+        constraints: ClassVar[list] = [
+            models.UniqueConstraint(
+                fields=["company", "language"],
+                name="unique_company_translation_language",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.company.name} ({self.language})"

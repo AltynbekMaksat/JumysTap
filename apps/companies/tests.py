@@ -3,7 +3,7 @@ from django.test import SimpleTestCase
 from django.urls import resolve
 from rest_framework.test import APITestCase
 
-from .models import Company, Review
+from .models import Company, CompanyTranslation, Review
 from .views import CompanyReviewDetailView, CompanyReviewListCreateView, CompanyViewSet
 
 
@@ -275,3 +275,95 @@ class CompanyReviewCRUDTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, 403)
+
+    def test_company_russian_translation(self) -> None:
+        CompanyTranslation.objects.create(
+            company=self.company,
+            language="ru",
+            name="Тестовая компания",
+            description="Описание на русском языке",
+        )
+        response = self.client.get(
+            f"/api/companies/{self.company.id}/",
+            HTTP_ACCEPT_LANGUAGE="ru",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data["name"],
+            "Тестовая компания",
+        )
+        self.assertEqual(
+            response.data["description"],
+            "Описание на русском языке",
+        )
+
+    def test_company_kazakh_translation(self) -> None:
+        CompanyTranslation.objects.create(
+            company=self.company,
+            language="kk",
+            name="Сынақ компаниясы",
+            description="Қазақ тіліндегі сипаттама",
+        )
+
+        response = self.client.get(
+            f"/api/companies/{self.company.id}/",
+            HTTP_ACCEPT_LANGUAGE="kk",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data["description"],
+            "Қазақ тіліндегі сипаттама",
+        )
+
+    def test_company_translation_fallback(self) -> None:
+        response = self.client.get(
+            f"/api/companies/{self.company.id}/",
+            HTTP_ACCEPT_LANGUAGE="ru",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data["name"],
+            self.company.name,
+        )
+
+    def test_company_validation_message_in_russian(self) -> None:
+        self.client.force_authenticate(user=self.employer)
+
+        response = self.client.post(
+            "/api/companies/",
+            {
+                "name": "A",
+                "description": "Test description",
+                "location": "Almaty",
+                "industry": "IT",
+            },
+            HTTP_ACCEPT_LANGUAGE="ru",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("name", response.data)
+        self.assertIn(
+            "Название компании",
+            str(response.data["name"]),
+        )
+
+    def test_review_validation_message_in_kazakh(self) -> None:
+        self.client.force_authenticate(user=self.reviewer)
+
+        response = self.client.post(
+            f"/api/companies/{self.company.id}/reviews/",
+            {
+                "rating": 10,
+                "comment": "Test review",
+            },
+            HTTP_ACCEPT_LANGUAGE="kk",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("rating", response.data)
+        self.assertIn(
+            "Баға",
+            str(response.data["rating"]),
+        )

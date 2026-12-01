@@ -1,15 +1,19 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin, TabularInline
 
-# Register your models here.
-from unfold.admin import ModelAdmin
+from .models import Company, CompanyTranslation, Review
 
-from .models import Company, Review
+
+class CompanyTranslationInline(TabularInline):
+    model = CompanyTranslation
+    extra = 1
 
 
 @admin.register(Company)
 class CompanyAdmin(ModelAdmin):
     list_display = ("id", "name", "owner", "industry", "created_at")
     search_fields = ("name", "location", "industry")
+    inlines = (CompanyTranslationInline,)
 
 
 @admin.register(Review)
