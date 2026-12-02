@@ -15,7 +15,7 @@ APP_HISTORY_STATUS_MAX_LENGTH = 50
 POSITION_MAX_LENGTH = 255
 SKILL_LEVEL_MAX_LENGTH = 255
 LANGUAGE_MAX_LENGTH = 10
-
+EVENT_KEY_MAX_LENGTH = 255 
 class ResumeLanguage(models.TextChoices):
     EN = "en", "English"
     RU = "ru", "Русский"
@@ -312,3 +312,16 @@ class ApplicationStatusHistory(models.Model):
         verbose_name_plural = "Application status history"
     def __str__(self) -> str:
         return f"{self.application_id}: {self.status} by {self.changed_by}"    
+class ApplicationNotificationLog(models.Model):
+    event_key = models.CharField(
+        max_length = EVENT_KEY_MAX_LENGTH,
+        unique = True,
+    )
+    recipient = models.EmailField()
+    created_at = models.DateTimeField(
+        auto_now_add = True,
+    )
+    class Meta:
+        ordering = ["-created_at"]
+    def __str__(self) -> str:
+        return self.event_key

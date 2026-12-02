@@ -1,5 +1,6 @@
-from django.conf import settings
-from django.core.mail import send_mail
+import logging
+
+from django.db import transaction
 from django.utils import translation
 
 from settings.language import user_language
@@ -35,6 +36,7 @@ def build_new_application_message(application):
         vacancy = application.vacancy.title
         subject = t("mail_new_subject", vacancy=vacancy)
         body = t(
+            "mail_new_body",
             name=employer.first_name or employer.username,
             applicant=applicant.get_full_name() or applicant.username,
             vacancy=vacancy,
@@ -43,23 +45,44 @@ def build_new_application_message(application):
     return subject, body
 
 
-def _send(email, subject, body):
-    if not email:
-        return 0
-    return send_mail(
-        subject,
-        body,
-        settings.DEFAULT_FROM_EMAIL,
-        [email],
-        fail_silently=True,
-    )
+def build_reminder_message(employer, applications, hours):
+    with translation.override(user_language(employer)):
+        lines = "\n".join(
+            f"- {app.vacancy.title}: "
+            f"{app.user.get_full_name() or app.user.username} "
+            f"({app.created_at:%d.%m.%Y})"
+            for app in applications
+        )
+        subject = t("mail_reminder_subject", count=len(applications))
+        body = t(
+            "mail_reminder_body",
+            name=employer.first_name or employer.username,
+            hours=hours,
+            lines=lines,
+        )
+    return subject, body
 
 
-def notify_status_change(application, comment=""):
-    subject, body = build_status_message(application, comment)
-    return _send(application.user.email, subject, body)
+logger = logging.getLogger(__name__)
 
 
-def notify_new_application(application):
-    subject, body = build_new_application_message(application)
-    return _send(application.vacancy.company.owner.email, subject, body)
+def _enqueue(task, *args):
+    def send():
+        try:
+            task.delay(*args)
+        except Exception: 
+            logger.exception("Could not enqueue %s%s", task.name, args)
+
+    transaction.on_commit(send)
+
+
+def enqueue_new_application(application):
+    from .tasks import notify_employer_new_application
+
+    _enqueue(notify_employer_new_application, str(application.pk))
+
+
+def enqueue_status_change(history):
+    from .tasks import notify_applicant_status_change
+
+    _enqueue(notify_applicant_status_change, str(history.pk))

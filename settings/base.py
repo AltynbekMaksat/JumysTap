@@ -13,7 +13,7 @@ from multiprocessing.connection import default_family
 from pathlib import Path
 from .conf import SECRET_KEY
 from decouple import config
-
+from celery.schedules import crontab
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -80,6 +80,17 @@ TEMPLATES = [
 WSGI_APPLICATION = 'settings.wsgi.application'
 
 
+CELERY_BEAT_SCHEDULE = {
+        "remind-employers-pending-applications": {
+        "task": (
+            "apps.applications.tasks."
+            "remind_employers_pending_applications"
+        ),
+        "schedule": crontab(hour=9, minute=0),
+    },
+}
+
+
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
@@ -144,4 +155,11 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.SessionAuthentication',
     ]
 }
-
+APPLICATION_CACHE_TIMEOUT = 300
+APPLICATION_REVIEW_REMINDER_HOURS = 24
+APPLICATION_RATE_LIMITS = {
+    "create": (10, 3600),
+    "update": (30, 3600),
+    "status": (60, 3600),
+    "read": (300, 3600),
+}

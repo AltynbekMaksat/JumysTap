@@ -13,6 +13,18 @@ MESSAGES = {
         "ru": "Эту запись нельзя перенести в другое резюме.",
         "kk": "Бұл жазбаны басқа түйіндемеге ауыстыруға болмайды.",
     },
+    "mail_reminder_subject": {
+        "en": "{count} application(s) are waiting for your review",
+        "ru": "Заявок, ожидающих рассмотрения: {count}",
+        "kk": "Қарауды күтіп тұрған өтінімдер: {count}",
+    },
+    "mail_reminder_body": {
+        "en": "Hello, {name}!\n\nThese applications have been waitinig for more "
+            "than {hours} h:\n{lines}\n\nJumysTap",
+        "ru": "Здравствуйте, {name}!\n\nЭти заявки ждут рассмотрения больше ",
+            "чем {hours} ч:\n{lines}\n\nJumysTap"
+        "kk": "Сәлеметсіз бе, {name}!\n\nБұл өтінімдер {hours} сағаттан астам қарауды күтуде:\n{lines}\n\nJumysTap",
+    },
     "skill_name_empty": {
         "en": "Skill name cannot be empty.",
         "ru": "Название навыка не может быть пустым.",
@@ -32,6 +44,11 @@ MESSAGES = {
         "en": "Title cannot be empty.",
         "ru": "Название не может быть пустым.",
         "kk": "Атауы бос болмауы керек.",
+    },
+    "too_many_requests": {
+        "en": "Too many requests. Try again later",
+        "ru": "Слишком много запросов. Попробуйте позже",
+        "kk": "Сұраныстар тым көп. Кейінірек қайталаңыз",
     },
     "invalid_resume_id": {
         "en": "Invalid resume id.",

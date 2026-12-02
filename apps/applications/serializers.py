@@ -2,7 +2,7 @@ from django.db import IntegrityError, transaction
 from rest_framework import serializers
 
 from apps.users.models import Role
-from .notifications import notify_new_application
+from .notifications import enqueue_new_application
 from .services import change_application_status
 
 from .models import (
@@ -101,6 +101,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"vacancy": "You have already applied for this vacancy"}
             )
+        enqueue_new_application(application)
         return application
 
 class ApplicationUpdateSerializer(serializers.ModelSerializer):
