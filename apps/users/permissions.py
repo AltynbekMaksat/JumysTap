@@ -1,10 +1,11 @@
+from django.utils.translation import gettext_lazy as _
 from rest_framework.permissions import BasePermission
 
 from .models import Role
 
 
 class IsJobSeeker(BasePermission):
-    message = "Only job seekers can access this resource."
+    message = _("Only job seekers can access this resource.")
 
     def has_permission(self, request, view) -> bool:
         return (
@@ -14,7 +15,7 @@ class IsJobSeeker(BasePermission):
 
 
 class IsOwnerOrAdmin(BasePermission):
-    message = "You can only access your own resources."
+    message = _("You can only access your own resources.")
 
     def has_permission(self, request, view) -> bool:
         return request.user.is_authenticated
@@ -31,4 +32,3 @@ class IsOwnerOrAdmin(BasePermission):
             return object_user.pk == user.pk
 
         return getattr(obj, "pk", None) == user.pk
-

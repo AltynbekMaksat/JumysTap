@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as _
 from rest_framework import generics, status
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -11,10 +12,12 @@ from .serializers import (
     UserSerializer,
 )
 
+
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
+
 
 class UserMeView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = UserSerializer
@@ -23,12 +26,14 @@ class UserMeView(generics.RetrieveUpdateDestroyAPIView):
     def get_object(self) -> User:
         return self.request.user
 
+
 class JobSeekerProfileView(generics.GenericAPIView):
     serializer_class = JobSeekerProfileSerializer
-    permission_classes = [IsAuthenticated,
-                          IsJobSeeker,
-                          IsOwnerOrAdmin,
-                          ]
+    permission_classes = [
+        IsAuthenticated,
+        IsJobSeeker,
+        IsOwnerOrAdmin,
+    ]
 
     def get_profile(self) -> JobSeekerProfile:
         try:
@@ -37,7 +42,7 @@ class JobSeekerProfileView(generics.GenericAPIView):
             )
         except JobSeekerProfile.DoesNotExist as exc:
             raise NotFound(
-                "Job seeker profile does not exist."
+                _("Job seeker profile does not exist.")
             ) from exc
 
         self.check_object_permissions(self.request, profile)
@@ -54,7 +59,7 @@ class JobSeekerProfileView(generics.GenericAPIView):
             user=request.user
         ).exists():
             return Response(
-                {"detail": "Profile already exists."},
+                {"detail": _("Profile already exists.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

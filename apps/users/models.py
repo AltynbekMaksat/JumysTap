@@ -7,6 +7,12 @@ class Role(models.TextChoices):
     EMPLOYER = "employer", "Employer"
 
 
+class Language(models.TextChoices):
+    ENGLISH = "en", "English"
+    RUSSIAN = "ru", "Russian"
+    KAZAKH = "kk", "Kazakh"
+
+
 class User(AbstractUser):
     email = models.EmailField(unique=True)
 
@@ -14,6 +20,12 @@ class User(AbstractUser):
         max_length=20,
         choices=Role.choices,
         default=Role.JOB_SEEKER,
+    )
+
+    preferred_language = models.CharField(
+        max_length=2,
+        choices=Language.choices,
+        default=Language.ENGLISH,
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -30,16 +42,8 @@ class JobSeekerProfile(models.Model):
         related_name="job_seeker_profile",
     )
 
-    phone = models.CharField(
-        max_length=20,
-        blank=True,
-    )
-
-    location = models.CharField(
-        max_length=255,
-        blank=True,
-    )
-
+    phone = models.CharField(max_length=20, blank=True)
+    location = models.CharField(max_length=255, blank=True)
     bio = models.TextField(blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)

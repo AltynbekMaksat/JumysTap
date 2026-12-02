@@ -1,6 +1,7 @@
 import re
 
 from django.contrib.auth.password_validation import validate_password
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from .models import JobSeekerProfile, User
@@ -27,6 +28,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "role",
+            "preferred_language",
             "password",
             "password_confirmation",
         )
@@ -37,7 +39,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError(
-                "A user with this email already exists."
+                _("A user with this email already exists.")
             )
 
         return value
@@ -45,7 +47,11 @@ class RegisterSerializer(serializers.ModelSerializer):
     def validate(self, attrs: dict) -> dict:
         if attrs["password"] != attrs["password_confirmation"]:
             raise serializers.ValidationError(
-                {"password_confirmation": "Passwords do not match."}
+                {
+                    "password_confirmation": _(
+                        "Passwords do not match."
+                    )
+                }
             )
 
         return attrs
@@ -71,6 +77,7 @@ class UserSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "role",
+            "preferred_language",
         )
         read_only_fields = (
             "id",
@@ -88,7 +95,7 @@ class UserSerializer(serializers.ModelSerializer):
 
         if users.exists():
             raise serializers.ValidationError(
-                "A user with this email already exists."
+                _("A user with this email already exists.")
             )
 
         return value
@@ -118,7 +125,7 @@ class JobSeekerProfileSerializer(serializers.ModelSerializer):
 
         if value and not re.fullmatch(r"\+?[0-9]{10,15}", value):
             raise serializers.ValidationError(
-                "Enter a valid phone number."
+                _("Enter a valid phone number.")
             )
 
         return value
@@ -128,11 +135,10 @@ class JobSeekerProfileSerializer(serializers.ModelSerializer):
 
         if len(value) > 255:
             raise serializers.ValidationError(
-                "Location cannot exceed 255 characters."
+                _("Location cannot exceed 255 characters.")
             )
 
         return value
 
     def validate_bio(self, value: str) -> str:
         return value.strip()
-
