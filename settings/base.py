@@ -13,7 +13,7 @@ from multiprocessing.connection import default_family
 from pathlib import Path
 from .conf import SECRET_KEY
 from decouple import config
-
+from celery.schedules import crontab
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -38,9 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-
     "rest_framework",
-
     "apps.users.apps.UsersConfig",
     "apps.companies.apps.CompaniesConfig",
     "apps.vacancies.apps.VacanciesConfig",
@@ -81,6 +79,24 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'settings.wsgi.application'
+
+
+CELERY_BEAT_SCHEDULE = {
+    "remind-pending-company-verifications": {
+        "task": (
+            "apps.companies.tasks."
+            "remind_admins_pending_verifications"
+        ),
+        "schedule": 3600.0,
+    },
+    "remind-employers-pending-applications": {
+        "task": (
+            "apps.applications.tasks."
+            "remind_employers_pending_applications"
+        ),
+    "schedule": crontab(hour=9, minute=0),
+    },
+}
 
 
 # Database
@@ -182,4 +198,12 @@ CACHES = {
 }
 
 COMPANY_CACHE_TIMEOUT = 300
-COMPANY_REVIEW_CACHE_TIMEOUT =120
+COMPANY_REVIEW_CACHE_TIMEOUT = 120
+APPLICATION_CACHE_TIMEOUT = 300
+APPLICATION_REVIEW_REMINDER_HOURS = 24
+APPLICATION_RATE_LIMITS = {
+    "create": (10, 3600),
+    "update": (30, 3600),
+    "status": (60, 3600),
+    "read": (300, 3600),
+}

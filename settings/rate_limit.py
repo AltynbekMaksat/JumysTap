@@ -39,5 +39,4 @@ def rate_limit(limit=100, period=3600, scope="default"):
             return view_method(view, request, *args, **kwargs)
 
         return wrapper
-
     return decorator
