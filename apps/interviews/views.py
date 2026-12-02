@@ -1,9 +1,11 @@
+from types import SimpleNamespace
+
 from django.utils import timezone
 from django.db import transaction
 from rest_framework import status, viewsets
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import action
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import ValidationError, PermissionDenied
 from rest_framework.response import Response
 
 from apps.users.models import Role
@@ -11,8 +13,18 @@ from apps.users.permissions import IsJobSeeker
 
 
 from .models import Interview, InterviewFeedBack
-from .serializers import InterviewSerializer, InterviewFeedbackSerializer, InterviewFeedbackManageSerializer
-from .permissions import IsEmployer
+from .serializers import (
+    InterviewSerializer, 
+    InterviewFeedbackSerializer, 
+    InterviewFeedbackManageSerializer,
+)
+from .permissions import (
+    IsEmployer, 
+    IsInterviewEmployer, 
+    IsInterviewJobSeeker, 
+    IsInterviewParticipant, 
+    is_interview_employer,
+)
 from .services import mark_applications_interview, interview_start_datetime
 
 
@@ -31,14 +43,20 @@ class InterviewViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         if self.action in ("list", "retrieve"):
-            classes=[IsAuthenticated]
-        elif self.action=="confirm":
-            classes=[IsJobSeeker]
+            classes=[IsInterviewParticipant]
+        elif self.action == "confirm":
+            classes=[IsInterviewJobSeeker]
+        elif self.action == "cancel":
+            classes=[IsInterviewParticipant]
         else: 
-            classes=[IsEmployer]
+            classes=[IsEmployer if self.action == "create" else IsInterviewEmployer]
         return [c() for c in classes]
 
     def perform_create(self, serializer):
+        application = serializer.validated_data["application"]
+        if not is_interview_employer(self.request.user, SimpleNamespace(application=application)):
+            raise PermissionDenied("You can only schedule interviews for your own vacancies.")
+        
         interview=serializer.save()
         mark_applications_interview(interview.application, self.request.user, interview)
 
@@ -114,4 +132,7 @@ class InterviewFeedbackViewSet(viewsets.ModelViewSet):
         return InterviewFeedBack.objects.select_related("interview__application__vacancy__company").filter(interview__application__vacancy__company__owner=self.request.user)
 
     def perform_create(self, serializer):
+        interview = serializer.validated_data["interview"]
+        if not is_interview_employer(self.request.user, interview):
+            raise PermissionDenied("You can only add feedback to your own interviews.")
         serializer.save(created_by=self.request.user)

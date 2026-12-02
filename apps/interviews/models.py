@@ -7,7 +7,6 @@ from django.db import models
 from django.db.models import F, Q
 
 
-
 class Interview(models.Model):
     """Interview scheduled for one application."""
 
