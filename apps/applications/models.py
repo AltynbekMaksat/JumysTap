@@ -177,6 +177,25 @@ class ApplicationStatus (models.TextChoices):
     ACCEPTED = "accepted", "Accepted"
     REJECTED = "rejected", "Rejected"
 
+STATUS_TRANSITIONS = {
+    ApplicationStatus.APPLIED: {
+        ApplicationStatus.VIEWED,
+        ApplicationStatus.REJECTED,
+    },
+    ApplicationStatus.VIEWED: {
+        ApplicationStatus.INTERVIEW,
+        ApplicationStatus.ACCEPTED,
+        ApplicationStatus.REJECTED,
+    },
+    ApplicationStatus.INTERVIEW: {
+        ApplicationStatus.ACCEPTED,
+        ApplicationStatus.REJECTED,
+    },
+    ApplicationStatus.ACCEPTED: set(),
+    ApplicationStatus.REJECTED: set(),
+}
+FINAL_STATUSES = {ApplicationStatus.ACCEPTED, ApplicationStatus.REJECTED}
+
 class Application(models.Model):
     id = models.UUIDField (
         primary_key=True,
@@ -217,6 +236,12 @@ class Application(models.Model):
                 name="unique_user_vacancy_application",
             )
         ]
+    def __str__(self) -> str:
+        return f"{self.user} -> {self.vacancy} ({self.status})"
+    
+    @property
+    def is_final(self) -> bool:
+        return self.status in FINAL_STATUSES
 
 class ApplicationStatusHistory(models.Model):
     id = models.UUIDField (
@@ -243,3 +268,9 @@ class ApplicationStatusHistory(models.Model):
     comment = models.TextField (
         blank = True,
     )
+    
+    class Meta:
+        ordering = ["changed_at"]
+        verbose_name_plural = "Application status history"
+    def __str__(self) -> str:
+        return f"{self.application_id}: {self.status} by {self.changed_by}"    
