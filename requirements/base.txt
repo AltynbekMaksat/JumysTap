@@ -4,5 +4,4 @@ python-decouple
 psycopg[binary]
 djangorestframework-simplejwt
 django-unfold
-
-
+celery[redis]==5.6.3

@@ -1,9 +1,9 @@
-from typing import Any
+from typing import Any, Optional
 
 SUPPORTED_LANGUAGES = {"en", "ru", "kk"}
 
 
-def normalize_language(value: str | None) -> str | None:
+def normalize_language(value: Optional[str]) -> Optional[str]:
     if not value:
         return None
 

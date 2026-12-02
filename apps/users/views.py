@@ -4,40 +4,48 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from .models import JobSeekerProfile, User
-from .permissions import IsJobSeeker
+from .permissions import IsJobSeeker, IsOwnerOrAdmin
 from .serializers import (
     JobSeekerProfileSerializer,
     RegisterSerializer,
     UserSerializer,
 )
 
-
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
 
-
-class UserMeView(generics.RetrieveUpdateAPIView):
+class UserMeView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated]
 
     def get_object(self) -> User:
         return self.request.user
 
-
 class JobSeekerProfileView(generics.GenericAPIView):
     serializer_class = JobSeekerProfileSerializer
-    permission_classes = [IsAuthenticated, IsJobSeeker]
+    permission_classes = [IsAuthenticated,
+                          IsJobSeeker,
+                          IsOwnerOrAdmin,
+                          ]
+
+    def get_profile(self) -> JobSeekerProfile:
+        try:
+            profile = JobSeekerProfile.objects.get(
+                user=self.request.user
+            )
+        except JobSeekerProfile.DoesNotExist as exc:
+            raise NotFound(
+                "Job seeker profile does not exist."
+            ) from exc
+
+        self.check_object_permissions(self.request, profile)
+
+        return profile
 
     def get(self, request) -> Response:
-        profile = JobSeekerProfile.objects.filter(
-            user=request.user
-        ).first()
-
-        if profile is None:
-            raise NotFound("Job seeker profile does not exist.")
-
+        profile = self.get_profile()
         serializer = self.get_serializer(profile)
         return Response(serializer.data)
 
@@ -59,14 +67,19 @@ class JobSeekerProfileView(generics.GenericAPIView):
             status=status.HTTP_201_CREATED,
         )
 
+    def put(self, request) -> Response:
+        profile = self.get_profile()
+        serializer = self.get_serializer(
+            profile,
+            data=request.data,
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response(serializer.data)
+
     def patch(self, request) -> Response:
-        profile = JobSeekerProfile.objects.filter(
-            user=request.user
-        ).first()
-
-        if profile is None:
-            raise NotFound("Job seeker profile does not exist.")
-
+        profile = self.get_profile()
         serializer = self.get_serializer(
             profile,
             data=request.data,
@@ -76,3 +89,9 @@ class JobSeekerProfileView(generics.GenericAPIView):
         serializer.save()
 
         return Response(serializer.data)
+
+    def delete(self, request) -> Response:
+        profile = self.get_profile()
+        profile.delete()
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
