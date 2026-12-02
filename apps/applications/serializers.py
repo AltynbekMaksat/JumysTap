@@ -2,6 +2,8 @@ from django.db import IntegrityError, transaction
 from rest_framework import serializers
 
 from apps.users.models import Role
+from .notifications import notify_new_application
+from .services import change_application_status
 
 from .models import (
     STATUS_TRANSITIONS,
@@ -30,6 +32,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
     user = serializers.CharField(source="user.username", read_only=True)
     vacancy_list = serializers.CharField(source="vacancy.title", read_only=True)
     resume_title = serializers.CharField(source="resume.title", read_only=True)
+    status_display = serializers.SerializerMethodField()
     status_history = ApplicationStatusHistorySerializer(
         many=True, read_only=True
     )
@@ -39,15 +42,20 @@ class ApplicationSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "vacancy",
+            "vacancy_title",
             "resume",
+            "resume_title",
             "cover_letter",
             "status",
+            "status_display",
+            "status_history",
             "created_at",
             "updated_at"
         ]
         read_only_fields = ["status", "created_at", "updated_at"]
         validators = []
-
+    def get_status_display(self, obj):
+        return status_label(obj.status)
     def validate(self, attrs):
         user = self.context["request"].user
         vacancy = attrs["vacancy"]

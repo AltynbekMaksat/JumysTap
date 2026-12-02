@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from django.db import transaction
-from .models import Education, Experience, Resume, ResumeSkill, Skill
+from .models import Education, Experience, Resume, ResumeSkill, ResumeTranslation, Skill
+from .language import current_language, level_label, t
 
 def validate_date_range(attrs, instance=None):
     start = attrs.get("start_date", getattr(instance, "start_date", None))
@@ -18,6 +19,7 @@ class OwnResumeField(serializers.PrimaryKeyRelatedField):
         if request is None or not request.user.is_authenticated:
             return Resume.objects.none()
         return Resume.objects.filter(user=request.user)
+
 class ResumeChildSerializer(serializers.ModelSerializer):
     resume = OwnResumeField()
 
@@ -78,13 +80,16 @@ class SkillSerializer(serializers.ModelSerializer):
 
 class ResumeSkillSerializer(serializers.ModelSerializer):
     skill_name = serializers.CharField(source="skill.name", read_only=True)
+    level_display = serializers.SerializerMethodField()
     class Meta:
         model = ResumeSkill
         fields = [
             "id",
             "resume",
             "skill",
+            "skill_name",
             "level",
+            "level_display"
         ]
         validators = []
 
@@ -101,7 +106,38 @@ class ResumeSkillSerializer(serializers.ModelSerializer):
                 {"skill": "This skill is already exists"}
             )
         return attrs
+    def get_level_display(self, obj):
+        return level_label(obj.level) if obj.level else ""
 
+class ResumeTranslationSerializer(ResumeChildSerializer):
+    class Meta:
+        model = ResumeTranslation
+        fields = [
+            "id",
+            "resume",
+            "language",
+            "title",
+            "summary"
+        ]
+        validators = []
+    def validate(self, attrs):
+        resume = attrs.get("resume", getattr(self.instance, "resume", None))
+        language = attrs.get("language", getattr(self.instance, "language", None))
+
+        if language == resume.language:
+            raise serializers.ValidationError(
+                {"language": t("translation_same_language")}
+            )
+        duplicates = ResumeTranslation.objects.filter(
+            resume=resume, language=language
+        )
+        if self.instance is not None:
+            duplicates = duplicates.exclude(pk=self.instance.pk)
+        if duplicates.exists():
+            raise serializers.ValidationError(
+                {"language": t("translation_exists")}
+            )
+        return attrs
 
 class ResumeSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(read_only=True)
@@ -121,6 +157,19 @@ class ResumeSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ["crated_at", "updated_at"]
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        language = current_language()
+        if language != instance.language:
+            for translation in instance.translation.all():
+                if translation.language == language:
+                    data["title"] = translation.title
+                    data["summary"] = translation.summary
+                    data["shown_language"] = language
+                    break
+        data.setdefault("shown_language", instance.language)
+        return data
+
     def validate_title(self, value):
         title = value.strip()
         if not title:
@@ -130,7 +179,6 @@ class ResumeSerializer(serializers.ModelSerializer):
     @transaction.atomic 
     def save(self, **kwargs):
         resume = super().save(**kwargs)
-
         if resume.is_default:
             Resume.objects.filter(user=resume.user, is_default=True).exclude(pk=resume.pk).update(is_default=False)
         return resume    

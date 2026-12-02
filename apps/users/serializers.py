@@ -25,6 +25,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "role",
+            "preffered_language",
             "password",
             "password_confirmation",
         )
@@ -58,6 +59,7 @@ class UserSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "role",
+            "preffered_language",
         )
         read_only_fields = (
             "id",

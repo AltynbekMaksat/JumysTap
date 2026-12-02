@@ -5,6 +5,7 @@ from .resume_views import (
     EducationViewSet,
     ResumeViewSet,
     ResumeSkillViewSet,
+    ResumeTranslationViewSet,
     SkillViewSet,
 )
 router = SimpleRouter()
@@ -13,5 +14,6 @@ router.register("educations", EducationViewSet, basename="education")
 router.register("experiences", ExperienceViewSet, basename="experience")
 router.register("skills", SkillViewSet, basename="skill")
 router.register("resume-skills", ResumeSkillViewSet, basename="resume-skill")
+router.register("resume-translations", ResumeTranslationViewSet, basename="resume-translation")
 
 urlpatterns = router.urls
