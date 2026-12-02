@@ -23,6 +23,8 @@ class Vacancy(models.Model):
         PART_TIME = "part_time", "Part-time"
         CONTRACT = "contract", "Contract"
         REMOTE = "remote", "Remote"
+        INTERNSHIP = "internship", "Internship"
+        FREELANCE = "freelance", "Freelance"
 
     class WorkType(models.TextChoices):
         ONSITE = "onsite", "On-site"
@@ -61,6 +63,7 @@ class Vacancy(models.Model):
         max_digits=10, decimal_places=2, null=True, blank=True
     )
     is_active = models.BooleanField(default=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -69,5 +72,5 @@ class Vacancy(models.Model):
         verbose_name = "Vacancy"
         verbose_name_plural = "Vacancies"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.title
