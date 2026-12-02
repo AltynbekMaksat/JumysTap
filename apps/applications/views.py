@@ -7,8 +7,10 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response 
 
 from apps.users.models import Role 
+from .language import t
 from .permissions import ApplicationPermission, CanChangeApplicationStatus
 from .models import Application, ApplicationStatus
+from settings.language import UserLanguageMixin
 
 from .serializers import (
     ApplicationSerializer, 
@@ -19,7 +21,7 @@ from .serializers import (
 )
 # WITHDRAWABLE_STATUSES = {ApplicationStatus.APPLIED, ApplicationStatus.VIEWED}
 
-class ApplicationViewSet(viewsets.ModelViewSet):
+class ApplicationViewSet(UserLanguageMixin,viewsets.ModelViewSet):
     filter_backends: ClassVar[list] = [filters.OrderingFilter]
     ordering_fields: ClassVar[list] = ["created_at", "updated_at", "status"]
     ordering: ClassVar[list] = ["-created_at"]

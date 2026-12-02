@@ -2,6 +2,7 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 from apps.users.models import Role 
 from .models import ApplicationStatus
+from .language import t 
 
 EDITABLE_STATUSES = {ApplicationStatus.APPLIED}
 WITHDRAWABLE_STATUSES = {ApplicationStatus.APPLIED, ApplicationStatus.REJECTED}
@@ -16,7 +17,9 @@ def owns_vacancy(user, application) -> bool:
     return application.vacancy.company.owner_id == user.pk
 
 class ResumePermission(BasePermission):
-    message = "Only job seekers can manage resumes"
+    @property
+    def message(self):
+        return t("resume_seekers_only")
 
     def has_permission(self, request, view) -> bool:
         user = request.user 
@@ -35,7 +38,10 @@ class ResumePermission(BasePermission):
         return False
 
 class ResumeItemPermission(BasePermission):
-    message = "You can manage only your own resume data"
+    @property
+    def message(self):
+        return t("resume_own_data_only")
+        
     def has_permission(self, request, view) -> bool:
         return is_job_seeker(request.user)
     def has_object_permission(self, request, view, obj) -> bool:

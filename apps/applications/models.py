@@ -14,6 +14,12 @@ STATUS_MAX_LENGTH = 50
 APP_HISTORY_STATUS_MAX_LENGTH = 50
 POSITION_MAX_LENGTH = 255
 SKILL_LEVEL_MAX_LENGTH = 255
+LANGUAGE_MAX_LENGTH = 10
+
+class ResumeLanguage(models.TextChoices):
+    EN = "en", "English"
+    RU = "ru", "Русский"
+    KK = "kk", "Қазақша"
 
 class SkillLevel(models.TextChoices):
     BEGINNER = "beginner", "Beginner"
@@ -53,6 +59,38 @@ class Resume(models.Model):
 
     def __str__(self) -> str:
         return f"{self.title} ({self.user})"    
+
+class ResumeTranslation(models.Model): 
+    id = models.UUIDField (
+        primary_key=True, 
+        default=uuid.uuid4, 
+        editable=False,
+    )
+    resume = models.ForeignKey (
+        to=Resume,
+        on_delete=models.CASCADE,
+        related_name="translations",
+    )
+    language = models.CharField(
+        max_length=LANGUAGE_MAX_LENGTH,
+        choices=ResumeLanguage.choices,
+    )
+    title = models.CharField(
+        max_length=TITLE_MAX_LENGTH,   
+    )
+    summary = models.TextField(
+        blank=True,
+    )
+    class Meta:
+        ordering = ["language"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["resume", "language"],
+                name="unique_resume_translation_language",
+            )
+        ]
+    def __str__(self) -> str:
+        return f"{self.resume.title} [{self.language}]"
 
 class Education(models.Model):
     id = models.UUIDField (

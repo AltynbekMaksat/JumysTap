@@ -1,6 +1,7 @@
 from django.db import transaction
 
 from .models import Application, ApplicationStatusHistory
+from .notifications import notify_status_change
 
 @transaction.atomic
 def change_application_status(application, new_status, changed_by, commnent=""):
@@ -14,4 +15,5 @@ def change_application_status(application, new_status, changed_by, commnent=""):
         changed_by=changed_by,
         comment=comment,
     )
+    transaction.on_commit(lambda: notify_status_change(application, comment))
     return application

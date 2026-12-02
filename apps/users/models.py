@@ -2,14 +2,16 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 # Create your models here.
-
+class Language(models.TextChoices):
+    EN = "en", "English"
+    RU = "ru", "Русский"
+    KK = "kk", "Қазақша"
 
 class Role(models.TextChoices):
     JOB_SEEKER = "job_seeker", "Job Seeker"
     EMPLOYER = "employer", "Employer"
 
 class User(AbstractUser):
-
 
         email = models.EmailField(unique=True)
 
@@ -18,7 +20,11 @@ class User(AbstractUser):
             choices=Role.choices,
             default=Role.JOB_SEEKER,
         )
-
+        prefered_language = models.CharField(
+            max_length = 10, 
+            choices = Role.choices,
+            default = Role.JOB_SEEKER,
+        )
         def __str__(self) -> str:
             return self.username
 

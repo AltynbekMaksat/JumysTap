@@ -6,17 +6,21 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
 
 from apps.users.permissions import IsJobSeeker
-from .models import Education, Experience, Resume, ResumeSkill, Skill
+from .models import Education, Experience, Resume, ResumeSkill, ResumeTranslation, Skill
 from .permissions import ResumeItemPermission, ResumePermission
+from .language import t 
 from .resume_serializers import (
     EducationSerializer,
     ExperienceSerializer,
     ResumeSerializer,
     ResumeSkillSerializer,
+    ResumeTranslationSerializer,
     SkillSerializer,
 )
 
-class ResumeViewSet(viewsets.ModelViewSet):
+from settings.language import UserLanguageMixin
+
+class ResumeViewSet(UserLanguageMixin, viewsets.ModelViewSet):
     serializer_class = ResumeSerializer
     permission_classes:  ClassVar[list] = [ResumePermission]
     
@@ -31,13 +35,14 @@ class ResumeViewSet(viewsets.ModelViewSet):
         return queryset.prefetch_related(
             "educations",
             "experiences",
-            "resume__skills_skill",
+            "resume_skills__skill",
+            "translations",
         ) 
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)    
 
-class ResumeChildViewSet(viewsets.ModelViewSet):
+class ResumeChildViewSet(UserLanguageMixin, viewsets.ModelViewSet):
     permission_classes: ClassVar[list] = [ResumeItemPermission]
     model = None
 
@@ -45,7 +50,7 @@ class ResumeChildViewSet(viewsets.ModelViewSet):
         queryset = self.model.objects.filter(
             resume__user = self.request.user
         ).select_related("resume")
-        
+
         resume_id = self.request.query_params.get("resume")
         if resume_id:
             try:
@@ -62,7 +67,7 @@ class ExperienceViewSet(ResumeChildViewSet):
     model = Experience
     serializer_class = ExperienceSerializer
 
-class SkillViewSet(viewsets.ModelViewSet):
+class SkillViewSet(UserLanguageMixin, viewsets.ModelViewSet):
     queryset = Skill.objects.all()
     serializer_class = SkillSerializer
     filer_backends: ClassVar[list] = [filters.SearchFilter]
@@ -79,3 +84,7 @@ class ResumeSkillViewSet(ResumeChildViewSet):
 
     def get_queryset(self):
         return super().get_queryset().select_related("skill")
+
+class ResumeTranslationViewSet(ResumeChildViewSet):
+    model = ResumeTranslation
+    serializer_class = ResumeTranslationSerializer
