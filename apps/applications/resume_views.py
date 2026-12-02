@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAdminUser, IsAuthenticated
 
 from apps.users.permissions import IsJobSeeker
 from .models import Education, Experience, Resume, ResumeSkill, Skill
+from .permissions import ResumeItemPermission, ResumePermission
 from .resume_serializers import (
     EducationSerializer,
     ExperienceSerializer,
@@ -17,28 +18,34 @@ from .resume_serializers import (
 
 class ResumeViewSet(viewsets.ModelViewSet):
     serializer_class = ResumeSerializer
-    permission_classes:  ClassVar[list] = [IsJobSeeker]
+    permission_classes:  ClassVar[list] = [ResumePermission]
     
     def get_queryset(self):
-        return (
-            Resume.objects.filter(user=self.request.user)
-            .prefetch_related(
-                "educations",
-                "experiences",
-                "resume_skills__skill",
-            )
-        )
+        user = self.request.user
+        if user.role == Role.EMPLOYER:
+            queryset = Resume.objects.filter(
+                applications__vacancy__company__owner = user
+            ).distinct()
+        else: 
+            queryset = Resume.objects.filter(user=user)   
+        return queryset.prefetch_related(
+            "educations",
+            "experiences",
+            "resume__skills_skill",
+        ) 
+
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)    
 
 class ResumeChildViewSet(viewsets.ModelViewSet):
-    permission_classes: ClassVar[list] = [IsJobSeeker]
+    permission_classes: ClassVar[list] = [ResumeItemPermission]
     model = None
 
     def get_queryset(self):
         queryset = self.model.objects.filter(
             resume__user = self.request.user
         ).select_related("resume")
+        
         resume_id = self.request.query_params.get("resume")
         if resume_id:
             try:

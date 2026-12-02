@@ -7,10 +7,9 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response 
 
 from apps.users.models import Role 
-from apps.users.permissions import IsJobSeeker
-
+from .permissions import ApplicationPermission, CanChangeApplicationStatus
 from .models import Application, ApplicationStatus
-from .permissions import IsApplicationOwner, IsVacancyOwner
+
 from .serializers import (
     ApplicationSerializer, 
     ApplicationUpdateSerializer,
@@ -18,7 +17,8 @@ from .serializers import (
     ApplicationStatusUpdateSerializer,
 
 )
-WITHDRAWABLE_STATUSES = {ApplicationStatus.APPLIED, ApplicationStatus.VIEWED}
+# WITHDRAWABLE_STATUSES = {ApplicationStatus.APPLIED, ApplicationStatus.VIEWED}
+
 class ApplicationViewSet(viewsets.ModelViewSet):
     filter_backends: ClassVar[list] = [filters.OrderingFilter]
     ordering_fields: ClassVar[list] = ["created_at", "updated_at", "status"]
@@ -65,9 +65,9 @@ class ApplicationViewSet(viewsets.ModelViewSet):
         if self.action == "create":
             return [IsJobSeeker()]
         if self.action in ("update", "partial_update", "destroy"):
-            return [IsAuthenticated(), IsApplicationOwner()]
+            return [IsAuthenticated()]
         if self.action == "change_status":
-            return [IsAuthenticated(), IsVacancyOwner()]
+            return [IsAuthenticated()]
         return [IsAuthenticated()]
 
     def get_serializer_class(self):
@@ -76,21 +76,7 @@ class ApplicationViewSet(viewsets.ModelViewSet):
         if self.action == "change_status":
             return ApplicationStatusUpdateSerializer
         return ApplicationSerializer    
-    
-    def perform_update(self, serializer):
-        if serializer.instance.status != ApplicationStatus.APPLIED:
-            raise PermissionDenied(
-                "You can edit the application only before it is viewed"
-            )
-        serializer.save()
-    
-    def perform_destroy(self, instance):
-        if instance.status not in WITHDRAWABLE_STATUSES:
-            raise PermissionDenied(
-                "You cannot withdraw an application after an interview or a final decision"
-            )
-        instance.delete()
-    
+
     def update(self, request, *args, **kwargs):
         super().update(request, *args, **kwargs)
         return Response(ApplicationSerializer(self.get_object()).data)
