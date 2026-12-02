@@ -25,6 +25,7 @@ class InterviewAdmin(admin.ModelAdmin):
                    "application__vacancy__title",
                    )
     inlines=[InterviewFeedBackInline]
+    
 
 
 @admin.register(InterviewFeedBack)
