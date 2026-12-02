@@ -1,13 +1,39 @@
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from rest_framework import serializers
 
+from apps.users.models import Role
+
 from .models import (
+    STATUS_TRANSITIONS,
     Application,
     ApplicationStatus,
     ApplicationStatusHistory,
 )
+from .services import change_application_status
+class ApplicationStatusHistorySerializer(serializers.ModelSerializer):
+    changed_by = serializers.CharField(
+        source="changed_by.username", read_only=True
+    )
+    class Meta:
+        model = ApplicationStatusHistory
+        fields = [
+            "id",
+            "application",
+            "status",
+            "changed_at",
+            "changed_by",
+            "comment"
+        ]
+        read_only_fields = fields
 
 class ApplicationSerializer(serializers.ModelSerializer):
+    user = serializers.CharField(source="user.username", read_only=True)
+    vacancy_list = serializers.CharField(source="vacancy.title", read_only=True)
+    resume_title = serializers.CharField(source="resume.title", read_only=True)
+    status_history = ApplicationStatusHistorySerializer(
+        many=True, read_only=True
+    )
+
     class Meta:
         model = Application
         fields = [
@@ -17,56 +43,85 @@ class ApplicationSerializer(serializers.ModelSerializer):
             "cover_letter",
             "status",
             "created_at",
+            "updated_at"
         ]
+        read_only_fields = ["status", "created_at", "updated_at"]
+        validators = []
+
     def validate(self, attrs):
         user = self.context["request"].user
         vacancy = attrs["vacancy"]
         resume = attrs["resume"]
-        application = attrs["application"]
-
-        if application.status == ApplicationStatus.REJECTED:
+        
+        if user.role != Role.JOB_SEEKER:
             raise serializers.ValidationError(
-                "Cannot schedule an interview for a rejected application."
+                "Only job seekers can apply for vacancies"
             )
-
-        if user.role != "job_seeker":
-            raise serializers.ValidationError(
-                "Only job seekers can apply for vacancies."
-            )    
 
         if not vacancy.is_active:
             raise serializers.ValidationError(
-                "This vacancy is no longer active."
+                {"vacancy": "This vacancy is no longer active"}
             )
 
         if resume.user_id != user.pk:
             raise serializers.ValidationError(
-                "You can apply using your own resume."
-            )    
+                {"resume": "You can apply only with your own resume"}
+            )   
 
-        if Application.objects.filter(
-            user=user,
-            vacancy=vacancy,
-        ).exists():
+        if Application.objects.filter(user=user, vacancy=vacancy).exists():
             raise serializers.ValidationError(
-            "You have already applied for this vacancy."
-        )
+                {"vacancy": "You have already applied for this vacancy"}
+            )  
         return attrs 
-
-    @transaction.atomic
-    def create(self,validated_data):
+    def create(self, validated_data):
         user = self.context["request"].user
 
-        application = Application.objects.create(
-            user=user,
-            status=ApplicationStatus.APPLIED,
-            **validated_data,
-        )
-
-        ApplicationStatusHistory.objects.create(
-            application=application,
-            status=ApplicationStatus.APPLIED,
-            changed_by=user,
-            comment="Application submitted.",
-        )
+        try:
+            with transaction.atomic():
+                application = Application.objects.create(
+                    user=user,
+                    status=ApplicationStatus.APPLIED,
+                    **validated_data,
+                )
+                ApplicationStatusHistory.objects.create(
+                    application=application,
+                    status=ApplicationStatus.APPLIED,
+                    changed_by=user,
+                    comment="Application submitted",
+                )
+        except IntegrityError:
+            raise serializers.ValidationError(
+                {"vacancy": "You have already applied for this vacancy"}
+            )
         return application
+
+class ApplicationUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Application
+        fields = [ "cover_letter"]
+
+
+class ApplicationStatusUpdateSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=ApplicationStatus.choices)
+    comment = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_status(self, value):
+        current = self.instance.status
+        if value == current:
+            raise serializers.ValidationError(
+                f"Application already has status '{value}'"
+            )
+        if value not in STATUS_TRANSITIONS[current]:
+            allowed = ", ".join(sorted(STATUS_TRANSITIONS[current])) or "none"
+            raise serializers.ValidationError(
+                f"Cannot change status from '{current}' to '{value}'"
+            )
+        return value 
+    
+    def update(self, instance, validated_data):
+        return change_application_status(
+            instance,
+            validated_data["status"],
+            changed_by=self.context["request"].user,
+            comment=validated_data.get("comment", ""),
+        )

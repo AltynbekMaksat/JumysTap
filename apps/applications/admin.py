@@ -1,5 +1,5 @@
 from django.contrib import admin
-
+from unfold.admin import ModelAdmin
 
 from .models import (
     Resume,
@@ -64,10 +64,16 @@ class ResumeSkillAdmin(admin.ModelAdmin):
     search_fields = ("resume__title", "skill__name")
     readonly_fields = ("id",)
 
-
+class ApplicationStatusHistoryInline(admin.TabularInline):
+    model = ApplicationStatusHistory
+    extra = 0
+    readonly_fields = ("status", "changed_by", "changed_at", "comment")
+    can_delete=False
 @admin.register(Application)
 class ApplicationAdmin(admin.ModelAdmin):
+    inlines = [ApplicationStatusHistoryInline]
     list_display = (
+        "id",
         "user",
         "vacancy",
         "resume",
@@ -101,4 +107,21 @@ class ApplicationStatusHistoryAdmin(admin.ModelAdmin):
         "comment",
     )
     readonly_fields = ("id", "changed_at")
+=======
+from .models import Application, ApplicationStatusHistory
+from unfold.admin import ModelAdmin
+# Register your models here.
+
+class ApplicationStatusHistoryInline(admin.TabularInline):
+    model = ApplicationStatusHistory
+    extra = 0
+    readonly_fields = ("status", "changed_by", "changed_at", "comment")
+    can_delete = False
+
+@admin.register(Application)
+class ApplicationAdmin(admin.ModelAdmin):
+    inlines = [ApplicationStatusHistoryInline]
+    list_display = ("id", "user", "vacancy", "resume", "status", "cover_letter", "created_at", "updated_at")
+    list_filter = ("status", "created_at")
+>>>>>>> f54555a (Implement ApplucationCRUD and application history)
 
