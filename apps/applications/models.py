@@ -12,6 +12,15 @@ COMPANY_NAME_MAX_LENGTH = 255
 SKILL_NAME_MAX_LENGTH = 255
 STATUS_MAX_LENGTH = 50
 APP_HISTORY_STATUS_MAX_LENGTH = 50
+POSITION_MAX_LENGTH = 255
+SKILL_LEVEL_MAX_LENGTH = 255
+
+class SkillLevel(models.TextChoices):
+    BEGINNER = "beginner", "Beginner"
+    INTERMEDIATE = "intermediate", "Intermediate"
+    ADVANCED =  "advanced", "Advanced"
+    EXPERT = "expert", "Expert"
+
 class Resume(models.Model):
     id = models.UUIDField (
         primary_key=True,
@@ -38,6 +47,12 @@ class Resume(models.Model):
     updated_at = models.DateTimeField(
         auto_now = True,
     )
+
+    class Meta:
+        ordering = ["-is_default", "-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.title} ({self.user})"    
 
 class Education(models.Model):
     id = models.UUIDField (
@@ -70,6 +85,11 @@ class Education(models.Model):
     description = models.TextField (
         blank=True,
     )
+    class Meta:
+        ordering = ["-start_date"]
+
+    def __str__(self) -> str:
+        return f"{self.degree}, {self.institution}"
 
 class Experience(models.Model):
     id = models.UUIDField (
@@ -88,6 +108,22 @@ class Experience(models.Model):
     position = models.TextField (
         blank=True,
     )
+    start_date = models.DateField (
+        null = True, 
+        blank = True,
+    )
+    end_date = models.DateField (
+        null = True, 
+        blank = True,
+    )
+    description = models.TextField (
+        blank = True,
+    )
+    class Meta:
+        ordering = ["-start_date"]
+
+    def __str__(self) -> str:
+        return f"{self.position} at {self.company_name}"
 
 class Skill(models.Model):
     id = models.UUIDField (
@@ -99,6 +135,11 @@ class Skill(models.Model):
         max_length = SKILL_NAME_MAX_LENGTH,
         unique=True,
     )
+    class Meta: 
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
 
 class ResumeSkill(models.Model):
     id = models.UUIDField (
@@ -114,6 +155,11 @@ class ResumeSkill(models.Model):
         to=Skill,
         on_delete=models.CASCADE,
     )
+    level = models.CharField (
+        max_length = SKILL_LEVEL_MAX_LENGTH,
+        choices = SkillLevel.choices,
+        blank = True,
+    )
     class Meta: 
         constraints = [
             models.UniqueConstraint (
@@ -121,6 +167,9 @@ class ResumeSkill(models.Model):
                 name = "unique_resume_skill",
             )
         ]
+    
+    def __str__(self) -> str:
+        return f"{self.resume.title}: {self.skill.name}"
 class ApplicationStatus (models.TextChoices):
     APPLIED = "applied", "Applied"
     VIEWED = "viewed", "Viewed"
