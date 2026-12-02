@@ -18,7 +18,7 @@ SCHEDULABLE_STATUSES=tuple(
 
 
 def interview_start_datetime(date, start_time):
-    """Tiemezone-aware datetime when an interview starts."""
+    """Timezone-aware datetime when an interview starts."""
     return timezone.make_aware(datetime.combine(date, start_time))
 
 

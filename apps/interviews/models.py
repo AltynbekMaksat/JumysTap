@@ -56,7 +56,7 @@ class Interview(models.Model):
     class Meta:
         ordering=["date", "start_time"]
         constraints = [models.CheckConstraint(
-            condition=Q(end_time__gt=F("start_time")),
+            check=Q(end_time__gt=F("start_time")),
             name="interview_end_after_start",
         ),
         ]
