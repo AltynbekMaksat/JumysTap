@@ -163,3 +163,125 @@ class VacancyCRUDTests(APITestCase):
             else empty_resp.data
         )
         self.assertEqual(len(empty_results), 0)
+
+class VacancyPermissionTests(APITestCase):
+    @classmethod
+    def setUpTestData(cls) -> None:
+        User = get_user_model()
+
+        cls.admin = User.objects.create_superuser(
+            username="admin_perm",
+            email="admin_perm@test.com",
+            password="TestPassword123!",
+        )
+        cls.owner = User.objects.create_user(
+            username="owner_perm",
+            email="owner_perm@test.com",
+            password="TestPassword123!",
+            role="employer",
+        )
+        cls.other_employer = User.objects.create_user(
+            username="other_emp_perm",
+            email="other_emp_perm@test.com",
+            password="TestPassword123!",
+            role="employer",
+        )
+        cls.job_seeker = User.objects.create_user(
+            username="seeker_perm",
+            email="seeker_perm@test.com",
+            password="TestPassword123!",
+            role="job_seeker",
+        )
+
+        cls.company = Company.objects.create(
+            owner=cls.owner,
+            name="Freedom Dev",
+            description="Tech division",
+            location="Almaty",
+            industry="IT",
+        )
+        cls.category = JobCategory.objects.create(
+            name="Data Engineering",
+            description="Pipelines and warehouses",
+        )
+        cls.vacancy = Vacancy.objects.create(
+            company=cls.company,
+            category=cls.category,
+            title="Data Engineer",
+            description="Build ETL pipelines",
+            is_active=True,
+        )
+
+    def test_anonymous_and_job_seeker_read_only(self) -> None:
+
+        self.assertEqual(self.client.get("/api/vacancies/").status_code, 200)
+        self.assertEqual(
+            self.client.get(f"/api/vacancies/{self.vacancy.id}/").status_code,
+            200,
+        )
+        self.assertEqual(self.client.get("/api/vacancies/categories/").status_code, 200)
+
+        self.client.force_authenticate(user=self.job_seeker)
+        self.assertEqual(self.client.get("/api/vacancies/").status_code, 200)
+
+        create_resp = self.client.post(
+            "/api/vacancies/",
+            {
+                "company": self.company.id,
+                "category": self.category.id,
+                "title": "Blocked Vacancy",
+                "description": "Should fail",
+            },
+        )
+        self.assertEqual(create_resp.status_code, 403)
+
+        patch_resp = self.client.patch(
+            f"/api/vacancies/{self.vacancy.id}/",
+            {"title": "Hacked Title"},
+        )
+        self.assertEqual(patch_resp.status_code, 403)
+
+    def test_other_employer_cannot_modify_or_create_for_foreign_company(self) -> None:
+        self.client.force_authenticate(user=self.other_employer)
+
+        create_resp = self.client.post(
+            "/api/vacancies/",
+            {
+                "company": self.company.id,
+                "category": self.category.id,
+                "title": "Foreign Company Vacancy",
+                "description": "Should be forbidden",
+            },
+        )
+        self.assertEqual(create_resp.status_code, 403)
+
+        patch_resp = self.client.patch(
+            f"/api/vacancies/{self.vacancy.id}/",
+            {"title": "Unauthorized Edit"},
+        )
+        self.assertEqual(patch_resp.status_code, 403)
+
+        del_resp = self.client.delete(f"/api/vacancies/{self.vacancy.id}/")
+        self.assertEqual(del_resp.status_code, 403)
+
+    def test_company_owner_and_admin_can_manage(self) -> None:
+        self.client.force_authenticate(user=self.owner)
+        patch_resp = self.client.patch(
+            f"/api/vacancies/{self.vacancy.id}/",
+            {"title": "Senior Data Engineer"},
+        )
+        self.assertEqual(patch_resp.status_code, 200)
+        self.assertEqual(patch_resp.data["title"], "Senior Data Engineer")
+
+        cat_resp = self.client.post(
+            "/api/vacancies/categories/",
+            {"name": "QA Automation"},
+        )
+        self.assertEqual(cat_resp.status_code, 403)
+
+        self.client.force_authenticate(user=self.admin)
+        admin_cat_resp = self.client.post(
+            "/api/vacancies/categories/",
+            {"name": "QA Automation"},
+        )
+        self.assertEqual(admin_cat_resp.status_code, 201)
