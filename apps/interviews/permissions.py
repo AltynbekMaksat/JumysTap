@@ -2,7 +2,17 @@ from rest_framework.permissions import BasePermission, SAFE_METHODS
 
 from apps.users.models import Role
 
+from .messages import translate
 
+
+class TranslatedDenyMixin:
+    """DRF reads 'permission.message' after a check fails, so set it first."""
+
+    def deny(self, request, key) -> bool:
+        self.message = translate(request, key)
+        return False
+
+    
 def get_interview(obj):
     """Accept an Interview or anything with an '.interview'. """
     return getattr(obj, "interview", None) or obj
@@ -18,16 +28,16 @@ def is_interview_job_seeker(user, obj) -> bool:
     return interview.application.user_id == user.pk
 
 
-class IsEmployer(BasePermission): 
-    """ROle check only the user is an authenticated employer. """
+class IsEmployer(TranslatedDenyMixin, BasePermission): 
+    """Role check only the user is an authenticated employer. """
     message="Only employers are able to access this resource"
 
     def has_permission(self, request, view) -> bool:
-        return bool(
-            request.user
-            and request.user.is_authenticated
-            and request.user.role==Role.EMPLOYER
-        )
+        user = request.user
+        if user and user.is_authenticated and user.role == Role.EMPLOYER:
+            return True
+        return self.deny(request, "perm_employer_only")
+
 
 class IsInterviewEmployer(IsEmployer):
     """Employer who owns the company of the interiew's vacancy."""
@@ -35,40 +45,46 @@ class IsInterviewEmployer(IsEmployer):
     message = "Only the employer who owns this vacancy can do this."
 
     def has_object_permission(self, request, view, obj) -> bool:
-        return is_interview_employer(request.user, obj)
+        if is_interview_employer(request.user, obj):
+            return True
+        return self.deny(request, "perm_owner_only")
 
 
-class IsInterviewJobSeeker(BasePermission):
+class IsInterviewJobSeeker(TranslatedDenyMixin, BasePermission):
     """Job Seeker who is the applicant of this interview."""
 
     message="Only the invited job seeker can do this."
 
     def has_permission(self, request, view):
-        return bool(
-            request.user 
-            and request.user.is_authenticated
-            and request.user.role==Role.JOB_SEEKER
-        )
+        user = request.user
+        if user and user.is_authenticated and user.role == Role.JOB_SEEKER:
+            return True
+        return self.deny(request, "perm_seeker_only")
 
     def has_object_permission(self, request, view, obj) -> bool:
-        return is_interview_job_seeker(request.user, obj)
+        if is_interview_job_seeker(request.user, obj):
+            return True
+        return self.deny(request, "perm_seeker_only")
 
 
-class IsInterviewParticipant(BasePermission):
+class IsInterviewParticipant(TranslatedDenyMixin,BasePermission):
     """Owning employer or invited job seeker. Staff may read but never modify."""
 
     message = "You are not a participant of this interview."
 
     def has_permission(self, request, view) -> bool:
-        return bool(request.user and request.user.is_authenticated)
+        if request.user and request.user.is_authenticated:
+            return True
+        return self.deny(request, "perm_not_participant")
 
     def has_object_permission(self, request, view, obj) -> bool:
         user = request.user
+        allowed = False
         if user.is_staff and request.method in SAFE_METHODS:
-            return True
+            allowed = True
+        elif user.role == Role.EMPLOYER:
+            allowed = is_interview_employer(user, obj)
+        elif user.role == Role.JOB_SEEKER:
+            allowed = is_interview_job_seeker(user, obj)
+        return allowed or self.deny(request, "perm_not_participant")
 
-        if user.role == Role.EMPLOYER:
-            return is_interview_employer(user, obj)
-        if user.role == Role.JOB_SEEKER:
-            return is_interview_job_seeker(user, obj)
-        return False

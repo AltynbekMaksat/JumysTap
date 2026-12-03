@@ -3,15 +3,14 @@ from types import SimpleNamespace
 from django.utils import timezone
 from django.db import transaction
 from rest_framework import status, viewsets
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError, PermissionDenied
 from rest_framework.response import Response
 
 from apps.users.models import Role
-from apps.users.permissions import IsJobSeeker
 
 
+from .messages import translate
 from .models import Interview, InterviewFeedBack
 from .serializers import (
     InterviewSerializer, 
@@ -26,6 +25,12 @@ from .permissions import (
     is_interview_employer,
 )
 from .services import mark_applications_interview, interview_start_datetime
+from .tasks import (
+    notify_interview_cancelled,
+    notify_interview_rescheduled,
+    notify_interview_scheduled,
+    queue_after_commit,
+)
 
 
 class InterviewViewSet(viewsets.ModelViewSet):
@@ -55,39 +60,49 @@ class InterviewViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         application = serializer.validated_data["application"]
         if not is_interview_employer(self.request.user, SimpleNamespace(application=application)):
-            raise PermissionDenied("You can only schedule interviews for your own vacancies.")
+            raise PermissionDenied(translate(self.request, "schedule_own_only"))
         
-        interview=serializer.save()
+        interview = serializer.save()
         mark_applications_interview(interview.application, self.request.user, interview)
+        queue_after_commit(notify_interview_scheduled, str(interview.pk))
 
     def perform_update(self, serializer):
-        old=(serializer.instance.date, serializer.instance.start_time)
-        interview=serializer.save()
-        if (interview.date, interview.start_time)!=old:
-            interview.confirmed_at=None
-            interview.save(update_fields=["confirmed_at"])
+        old_date = serializer.instance.date
+        old_start = serializer.instance.start_time
+        interview = serializer.save()
+        if (interview.date, interview.start_time) != (old_date, old_start):
+            interview.confirmed_at = None
+            interview.reminder_sent_at = None
+            interview.save(update_fields=["confirmed_at", "reminder_sent_at"])
+            queue_after_commit(
+                notify_interview_rescheduled,
+                str(interview.pk),
+                str(old_date),
+                f"{old_start:%H:%M}",
+            )
 
     def perform_destroy(self, instance):
         if instance.status == Interview.Status.COMPLETED:
-            raise ValidationError("Completed interviews cannot be deleted.")
+            raise ValidationError(translate(self.request, "cannot_delete_completed"))
         instance.delete()
 
     def _require_scheduled(self, interview):
         if interview.status!=Interview.Status.SCHEDULED:
             return Response(
-                {"detail": "Interview is not in scheduled status"},
+                {"detail": translate(self.request, "not_scheduled")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return None
 
     @action(detail=True, methods=["post"])
     def cancel(self, request, pk=None):
-        interview=self.get_object()
-        error=self._require_scheduled(interview)
-        if error:
+        interview = self.get_object()
+        error = self._require_scheduled(interview)
+        if error: 
             return error
-        interview.status=Interview.Status.CANCELLED
+        interview.status = Interview.Status.CANCELLED
         interview.save(update_fields=["status", "updated_at"])
+        queue_after_commit(notify_interview_cancelled, str(interview.pk))
         return Response(self.get_serializer(interview).data)
 
     @action(detail=True, methods=["post"])
@@ -113,7 +128,7 @@ class InterviewViewSet(viewsets.ModelViewSet):
             if error:
                 return error
             if interview_start_datetime(locked.date, locked.start_time) > timezone.now():
-                return Response({"detail": "Interview has not started yet."},
+                return Response({"detail": translate(request, "not_started")},
                                 status=status.HTTP_400_BAD_REQUEST,)
             feedback.save(interview=locked, created_by=request.user)
             locked.status = Interview.Status.COMPLETED
@@ -134,5 +149,5 @@ class InterviewFeedbackViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         interview = serializer.validated_data["interview"]
         if not is_interview_employer(self.request.user, interview):
-            raise PermissionDenied("You can only add feedback to your own interviews.")
+            raise PermissionDenied(translate(self.request, "feedback_add_own_only"))
         serializer.save(created_by=self.request.user)

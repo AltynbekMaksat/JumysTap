@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from apps.companies.tasks import send_once
 
+from .messages import render, user_language
 from .models import Interview
 from .services import interview_start_datetime
 
@@ -42,8 +43,8 @@ def _load(interview_id):
 
 
 def _when(interview):
-    return(
-        f"{interview.date}"
+    return (
+        f"{interview.date} "
         f"{interview.start_time:%H:%M}-{interview.end_time:%H:%M}"
     )
 
@@ -52,22 +53,24 @@ def _slot_key(interview):
     return f"{interview.date:%Y%m%d} {interview.start_time:%H%M}"
 
 
-def _notify_both(interview, event, subject, body):
+def _notify_both(interview, event, **params):
     """Send to the job seeker and the employer. The key contains the event, 
     the interview, the time slot and the role, so each person gets each message once, and a rescheduled interview notifies again."""
     application = interview.application
     recipients = {
-        "job_seeker": application.user.email,
-        "employer": application.vacancy.company.owner.email,
+        "job_seeker": application.user,
+        "employer": application.vacancy.company.owner,
     }
+    params = {"when": _when(interview), **params}
     results = []
-    for role, email in recipients.items():
+    for role, user in recipients.items():
+        language = user_language(user)
         results.append(
             send_once(
                 key=f"interview={event}:{interview.pk}:{_slot_key(interview)}:{role}",
-                email=email,
-                subject=subject,
-                message=body,
+                email=user.email,
+                subject=render(language, f"notify_{event}_subject"),
+                message=render(language, f"notify_{event}_body", **params),
             )
         )
     return results
@@ -87,9 +90,7 @@ def notify_interview_scheduled(interview_id):
 
     return _notify_both(
         interview, 
-        "scheduled",
-        "Interview invitation",
-        f"An interview is scheduled for {_when(interview)}.",
+        "scheduled"
     )
 
 
@@ -105,11 +106,7 @@ def notify_interview_rescheduled(interview_id, old_date, old_start_time):
     return _notify_both(
         interview,
         "rescheduled",
-        "Interview rescheduled",
-        (
-            f"The interview was moved from {old_date} {old_start_time}"
-            f"to {_when(interview)}."
-        ),
+        old=f"{old_date} {old_start_time}"
     )
 
 
@@ -123,11 +120,8 @@ def notify_interview_cancelled(interview_id):
 
     return _notify_both(
         interview,
-        "cancelled",
-        "Interview cancelled",
-        f"The interivew planned for {_when(interview)} was cancelled.",
+        "cancelled"
     )
-
 
 
 #--------------periodic
@@ -165,9 +159,7 @@ def send_interview_reminder():
         try:
             _notify_both(
                 interview,
-                "reminder",
-                "Interview reminder",
-                f"Reminder your interview starts at {_when(interview)}.",
+                "reminder"
             )
         except Exception:
             logger.exception("Reminder failed for interview %s", interview.pk)

@@ -168,9 +168,14 @@ CELERY_BEAT_SCHEDULE = {
         ),
         "schedule": 3600.0,
     },
+    "send-interview-reminders": {
+        "task": "apps.interviews.tasks.send_interview_reminder",
+        "schedule": 900.0,  # every 15 minutes
+    },
 }
 
 DEFAULT_FROM_EMAIL = "noreply@jumystap.local"
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 CACHES = {
     "default": {

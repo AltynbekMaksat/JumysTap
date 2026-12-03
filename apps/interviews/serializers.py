@@ -1,11 +1,15 @@
-from datetime import datetime
-
 from django.utils import timezone
 from rest_framework import serializers
 from apps.users.models import Role
 
+from .messages import translate
 from .models import Interview, InterviewFeedBack
 from .services import SCHEDULABLE_STATUSES, interview_start_datetime
+
+
+class TranslatedErrorsMixin:
+    def msg(self, key, **params):
+        return translate(self.context.get("request"), key, **params)
 
 
 class InterviewFeedbackSerializer(serializers.ModelSerializer):
@@ -16,7 +20,7 @@ class InterviewFeedbackSerializer(serializers.ModelSerializer):
         read_only_fields=["id", "created_at", "updated_at"]
 
 
-class InterviewFeedbackManageSerializer(InterviewFeedbackSerializer):
+class InterviewFeedbackManageSerializer(TranslatedErrorsMixin, InterviewFeedbackSerializer):
     """Used by the feedback CRUD endpoints: 'interview' is set only on create."""
     class Meta(InterviewFeedbackSerializer.Meta):
         fields = [
@@ -33,26 +37,30 @@ class InterviewFeedbackManageSerializer(InterviewFeedbackSerializer):
     def validate_interview(self, interview):
         user = self.context["request"].user 
         if interview.application.vacancy.company.owner_id != user.id:
-            raise serializers.ValidationError("You can only record results for your own interviews.")
+            raise serializers.ValidationError(self.msg("feedback_own_only"))
         if interview.status != Interview.Status.COMPLETED:
-            raise serializers.ValidationError("Feedback can only be added t complted interviews.")
+            raise serializers.ValidationError(self.msg("feedback_completed_only"))
         if InterviewFeedBack.objects.filter(interview=interview).exists():
-            raise serializers.ValidationError("Feedback already exists for this interview.")
+            raise serializers.ValidationError(self.msg("feedback_exists"))
         return interview
 
-class InterviewSerializer(serializers.ModelSerializer):
+
+class InterviewSerializer(TranslatedErrorsMixin, serializers.ModelSerializer):
     feedback=InterviewFeedbackSerializer(read_only=True)
+    status_display = serializers.SerializerMethodField()
+    type_display = serializers.SerializerMethodField()
 
     class Meta:
-        model=Interview
-        fields=[
+        model = Interview
+        fields = [
             "id", "application", "date", "start_time", "end_time",
-            "type", "location", "meeting_link", "status", "confirmed_at",
+            "type", "type_display", "location", "meeting_link",
+            "status", "status_display", "confirmed_at",
             "feedback", "created_at", "updated_at",
         ]
 
-        read_only_fields=[
-            "id", "status", "confirmed_at", "feedback", "created_at", "updated_at"
+        read_only_fields = [
+            "id", "status", "confirmed_at", "feedback", "created_at", "updated_at",
         ]
 
 
@@ -62,20 +70,26 @@ class InterviewSerializer(serializers.ModelSerializer):
             self.fields["application"].read_only = True
             self.fields["application"].required = False
 
+    def get_status_display(self, obj):
+        return self.msg(f"status_{obj.status}")
+
+    def get_type_display(self, obj):
+        return self.msg(f"type_{obj.type}")
+
     def validate_application(self, application):
         user=self.context["request"].user
         
         if application.vacancy.company.owner_id!=user.id:
             raise serializers.ValidationError(
-                "You can only schedule interviews for your own vacancies"
+                self.msg("schedule_own_only")
             )
         
         if not application.vacancy.is_active:
-            raise serializers.ValidationError("This vacancy is no longer active")
+            raise serializers.ValidationError(self.msg("vacancy_inactive"))
         
         if application.status not in SCHEDULABLE_STATUSES:
             raise serializers.ValidationError(
-                "Only shortlisted candidates can be invited to an interview"
+                self.msg("not_shortlisted")
             )
         return application
 
@@ -85,7 +99,7 @@ class InterviewSerializer(serializers.ModelSerializer):
         if instance:
             if instance.status!=Interview.Status.SCHEDULED:
                 raise serializers.ValidationError(
-                    "Only scheduled interviews can be changed!"
+                    self.msg("only_scheduled_editable")
                 )
             attrs.pop("application", None)
 
@@ -96,14 +110,14 @@ class InterviewSerializer(serializers.ModelSerializer):
 
         if end <= start:
             raise serializers.ValidationError(
-                {"end_time": "End time must be after start time!"}
+                {"end_time": self.msg("end_after_start")}
             )
 
         #The future-date rule applies only when the time is set or changed, so fixing a location before 10 minutes still works.
 
         if instance is None or "date" in attrs or "start_time" in attrs:
             if interview_start_datetime(date, start) <= timezone.now():
-                raise serializers.ValidationError({"date": "Interview must be in the future."})
+                raise serializers.ValidationError({"date": self.msg("must_be_future")})
 
         application = instance.application if instance else attrs["application"]
         overlapping = Interview.objects.filter(
@@ -116,17 +130,17 @@ class InterviewSerializer(serializers.ModelSerializer):
         if instance:
             overlapping = overlapping.exclude(pk=instance.pk)
         if overlapping.exists():
-            raise serializers.ValidationError({"start_time": "This canditate already has an interview at that time."})
+            raise serializers.ValidationError({"start_time": self.msg("overlap")})
 
         itype = get("type")
         if itype==Interview.Type.ONLINE and not get("meeting_link"):
             raise serializers.ValidationError(
-                {"meeting_link": "Meeting link is required for online interviews."}
+                {"meeting_link": self.msg("link_required")}
             )
         
         if itype==Interview.Type.OFFLINE and not get("location"):
             raise serializers.ValidationError(
-                {"location": "Location is required for offline interviews."}
+                {"location": self.msg("location_required")}
             )
         return attrs
 
