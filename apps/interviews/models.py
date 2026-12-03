@@ -1,13 +1,14 @@
 import uuid
-from django.db import models
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+from django.db.models import F, Q
 
-# Create your models here.
 
 class Interview(models.Model):
-    """So structure of interview"""
+    """Interview scheduled for one application."""
 
     class Type(models.TextChoices):
         ONLINE="online", "Online"
@@ -18,6 +19,11 @@ class Interview(models.Model):
         SCHEDULED="scheduled", "Scheduled"
         COMPLETED="completed", "Completed"
         CANCELLED="cancelled", "Cancelled"
+
+    MAX_TYPE=50
+    MAX_LOCATION=255
+    MAX_STATUS=50
+    MAX_URL=500
 
     """Interview and Application are connected so we get application_id"""
 
@@ -32,10 +38,6 @@ class Interview(models.Model):
     start_time=models.TimeField()
     end_time=models.TimeField()
 
-    MAX_TYPE=50
-    MAX_LOCATION=255
-    MAX_STATUS=50
-    MAX_URL=500
 
     type=models.CharField(max_length=MAX_TYPE, choices=Type.choices)
 
@@ -50,9 +52,28 @@ class Interview(models.Model):
     confirmed_at=models.DateTimeField(null=True, blank=True)
     created_at=models.DateTimeField(auto_now_add=True)
     updated_at=models.DateTimeField(auto_now=True)
+    reminder_sent_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering=["date", "start_time"]
+        constraints = [models.CheckConstraint(
+            check=Q(end_time__gt=F("start_time")),
+            name="interview_end_after_start",
+        ),
+        ]
+
+    def clean(self):
+        """Used by the admin and by full_clean() the API repeats it in the serializer."""
+        errors={}
+        if self.start_time and self.end_time and self.end_time <= self.start_time:
+            errors["end_time"] = "End time must be after start time."
+        if self.type == self.Type.ONLINE and not self.meeting_link:
+            errors["meeting_link"] = "Meeting link is requires for online interviews."
+        if self.type == self.Type.OFFLINE and not self.location:
+            errors["location"] = "Location is required for offline interviews."
+        if errors:
+            raise ValidationError(errors)
+        
 
     def __str__(self):
         return f"Interview {self.id} ({self.date} {self.start_time}, {self.status})"
@@ -64,6 +85,8 @@ class InterviewFeedBack(models.Model):
         MAYBE="maybe", "Maybe"
         NO_HIRE="no_hire", "Do not hire"
 
+    MAX_REC=20
+
     id=models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     interview=models.OneToOneField(
         Interview,
@@ -71,21 +94,24 @@ class InterviewFeedBack(models.Model):
         related_name="feedback",
     )
 
-    MAX_REC=20
 
     rating=models.PositiveSmallIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(5)]
     )
+
     notes=models.TextField(blank=True)
     recommendation=models.CharField(max_length=MAX_REC, choices=Recommendation.choices)
+    
     created_by=models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         related_name="interview_feedbacks",
     )
+    
     created_at=models.DateTimeField(auto_now_add=True)
     updated_at=models.DateTimeField(auto_now=True)
+    
     class Meta:
         verbose_name="Interview feedback"
         verbose_name_plural="Interviews feedback"

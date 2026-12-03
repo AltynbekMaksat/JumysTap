@@ -1,23 +1,43 @@
+from types import SimpleNamespace
+
 from django.utils import timezone
 from django.db import transaction
 from rest_framework import status, viewsets
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError, PermissionDenied
 from rest_framework.response import Response
 
 from apps.users.models import Role
-from apps.users.permissions import IsJobSeeker
+from settings.rate_limit import rate_limit
 
 
-from .models import Interview
-from .serializers import InterviewSerializer, InterviewFeedbackSerializer
-from .permissions import IsEmployer
-from .services import mark_applications_interview
+from .cache_utils import DETAIL_TTL, LIST_TTL, InterviewCacheMixin
+from .messages import translate
+from .models import Interview, InterviewFeedBack
+from .serializers import (
+    InterviewSerializer, 
+    InterviewFeedbackSerializer, 
+    InterviewFeedbackManageSerializer,
+)
+from .permissions import (
+    IsEmployer, 
+    IsInterviewEmployer, 
+    IsInterviewJobSeeker, 
+    IsInterviewParticipant, 
+    is_interview_employer,
+)
+from .services import mark_applications_interview, interview_start_datetime
+from .tasks import (
+    notify_interview_cancelled,
+    notify_interview_rescheduled,
+    notify_interview_scheduled,
+    queue_after_commit,
+)
 
 
-class InterviewViewSet(viewsets.ModelViewSet):
+class InterviewViewSet(InterviewCacheMixin, viewsets.ModelViewSet):
     serializer_class=InterviewSerializer
-    http_method_names=["get", "post", "patch", "head", "options"]
+    http_method_names=["get", "post", "put", "patch", "delete", "head", "options"]
 
     def get_queryset(self):
         user=self.request.user
@@ -30,43 +50,97 @@ class InterviewViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         if self.action in ("list", "retrieve"):
-            classes=[IsAuthenticated]
-        elif self.action=="confirm":
-            classes=[IsJobSeeker]
-        else:
-            classes=[IsEmployer]
+            classes=[IsInterviewParticipant]
+        elif self.action == "confirm":
+            classes=[IsInterviewJobSeeker]
+        elif self.action == "cancel":
+            classes=[IsInterviewParticipant]
+        else: 
+            classes=[IsEmployer if self.action == "create" else IsInterviewEmployer]
         return [c() for c in classes]
 
+    #rate limit wraps the cache, so cache hits are counted too.
+
+    @rate_limit(limit=200, period=3600, scope="interview-list")
+    def list(self, request, *args, **kwargs):
+        key = self.interview_cache_key("list")
+        return self.cache_response(
+            key, LIST_TTL, lambda:super(InterviewViewSet, self).list(request, *args, **kwargs),
+        )
+
+    @rate_limit(limit=300, period=3600, scope="interview-detail")
+    def retrieve(self, request, *args, **kwargs):
+        key = self.interview_cache_key("detail", kwargs.get("pk"))
+        return self.cache_response(
+            key, DETAIL_TTL, lambda: super(InterviewViewSet, self).retrieve(request, *args, **kwargs),
+        )
+
+    #----writes (invalidate by signal)
+
+    @rate_limit(limit=30, period=3600, scope="interview-create")
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+    @rate_limit(limit=30, period=3600, scope="interview-update")
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+
+    @rate_limit(limit=20, period=3600, scope="interview-delete")
+    def destroy(self, request, *args, **kwargs):
+        return super().destroy(request, *args, **kwargs)
+
+    
     def perform_create(self, serializer):
-        interview=serializer.save()
+        application = serializer.validated_data["application"]
+        if not is_interview_employer(self.request.user, SimpleNamespace(application=application)):
+            raise PermissionDenied(translate(self.request, "schedule_own_only"))
+        
+        interview = serializer.save()
         mark_applications_interview(interview.application, self.request.user, interview)
+        queue_after_commit(notify_interview_scheduled, str(interview.pk))
 
     def perform_update(self, serializer):
-        old=(serializer.instance.date, serializer.instance.start_time)
-        interview=serializer.save()
-        if (interview.date, interview.start_time)!=old:
-            interview.confirmed_at=None
-            interview.save(update_fields=["confirmed_at"])
+        old_date = serializer.instance.date
+        old_start = serializer.instance.start_time
+        interview = serializer.save()
+        if (interview.date, interview.start_time) != (old_date, old_start):
+            interview.confirmed_at = None
+            interview.reminder_sent_at = None
+            interview.save(update_fields=["confirmed_at", "reminder_sent_at"])
+            queue_after_commit(
+                notify_interview_rescheduled,
+                str(interview.pk),
+                str(old_date),
+                f"{old_start:%H:%M}",
+            )
+
+    def perform_destroy(self, instance):
+        if instance.status == Interview.Status.COMPLETED:
+            raise ValidationError(translate(self.request, "cannot_delete_completed"))
+        instance.delete()
 
     def _require_scheduled(self, interview):
         if interview.status!=Interview.Status.SCHEDULED:
             return Response(
-                {"detail": "Interview is not in scheduled status"},
+                {"detail": translate(self.request, "not_scheduled")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return None
 
     @action(detail=True, methods=["post"])
+    @rate_limit(limit=30, period=3600, scope="interview-cancel")
     def cancel(self, request, pk=None):
-        interview=self.get_object()
-        error=self._require_scheduled(interview)
-        if error:
+        interview = self.get_object()
+        error = self._require_scheduled(interview)
+        if error: 
             return error
-        interview.status=Interview.Status.CANCELLED
+        interview.status = Interview.Status.CANCELLED
         interview.save(update_fields=["status", "updated_at"])
+        queue_after_commit(notify_interview_cancelled, str(interview.pk))
         return Response(self.get_serializer(interview).data)
 
     @action(detail=True, methods=["post"])
+    @rate_limit(limit=30, period=3600, scope="interview-confirm")
     def confirm(self, request, pk=None):
         interview=self.get_object()
         error=self._require_scheduled(interview)
@@ -77,17 +151,68 @@ class InterviewViewSet(viewsets.ModelViewSet):
         return Response(self.get_serializer(interview).data)
 
     @action(detail=True, methods=["post"])
+    @rate_limit(limit=30, period=3600, scope="interview-complete")
     def complete(self, request, pk=None):
         """Record the interview result"""
         interview=self.get_object()
-        error=self._require_scheduled(interview)
-        if error:
-            return error
         feedback=InterviewFeedbackSerializer(data=request.data)
         feedback.is_valid(raise_exception=True)
+
         with transaction.atomic():
-            feedback.save(interview=interview, created_by=request.user)
-            interview.status=Interview.Status.COMPLETED
-            interview.save(update_fields=["status", "updated_at"])
-        interview.refresh_from_db()
-        return Response(self.get_serializer(interview).data)
+            locked = Interview.objects.select_for_update().get(pk=interview.pk)
+            error = self._require_scheduled(locked)
+            if error:
+                return error
+            if interview_start_datetime(locked.date, locked.start_time) > timezone.now():
+                return Response({"detail": translate(request, "not_started")},
+                                status=status.HTTP_400_BAD_REQUEST,)
+            feedback.save(interview=locked, created_by=request.user)
+            locked.status = Interview.Status.COMPLETED
+            locked.save(update_fields=["status", "updated_at"])
+            interview = self.get_queryset().get(pk=interview.pk)
+            return Response(self.get_serializer(interview).data)
+
+class InterviewFeedbackViewSet(viewsets.ModelViewSet):
+    """CRUD for interview results, only the emplyer owns the vacancy."""
+
+    serializer_class = InterviewFeedbackManageSerializer
+    permission_classes = [IsEmployer]
+    http_method_names = ["get", "post", "put", "patch", "delete", "head", "options"]
+
+    def get_queryset(self):
+        return InterviewFeedBack.objects.select_related("interview__application__vacancy__company").filter(interview__application__vacancy__company__owner=self.request.user)
+
+
+
+
+    #Feedback is not cached: it is rarely read, and a stale value is worse than one extra query.
+    #It is only rate_limited
+
+    @rate_limit(limit=100, period=3600, scope="feedback-list")
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    @rate_limit(limit=300, period=3600, scope="feedback-detail")
+    def retrieve(self, request, *args, **kwargs):
+        return super().retrieve(request, *args, **kwargs)
+    
+    @rate_limit(limit=30, period=3600, scope="feedback-create")
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+    
+    @rate_limit(limit=30, period=3600, scope="feedback-update")
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+    
+    @rate_limit(limit=20, period=3600, scope="feedback-delete")
+    def destroy(self, request, *args, **kwargs):
+        return super().destroy(request, *args, **kwargs)
+    
+
+
+
+    def perform_create(self, serializer):
+        interview = serializer.validated_data["interview"]
+        if not is_interview_employer(self.request.user, interview):
+            raise PermissionDenied(translate(self.request, "feedback_add_own_only"))
+        serializer.save(created_by=self.request.user)

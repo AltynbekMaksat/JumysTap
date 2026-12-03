@@ -201,12 +201,17 @@ CELERY_BEAT_SCHEDULE = {
         ),
         "schedule": crontab(hour=9, minute=0),
     },
+    "send-interview-reminders": {
+        "task": "apps.interviews.tasks.send_interview_reminder",
+        "schedule": 900.0,
+    },
 }
 
 
 # Email configuration
 
 DEFAULT_FROM_EMAIL = "noreply@jumystap.local"
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 
 # Redis cache configuration
@@ -238,3 +243,9 @@ APPLICATION_RATE_LIMITS = {
     "status": (60, 3600),
     "read": (300, 3600),
 }
+
+
+# Interview cache configuration
+
+INTERVIEW_CACHE_TIMEOUT = 120
+INTERVIEW_LIST_CACHE_TIMEOUT = 60
