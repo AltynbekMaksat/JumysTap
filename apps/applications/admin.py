@@ -1,14 +1,13 @@
 from django.contrib import admin
 
-
 from .models import (
-    Resume,
-    Education,
-    Experience,
-    Skill,
-    ResumeSkill,
     Application,
     ApplicationStatusHistory,
+    Education,
+    Experience,
+    Resume,
+    ResumeSkill,
+    Skill,
 )
 
 
@@ -101,4 +100,3 @@ class ApplicationStatusHistoryAdmin(admin.ModelAdmin):
         "comment",
     )
     readonly_fields = ("id", "changed_at")
-

@@ -1,7 +1,7 @@
-Django
-djangorestframework
-python-decouple
-psycopg[binary]
-djangorestframework-simplejwt
+Django==5.1.7
+djangorestframework==3.16.0
+python-decouple==3.8
+psycopg2-binary==2.9.11
+djangorestframework_simplejwt==5.5.0
 django-unfold
 celery[redis]==5.6.3

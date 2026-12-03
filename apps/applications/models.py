@@ -12,6 +12,21 @@ COMPANY_NAME_MAX_LENGTH = 255
 SKILL_NAME_MAX_LENGTH = 255
 STATUS_MAX_LENGTH = 50
 APP_HISTORY_STATUS_MAX_LENGTH = 50
+POSITION_MAX_LENGTH = 255
+SKILL_LEVEL_MAX_LENGTH = 255
+LANGUAGE_MAX_LENGTH = 10
+EVENT_KEY_MAX_LENGTH = 255 
+class ResumeLanguage(models.TextChoices):
+    EN = "en", "English"
+    RU = "ru", "Русский"
+    KK = "kk", "Қазақша"
+
+class SkillLevel(models.TextChoices):
+    BEGINNER = "beginner", "Beginner"
+    INTERMEDIATE = "intermediate", "Intermediate"
+    ADVANCED =  "advanced", "Advanced"
+    EXPERT = "expert", "Expert"
+
 class Resume(models.Model):
     id = models.UUIDField (
         primary_key=True,
@@ -38,6 +53,44 @@ class Resume(models.Model):
     updated_at = models.DateTimeField(
         auto_now = True,
     )
+
+    class Meta:
+        ordering = ["-is_default", "-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.title} ({self.user})"    
+
+class ResumeTranslation(models.Model): 
+    id = models.UUIDField (
+        primary_key=True, 
+        default=uuid.uuid4, 
+        editable=False,
+    )
+    resume = models.ForeignKey (
+        to=Resume,
+        on_delete=models.CASCADE,
+        related_name="translations",
+    )
+    language = models.CharField(
+        max_length=LANGUAGE_MAX_LENGTH,
+        choices=ResumeLanguage.choices,
+    )
+    title = models.CharField(
+        max_length=TITLE_MAX_LENGTH,   
+    )
+    summary = models.TextField(
+        blank=True,
+    )
+    class Meta:
+        ordering = ["language"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["resume", "language"],
+                name="unique_resume_translation_language",
+            )
+        ]
+    def __str__(self) -> str:
+        return f"{self.resume.title} [{self.language}]"
 
 class Education(models.Model):
     id = models.UUIDField (
@@ -70,6 +123,11 @@ class Education(models.Model):
     description = models.TextField (
         blank=True,
     )
+    class Meta:
+        ordering = ["-start_date"]
+
+    def __str__(self) -> str:
+        return f"{self.degree}, {self.institution}"
 
 class Experience(models.Model):
     id = models.UUIDField (
@@ -88,6 +146,22 @@ class Experience(models.Model):
     position = models.TextField (
         blank=True,
     )
+    start_date = models.DateField (
+        null = True, 
+        blank = True,
+    )
+    end_date = models.DateField (
+        null = True, 
+        blank = True,
+    )
+    description = models.TextField (
+        blank = True,
+    )
+    class Meta:
+        ordering = ["-start_date"]
+
+    def __str__(self) -> str:
+        return f"{self.position} at {self.company_name}"
 
 class Skill(models.Model):
     id = models.UUIDField (
@@ -99,6 +173,11 @@ class Skill(models.Model):
         max_length = SKILL_NAME_MAX_LENGTH,
         unique=True,
     )
+    class Meta: 
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
 
 class ResumeSkill(models.Model):
     id = models.UUIDField (
@@ -114,6 +193,11 @@ class ResumeSkill(models.Model):
         to=Skill,
         on_delete=models.CASCADE,
     )
+    level = models.CharField (
+        max_length = SKILL_LEVEL_MAX_LENGTH,
+        choices = SkillLevel.choices,
+        blank = True,
+    )
     class Meta: 
         constraints = [
             models.UniqueConstraint (
@@ -121,12 +205,34 @@ class ResumeSkill(models.Model):
                 name = "unique_resume_skill",
             )
         ]
+    
+    def __str__(self) -> str:
+        return f"{self.resume.title}: {self.skill.name}"
 class ApplicationStatus (models.TextChoices):
     APPLIED = "applied", "Applied"
     VIEWED = "viewed", "Viewed"
     INTERVIEW = "interview", "Interview"
     ACCEPTED = "accepted", "Accepted"
     REJECTED = "rejected", "Rejected"
+
+STATUS_TRANSITIONS = {
+    ApplicationStatus.APPLIED: {
+        ApplicationStatus.VIEWED,
+        ApplicationStatus.REJECTED,
+    },
+    ApplicationStatus.VIEWED: {
+        ApplicationStatus.INTERVIEW,
+        ApplicationStatus.ACCEPTED,
+        ApplicationStatus.REJECTED,
+    },
+    ApplicationStatus.INTERVIEW: {
+        ApplicationStatus.ACCEPTED,
+        ApplicationStatus.REJECTED,
+    },
+    ApplicationStatus.ACCEPTED: set(),
+    ApplicationStatus.REJECTED: set(),
+}
+FINAL_STATUSES = {ApplicationStatus.ACCEPTED, ApplicationStatus.REJECTED}
 
 class Application(models.Model):
     id = models.UUIDField (
@@ -168,6 +274,12 @@ class Application(models.Model):
                 name="unique_user_vacancy_application",
             )
         ]
+    def __str__(self) -> str:
+        return f"{self.user} -> {self.vacancy} ({self.status})"
+    
+    @property
+    def is_final(self) -> bool:
+        return self.status in FINAL_STATUSES
 
 class ApplicationStatusHistory(models.Model):
     id = models.UUIDField (
@@ -194,3 +306,22 @@ class ApplicationStatusHistory(models.Model):
     comment = models.TextField (
         blank = True,
     )
+    
+    class Meta:
+        ordering = ["changed_at"]
+        verbose_name_plural = "Application status history"
+    def __str__(self) -> str:
+        return f"{self.application_id}: {self.status} by {self.changed_by}"    
+class ApplicationNotificationLog(models.Model):
+    event_key = models.CharField(
+        max_length = EVENT_KEY_MAX_LENGTH,
+        unique = True,
+    )
+    recipient = models.EmailField()
+    created_at = models.DateTimeField(
+        auto_now_add = True,
+    )
+    class Meta:
+        ordering = ["-created_at"]
+    def __str__(self) -> str:
+        return self.event_key

@@ -1,7 +1,7 @@
+
 import re
 
 from django.contrib.auth.password_validation import validate_password
-from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from .models import JobSeekerProfile, User
@@ -10,13 +10,12 @@ from .models import JobSeekerProfile, User
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(
         write_only=True,
+        required=True,
         validators=[validate_password],
-        style={"input_type": "password"},
     )
-
     password_confirmation = serializers.CharField(
         write_only=True,
-        style={"input_type": "password"},
+        required=True,
     )
 
     class Meta:
@@ -25,30 +24,30 @@ class RegisterSerializer(serializers.ModelSerializer):
             "id",
             "username",
             "email",
+            "password",
+            "password_confirmation",
             "first_name",
             "last_name",
             "role",
             "preferred_language",
-            "password",
-            "password_confirmation",
         )
         read_only_fields = ("id",)
 
-    def validate_email(self, value: str) -> str:
-        value = value.strip().lower()
+    def validate_email(self, value):
+        value = value.lower().strip()
 
         if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError(
-                _("A user with this email already exists.")
+                "A user with this email already exists."
             )
 
         return value
 
-    def validate(self, attrs: dict) -> dict:
+    def validate(self, attrs):
         if attrs["password"] != attrs["password_confirmation"]:
             raise serializers.ValidationError(
                 {
-                    "password_confirmation": _(
+                    "password_confirmation": (
                         "Passwords do not match."
                     )
                 }
@@ -56,8 +55,9 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         return attrs
 
-    def create(self, validated_data: dict) -> User:
+    def create(self, validated_data):
         validated_data.pop("password_confirmation")
+
         password = validated_data.pop("password")
 
         user = User(**validated_data)
@@ -78,24 +78,26 @@ class UserSerializer(serializers.ModelSerializer):
             "last_name",
             "role",
             "preferred_language",
+            "created_at",
+            "updated_at",
         )
         read_only_fields = (
             "id",
-            "username",
-            "role",
+            "created_at",
+            "updated_at",
         )
 
-    def validate_email(self, value: str) -> str:
-        value = value.strip().lower()
+    def validate_email(self, value):
+        value = value.lower().strip()
 
-        users = User.objects.filter(email__iexact=value)
+        queryset = User.objects.filter(email__iexact=value)
 
         if self.instance:
-            users = users.exclude(pk=self.instance.pk)
+            queryset = queryset.exclude(pk=self.instance.pk)
 
-        if users.exists():
+        if queryset.exists():
             raise serializers.ValidationError(
-                _("A user with this email already exists.")
+                "A user with this email already exists."
             )
 
         return value
@@ -120,25 +122,18 @@ class JobSeekerProfileSerializer(serializers.ModelSerializer):
             "updated_at",
         )
 
-    def validate_phone(self, value: str) -> str:
+    def validate_phone(self, value):
         value = value.strip()
 
-        if value and not re.fullmatch(r"\+?[0-9]{10,15}", value):
+        if not re.fullmatch(r"\+7\d{10}", value):
             raise serializers.ValidationError(
-                _("Enter a valid phone number.")
+                "Enter a valid phone number in format +7XXXXXXXXXX."
             )
 
         return value
 
-    def validate_location(self, value: str) -> str:
-        value = value.strip()
+    def validate_location(self, value):
+        return value.strip()
 
-        if len(value) > 255:
-            raise serializers.ValidationError(
-                _("Location cannot exceed 255 characters.")
-            )
-
-        return value
-
-    def validate_bio(self, value: str) -> str:
+    def validate_bio(self, value):
         return value.strip()

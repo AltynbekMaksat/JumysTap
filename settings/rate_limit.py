@@ -1,3 +1,4 @@
+
 import time
 from functools import wraps
 
@@ -96,7 +97,6 @@ def rate_limit(
     per_second and per_minute:
         Optional additional request limits.
     """
-
     if identity_scope not in VALID_IDENTITY_SCOPES:
         raise ValueError(
             "identity_scope must be user, ip or user_or_ip"

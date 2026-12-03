@@ -13,7 +13,6 @@ from .conf import SECRET_KEY
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
 DEBUG = True
 
 ALLOWED_HOSTS = []
@@ -195,6 +194,13 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.vacancies.tasks.deactivate_expired_vacancies",
         "schedule": 3600.0,
     },
+    "remind-employers-pending-applications": {
+        "task": (
+            "apps.applications.tasks."
+            "remind_employers_pending_applications"
+        ),
+        "schedule": crontab(hour=9, minute=0),
+    },
 }
 
 
@@ -219,3 +225,16 @@ CACHES = {
 
 COMPANY_CACHE_TIMEOUT = 300
 COMPANY_REVIEW_CACHE_TIMEOUT = 120
+
+
+# Application cache and rate limit configuration
+
+APPLICATION_CACHE_TIMEOUT = 300
+APPLICATION_REVIEW_REMINDER_HOURS = 24
+
+APPLICATION_RATE_LIMITS = {
+    "create": (10, 3600),
+    "update": (30, 3600),
+    "status": (60, 3600),
+    "read": (300, 3600),
+}

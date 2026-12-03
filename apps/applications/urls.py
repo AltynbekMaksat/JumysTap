@@ -1,10 +1,7 @@
-from django.urls import path
-from .views import ApplicationCreateView
+from rest_framework.routers import SimpleRouter
+from .views import ApplicationViewSet
 
-urlpatterns = [
-    path (
-        "",
-        ApplicationCreateView.as_view(),
-        name="application_create",
-    ),
-]
+router = SimpleRouter()
+router.register("", ApplicationViewSet, basename="application")
+
+urlpatterns = router.urls
