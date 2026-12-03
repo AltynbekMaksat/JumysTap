@@ -1,9 +1,15 @@
 from django.contrib.auth import get_user_model
+from django.test import override_settings
 from django.urls import resolve
 from rest_framework.test import APITestCase
 
 from apps.companies.models import Company
-from .models import JobCategory, Vacancy
+from .models import (
+    JobCategory,
+    JobCategoryTranslation,
+    Vacancy,
+    VacancyTranslation,
+)
 from .views import JobCategoryViewSet, VacancyViewSet
 
 class VacancyCRUDTests(APITestCase):
@@ -64,11 +70,11 @@ class VacancyCRUDTests(APITestCase):
         self.assertIs(resolve("/api/vacancies/categories/").func.cls, JobCategoryViewSet)
 
     def test_job_category_crud(self) -> None:
-        # Read list (public)
+
         resp = self.client.get("/api/vacancies/categories/")
         self.assertEqual(resp.status_code, 200)
 
-        # Create (admin)
+
         self.client.force_authenticate(user=self.admin)
         resp = self.client.post(
             "/api/vacancies/categories/",
@@ -77,26 +83,26 @@ class VacancyCRUDTests(APITestCase):
         self.assertEqual(resp.status_code, 201)
         cat_id = resp.data["id"]
 
-        # Retrieve
+
         resp = self.client.get(f"/api/vacancies/categories/{cat_id}/")
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.data["name"], "Mobile Development")
 
-        # Update
+
         resp = self.client.patch(
             f"/api/vacancies/categories/{cat_id}/",
             {"description": "Cross-platform mobile apps"},
         )
         self.assertEqual(resp.status_code, 200)
 
-        # Delete
+
         resp = self.client.delete(f"/api/vacancies/categories/{cat_id}/")
         self.assertEqual(resp.status_code, 204)
 
     def test_vacancy_crud_and_validation(self) -> None:
         self.client.force_authenticate(user=self.employer)
 
-        # Invalid salary range (salary_min > salary_max)
+
         bad_resp = self.client.post(
             "/api/vacancies/",
             {
@@ -111,7 +117,7 @@ class VacancyCRUDTests(APITestCase):
         self.assertEqual(bad_resp.status_code, 400)
         self.assertIn("salary_max", bad_resp.data)
 
-        # Valid create
+
         create_resp = self.client.post(
             "/api/vacancies/",
             {
@@ -129,12 +135,10 @@ class VacancyCRUDTests(APITestCase):
         self.assertEqual(create_resp.status_code, 201)
         vac_id = create_resp.data["id"]
 
-        # Retrieve
         detail_resp = self.client.get(f"/api/vacancies/{vac_id}/")
         self.assertEqual(detail_resp.status_code, 200)
         self.assertEqual(detail_resp.data["company_name"], "Kaspi Lab")
 
-        # Update
         patch_resp = self.client.patch(
             f"/api/vacancies/{vac_id}/",
             {"title": "Senior Go Backend Engineer"},
@@ -142,7 +146,6 @@ class VacancyCRUDTests(APITestCase):
         self.assertEqual(patch_resp.status_code, 200)
         self.assertEqual(patch_resp.data["title"], "Senior Go Backend Engineer")
 
-        # Delete
         del_resp = self.client.delete(f"/api/vacancies/{vac_id}/")
         self.assertEqual(del_resp.status_code, 204)
 
@@ -285,3 +288,104 @@ class VacancyPermissionTests(APITestCase):
             {"name": "QA Automation"},
         )
         self.assertEqual(admin_cat_resp.status_code, 201)
+
+@override_settings(
+    CACHES={
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "vacancies-i18n-tests",
+        }
+    }
+)
+class VacancyMultilingualTests(APITestCase):
+    @classmethod
+    def setUpTestData(cls) -> None:
+        User = get_user_model()
+        cls.employer = User.objects.create_user(
+            username="emp_i18n",
+            email="emp_i18n@test.com",
+            password="TestPassword123!",
+            role="employer",
+        )
+        cls.seeker_kk = User.objects.create_user(
+            username="seeker_kk",
+            email="seeker_kk@test.com",
+            password="TestPassword123!",
+            role="job_seeker",
+        )
+        cls.company = Company.objects.create(
+            owner=cls.employer,
+            name="Qazaq Tech",
+            description="IT company",
+            location="Almaty",
+            industry="IT",
+        )
+        cls.category = JobCategory.objects.create(
+            name="Software Engineering",
+            description="Building software products",
+        )
+        JobCategoryTranslation.objects.create(
+            category=cls.category,
+            language="ru",
+            name="Разработка ПО",
+            description="Создание программных продуктов",
+        )
+        JobCategoryTranslation.objects.create(
+            category=cls.category,
+            language="kk",
+            name="Бағдарламалық жасақтама әзірлеу",
+            description="Бағдарламалық өнімдер жасау",
+        )
+
+        cls.vacancy = Vacancy.objects.create(
+            company=cls.company,
+            category=cls.category,
+            title="Backend Developer",
+            description="Develop scalable APIs",
+            requirements="Python, Django",
+            is_active=True,
+        )
+        VacancyTranslation.objects.create(
+            vacancy=cls.vacancy,
+            language="ru",
+            title="Бэкенд-разработчик",
+            description="Разработка масштабируемых API",
+            requirements="Python, Django, PostgreSQL",
+        )
+        VacancyTranslation.objects.create(
+            vacancy=cls.vacancy,
+            language="kk",
+            title="Бэкенд-әзірлеуші",
+            description="Масштабталатын API әзірлеу",
+            requirements="Python, Django, PostgreSQL",
+        )
+
+    def test_accept_language_header_translates_vacancy_and_category(self) -> None:
+        resp_ru = self.client.get(
+            f"/api/vacancies/{self.vacancy.id}/",
+            HTTP_ACCEPT_LANGUAGE="ru-RU,ru;q=0.9",
+        )
+        self.assertEqual(resp_ru.status_code, 200)
+        self.assertEqual(resp_ru.data["title"], "Бэкенд-разработчик")
+        self.assertEqual(resp_ru.data["description"], "Разработка масштабируемых API")
+        self.assertEqual(resp_ru.data["category_name"], "Разработка ПО")
+
+    def test_user_preferred_language_and_translated_errors(self) -> None:
+        self.client.force_authenticate(user=self.seeker_kk)
+
+        resp_kk = self.client.get(f"/api/vacancies/{self.vacancy.id}/?lang=kk")
+        self.assertEqual(resp_kk.status_code, 200)
+        self.assertEqual(resp_kk.data["title"], "Бэкенд-әзірлеуші")
+        self.assertEqual(resp_kk.data["category_name"], "Бағдарламалық жасақтама әзірлеу")
+
+        forbidden_resp = self.client.post(
+            "/api/vacancies/?lang=kk",
+            {
+                "company": self.company.id,
+                "category": self.category.id,
+                "title": "Blocked",
+                "description": "Blocked",
+            },
+        )
+        self.assertEqual(forbidden_resp.status_code, 403)
+        self.assertIn("жұмыс берушілер", str(forbidden_resp.data["detail"]))

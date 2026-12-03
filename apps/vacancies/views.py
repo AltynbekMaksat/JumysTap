@@ -5,6 +5,7 @@ from django.db.models import Q
 from rest_framework import filters, viewsets
 from rest_framework.exceptions import PermissionDenied
 
+from .language import translate_message
 from .models import JobCategory, Vacancy
 from .permissions import (
     IsAdminOrReadOnly,
@@ -15,7 +16,7 @@ from .serializers import JobCategorySerializer, VacancySerializer
 
 
 class JobCategoryViewSet(viewsets.ModelViewSet):
-    queryset = JobCategory.objects.all()
+    queryset = JobCategory.objects.prefetch_related("translations").all()
     serializer_class = JobCategorySerializer
     permission_classes: ClassVar[list] = [IsAdminOrReadOnly]
     filter_backends: ClassVar[list] = [filters.SearchFilter, filters.OrderingFilter]
@@ -43,7 +44,11 @@ class VacancyViewSet(viewsets.ModelViewSet):
     ordering: ClassVar[list] = ["-created_at"]
 
     def get_queryset(self):
-        queryset = Vacancy.objects.select_related("company", "category").all()
+        queryset = (
+            Vacancy.objects.select_related("company", "category")
+            .prefetch_related("translations", "category__translations")
+            .all()
+        )
         user = self.request.user
 
         if user.is_authenticated and user.is_staff:
@@ -105,6 +110,6 @@ class VacancyViewSet(viewsets.ModelViewSet):
         company = serializer.validated_data.get("company")
         if company.owner != self.request.user and not self.request.user.is_staff:
             raise PermissionDenied(
-                "You can only create vacancies for your own company."
+                translate_message(self.request, "vacancy_owner_only")
             )
         serializer.save()
