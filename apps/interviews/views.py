@@ -8,8 +8,10 @@ from rest_framework.exceptions import ValidationError, PermissionDenied
 from rest_framework.response import Response
 
 from apps.users.models import Role
+from settings.rate_limit import rate_limit
 
 
+from .cache_utils import DETAIL_TTL, LIST_TTL, InterviewCacheMixin
 from .messages import translate
 from .models import Interview, InterviewFeedBack
 from .serializers import (
@@ -33,7 +35,7 @@ from .tasks import (
 )
 
 
-class InterviewViewSet(viewsets.ModelViewSet):
+class InterviewViewSet(InterviewCacheMixin, viewsets.ModelViewSet):
     serializer_class=InterviewSerializer
     http_method_names=["get", "post", "put", "patch", "delete", "head", "options"]
 
@@ -57,6 +59,37 @@ class InterviewViewSet(viewsets.ModelViewSet):
             classes=[IsEmployer if self.action == "create" else IsInterviewEmployer]
         return [c() for c in classes]
 
+    #rate limit wraps the cache, so cache hits are counted too.
+
+    @rate_limit(limit=200, period=3600, scope="interview-list")
+    def list(self, request, *args, **kwargs):
+        key = self.interview_cache_key("list")
+        return self.cache_response(
+            key, LIST_TTL, lambda:super(InterviewViewSet, self).list(request, *args, **kwargs),
+        )
+
+    @rate_limit(limit=300, period=3600, scope="interview-detail")
+    def retrieve(self, request, *args, **kwargs):
+        key = self.interview_cache_key("detail", kwargs.get("pk"))
+        return self.cache_response(
+            key, DETAIL_TTL, lambda: super(InterviewViewSet, self).retrieve(request, *args, **kwargs),
+        )
+
+    #----writes (invalidate by signal)
+
+    @rate_limit(limit=30, period=3600, scope="interview-create")
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+    @rate_limit(limit=30, period=3600, scope="interview-update")
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+
+    @rate_limit(limit=20, period=3600, scope="interview-delete")
+    def destroy(self, request, *args, **kwargs):
+        return super().destroy(request, *args, **kwargs)
+
+    
     def perform_create(self, serializer):
         application = serializer.validated_data["application"]
         if not is_interview_employer(self.request.user, SimpleNamespace(application=application)):
@@ -95,6 +128,7 @@ class InterviewViewSet(viewsets.ModelViewSet):
         return None
 
     @action(detail=True, methods=["post"])
+    @rate_limit(limit=30, period=3600, scope="interview-cancel")
     def cancel(self, request, pk=None):
         interview = self.get_object()
         error = self._require_scheduled(interview)
@@ -106,6 +140,7 @@ class InterviewViewSet(viewsets.ModelViewSet):
         return Response(self.get_serializer(interview).data)
 
     @action(detail=True, methods=["post"])
+    @rate_limit(limit=30, period=3600, scope="interview-confirm")
     def confirm(self, request, pk=None):
         interview=self.get_object()
         error=self._require_scheduled(interview)
@@ -116,6 +151,7 @@ class InterviewViewSet(viewsets.ModelViewSet):
         return Response(self.get_serializer(interview).data)
 
     @action(detail=True, methods=["post"])
+    @rate_limit(limit=30, period=3600, scope="interview-complete")
     def complete(self, request, pk=None):
         """Record the interview result"""
         interview=self.get_object()
@@ -145,6 +181,35 @@ class InterviewFeedbackViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return InterviewFeedBack.objects.select_related("interview__application__vacancy__company").filter(interview__application__vacancy__company__owner=self.request.user)
+
+
+
+
+    #Feedback is not cached: it is rarely read, and a stale value is worse than one extra query.
+    #It is only rate_limited
+
+    @rate_limit(limit=100, period=3600, scope="feedback-list")
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    @rate_limit(limit=300, period=3600, scope="feedback-detail")
+    def retrieve(self, request, *args, **kwargs):
+        return super().retrieve(request, *args, **kwargs)
+    
+    @rate_limit(limit=30, period=3600, scope="feedback-create")
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+    
+    @rate_limit(limit=30, period=3600, scope="feedback-update")
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+    
+    @rate_limit(limit=20, period=3600, scope="feedback-delete")
+    def destroy(self, request, *args, **kwargs):
+        return super().destroy(request, *args, **kwargs)
+    
+
+
 
     def perform_create(self, serializer):
         interview = serializer.validated_data["interview"]
