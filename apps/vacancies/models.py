@@ -137,3 +137,13 @@ class VacancyTranslation(models.Model):
 
     def __str__(self) -> str:
         return f"{self.vacancy.title} ({self.language})"
+
+
+class VacancyNotificationLog(models.Model):
+    event_key = models.CharField(max_length=255, unique=True,)
+
+    recipient = models.EmailField()
+    created_at= models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return self.event_key

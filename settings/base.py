@@ -168,6 +168,10 @@ CELERY_BEAT_SCHEDULE = {
         ),
         "schedule": 3600.0,
     },
+    "deactivate-expired-vacancies": {
+        "task": "apps.vacancies.tasks.deactivate_expired_vacancies",
+        "schedule": 3600.0,
+    },
 }
 
 DEFAULT_FROM_EMAIL = "noreply@jumystap.local"

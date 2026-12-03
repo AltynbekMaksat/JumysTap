@@ -1,15 +1,51 @@
 from django.db import transaction
-from django.db.models.signals import post_delete, post_save
+from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
 
 from .cache_utils import invalidate_category_cache, invalidate_vacancy_cache
 from .models import JobCategory, JobCategoryTranslation, Vacancy, VacancyTranslation
+from .tasks import (
+    notify_owner_vacancy_published,
+    notify_owner_vacancy_status_changed,
+)
+
+
+@receiver(pre_save, sender=Vacancy)
+def save_previous_vacancy_state(sender, instance, **kwargs):
+    if instance.pk:
+        instance._previous_is_active = (
+            Vacancy.objects.filter(pk=instance.pk)
+            .values_list("is_active", flat=True)
+            .first()
+        )
+    else:
+        instance._previous_is_active = None
 
 
 @receiver(post_save, sender=Vacancy)
-def invalidate_vacancy_on_save(sender, instance, **kwargs):
+def handle_vacancy_save(sender, instance, created, **kwargs):
     vacancy_id = instance.pk
-    transaction.on_commit(lambda: invalidate_vacancy_cache(vacancy_id))
+    is_active = instance.is_active
+    previous_is_active = getattr(instance, "_previous_is_active", None)
+
+    def on_commit_actions() -> None:
+        invalidate_vacancy_cache(vacancy_id)
+        if created and is_active:
+            notify_owner_vacancy_published.apply_async(
+                args=[vacancy_id],
+                countdown=10,
+            )
+        elif (
+            not created
+            and previous_is_active is not None
+            and previous_is_active != is_active
+        ):
+            notify_owner_vacancy_status_changed.apply_async(
+                args=[vacancy_id, is_active],
+                countdown=10,
+            )
+
+    transaction.on_commit(on_commit_actions)
 
 
 @receiver(post_delete, sender=Vacancy)

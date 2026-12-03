@@ -499,3 +499,109 @@ class VacancyCacheAndRateLimitTests(APITestCase):
             },
         )
         self.assertEqual(blocked.status_code, 429)
+
+
+@override_settings(
+    CACHES={
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "vacancies-celery-tests",
+        }
+    },
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    CELERY_TASK_ALWAYS_EAGER=True,
+)
+class VacancyCeleryTasksTests(APITestCase):
+    @classmethod
+    def setUpTestData(cls) -> None:
+        User = get_user_model()
+        cls.employer = User.objects.create_user(
+            username="emp_celery",
+            email="emp_celery@test.com",
+            password="TestPassword123!",
+            role="employer",
+        )
+        cls.company = Company.objects.create(
+            owner=cls.employer,
+            name="Async Labs",
+            description="Event-driven platform",
+            location="Almaty",
+            industry="IT",
+        )
+        cls.category = JobCategory.objects.create(
+            name="Distributed Systems",
+            description="Async workers and queues",
+        )
+
+    def test_publish_and_status_change_tasks_send_idempotent_emails(self) -> None:
+        from django.core import mail
+
+        from .models import VacancyNotificationLog
+        from .tasks import (
+            notify_owner_vacancy_published,
+            notify_owner_vacancy_status_changed,
+        )
+
+        mail.outbox.clear()
+        VacancyNotificationLog.objects.all().delete()
+
+        vacancy = Vacancy.objects.create(
+            company=self.company,
+            category=self.category,
+            title="Celery Worker Engineer",
+            description="Build background pipelines",
+            is_active=True,
+        )
+
+        first = notify_owner_vacancy_published(vacancy.id)
+        duplicate = notify_owner_vacancy_published(vacancy.id)
+        self.assertEqual(first, "sent")
+        self.assertEqual(duplicate, "duplicate")
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].subject, "Your vacancy has been published")
+
+        vacancy.is_active = False
+        vacancy.save()
+        status_res = notify_owner_vacancy_status_changed(vacancy.id, False)
+        self.assertEqual(status_res, "sent")
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertEqual(mail.outbox[1].subject, "Vacancy deactivated")
+
+    def test_deactivate_expired_vacancies_periodic_task(self) -> None:
+        from datetime import timedelta
+
+        from django.core import mail
+        from django.utils import timezone
+
+        from .models import VacancyNotificationLog
+        from .tasks import deactivate_expired_vacancies
+
+        mail.outbox.clear()
+        VacancyNotificationLog.objects.all().delete()
+
+        expired_vacancy = Vacancy.objects.create(
+            company=self.company,
+            category=self.category,
+            title="Expired Role",
+            description="Past deadline",
+            is_active=True,
+            expires_at=timezone.now() - timedelta(hours=2),
+        )
+        active_vacancy = Vacancy.objects.create(
+            company=self.company,
+            category=self.category,
+            title="Active Future Role",
+            description="Still open",
+            is_active=True,
+            expires_at=timezone.now() + timedelta(days=7),
+        )
+
+        deactivated_count = deactivate_expired_vacancies()
+        self.assertEqual(deactivated_count, 1)
+
+        expired_vacancy.refresh_from_db()
+        active_vacancy.refresh_from_db()
+        self.assertFalse(expired_vacancy.is_active)
+        self.assertTrue(active_vacancy.is_active)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].subject, "Your vacancy has expired")
