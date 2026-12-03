@@ -2,6 +2,9 @@
 __pycache__/
 *.py[cod]
 
+#Celery
+celerybeat-schedule*
+
 # Virtual environment
 .venv/
 venv/
