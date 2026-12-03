@@ -1,11 +1,23 @@
 from decimal import Decimal, InvalidOperation
 from typing import ClassVar
 
+from django.core.cache import cache
 from django.db.models import Q
 from rest_framework import filters, viewsets
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.response import Response
 
-from .language import translate_message
+from settings.rate_limit import rate_limit
+
+from .cache_utils import (
+    CATEGORY_TTL,
+    VACANCY_TTL,
+    get_category_list_version,
+    get_vacancy_list_version,
+    get_vacancy_version,
+    make_cache_key,
+)
+from .language import get_requested_language, translate_message
 from .models import JobCategory, Vacancy
 from .permissions import (
     IsAdminOrReadOnly,
@@ -23,6 +35,46 @@ class JobCategoryViewSet(viewsets.ModelViewSet):
     search_fields: ClassVar[list] = ["name", "description"]
     ordering_fields: ClassVar[list] = ["name", "created_at"]
     ordering: ClassVar[list] = ["name"]
+
+    @rate_limit(limit=120, period=60, scope="categories-list")
+    def list(self, request, *args, **kwargs):
+        lang = get_requested_language(request)
+        version = get_category_list_version()
+        cache_key = make_cache_key(
+            "categories:list",
+            version,
+            lang,
+            request.META.get("QUERY_STRING", ""),
+        )
+        try:
+            cached = cache.get(cache_key)
+            if cached is not None:
+                return Response(cached)
+        except Exception:
+            pass
+
+        response = super().list(request, *args, **kwargs)
+        try:
+            cache.set(cache_key, response.data, CATEGORY_TTL)
+        except Exception:
+            pass
+        return response
+
+    @rate_limit(limit=20, period=3600, scope="categories-write")
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+    @rate_limit(limit=30, period=3600, scope="categories-write")
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+
+    @rate_limit(limit=30, period=3600, scope="categories-write")
+    def partial_update(self, request, *args, **kwargs):
+        return super().partial_update(request, *args, **kwargs)
+
+    @rate_limit(limit=20, period=3600, scope="categories-write")
+    def destroy(self, request, *args, **kwargs):
+        return super().destroy(request, *args, **kwargs)
 
 
 class VacancyViewSet(viewsets.ModelViewSet):
@@ -105,6 +157,81 @@ class VacancyViewSet(viewsets.ModelViewSet):
                 pass
 
         return queryset
+
+    def _user_cache_scope(self, request) -> str:
+        user = request.user
+        if not user.is_authenticated:
+            return "anon"
+        if user.is_staff:
+            return "staff"
+        return f"user:{user.pk}"
+
+    @rate_limit(limit=120, period=60, scope="vacancies-list")
+    def list(self, request, *args, **kwargs):
+        lang = get_requested_language(request)
+        version = get_vacancy_list_version()
+        cache_key = make_cache_key(
+            "list",
+            version,
+            lang,
+            self._user_cache_scope(request),
+            request.META.get("QUERY_STRING", ""),
+        )
+        try:
+            cached = cache.get(cache_key)
+            if cached is not None:
+                return Response(cached)
+        except Exception:
+            pass
+
+        response = super().list(request, *args, **kwargs)
+        try:
+            cache.set(cache_key, response.data, VACANCY_TTL)
+        except Exception:
+            pass
+        return response
+
+    @rate_limit(limit=180, period=60, scope="vacancies-detail")
+    def retrieve(self, request, *args, **kwargs):
+        pk = kwargs.get("pk")
+        lang = get_requested_language(request)
+        version = get_vacancy_version(pk)
+        cache_key = make_cache_key(
+            "detail",
+            pk,
+            version,
+            lang,
+            self._user_cache_scope(request),
+        )
+        try:
+            cached = cache.get(cache_key)
+            if cached is not None:
+                return Response(cached)
+        except Exception:
+            pass
+
+        response = super().retrieve(request, *args, **kwargs)
+        try:
+            cache.set(cache_key, response.data, VACANCY_TTL)
+        except Exception:
+            pass
+        return response
+
+    @rate_limit(limit=20, period=3600, scope="vacancies-create")
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+    @rate_limit(limit=40, period=3600, scope="vacancies-update")
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+
+    @rate_limit(limit=40, period=3600, scope="vacancies-update")
+    def partial_update(self, request, *args, **kwargs):
+        return super().partial_update(request, *args, **kwargs)
+
+    @rate_limit(limit=20, period=3600, scope="vacancies-delete")
+    def destroy(self, request, *args, **kwargs):
+        return super().destroy(request, *args, **kwargs)
 
     def perform_create(self, serializer):
         company = serializer.validated_data.get("company")

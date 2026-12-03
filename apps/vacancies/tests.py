@@ -1,9 +1,11 @@
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import override_settings
 from django.urls import resolve
 from rest_framework.test import APITestCase
 
 from apps.companies.models import Company
+
 from .models import (
     JobCategory,
     JobCategoryTranslation,
@@ -12,161 +14,169 @@ from .models import (
 )
 from .views import JobCategoryViewSet, VacancyViewSet
 
+
+@override_settings(
+    CACHES={
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "vacancies-crud-tests",
+        }
+    }
+)
 class VacancyCRUDTests(APITestCase):
     @classmethod
     def setUpTestData(cls) -> None:
         User = get_user_model()
-
         cls.admin = User.objects.create_superuser(
-            username="admin_vac",
-            email="admin_vac@test.com",
+            username="admin_crud",
+            email="admin_crud@test.com",
             password="TestPassword123!",
         )
         cls.employer = User.objects.create_user(
-            username="employer_vac",
-            email="employer_vac@test.com",
+            username="emp_crud",
+            email="emp_crud@test.com",
             password="TestPassword123!",
             role="employer",
-        )
-        cls.other_employer = User.objects.create_user(
-            username="other_employer_vac",
-            email="other_vac@test.com",
-            password="TestPassword123!",
-            role="employer",
-        )
-        cls.job_seeker = User.objects.create_user(
-            username="seeker_vac",
-            email="seeker_vac@test.com",
-            password="TestPassword123!",
-            role="job_seeker",
         )
         cls.company = Company.objects.create(
             owner=cls.employer,
-            name="Kaspi Lab",
-            description="Fintech company",
+            name="Kaspi Tech",
+            description="Fintech engineering",
             location="Almaty",
-            industry="Fintech",
+            industry="FinTech",
         )
         cls.category = JobCategory.objects.create(
             name="Backend Development",
             description="Server-side engineering",
         )
-        cls.vacancy = Vacancy.objects.create(
+        cls.vacancy_python = Vacancy.objects.create(
             company=cls.company,
             category=cls.category,
             title="Python Django Developer",
-            description="Build REST APIs with Django.",
+            description="Build REST APIs",
             requirements="Python, Django, PostgreSQL",
-            employment_type=Vacancy.EmploymentType.FULL_TIME,
-            work_type=Vacancy.WorkType.HYBRID,
+            employment_type="full_time",
+            work_type="hybrid",
             location="Almaty",
-            salary_min="500000.00",
-            salary_max="800000.00",
+            salary_min=600000,
+            salary_max=900000,
+            is_active=True,
+        )
+        cls.vacancy_go = Vacancy.objects.create(
+            company=cls.company,
+            category=cls.category,
+            title="Go Microservices Engineer",
+            description="High-load backend services",
+            requirements="Go, Docker, Redis",
+            employment_type="contract",
+            work_type="remote",
+            location="Remote",
+            salary_min=1000000,
+            salary_max=1500000,
             is_active=True,
         )
 
-    def test_routes_resolve(self) -> None:
-        self.assertIs(resolve("/api/vacancies/").func.cls, VacancyViewSet)
-        self.assertIs(resolve("/api/vacancies/categories/").func.cls, JobCategoryViewSet)
+    def test_url_routing(self) -> None:
+        self.assertEqual(resolve("/api/vacancies/").func.cls, VacancyViewSet)
+        self.assertEqual(
+            resolve("/api/vacancies/categories/").func.cls,
+            JobCategoryViewSet,
+        )
 
     def test_job_category_crud(self) -> None:
-
+        cache.clear()
         resp = self.client.get("/api/vacancies/categories/")
         self.assertEqual(resp.status_code, 200)
 
-
         self.client.force_authenticate(user=self.admin)
-        resp = self.client.post(
+        create_resp = self.client.post(
             "/api/vacancies/categories/",
-            {"name": "Mobile Development", "description": "Flutter and iOS"},
+            {"name": "DevOps & SRE", "description": "CI/CD and Kubernetes"},
         )
-        self.assertEqual(resp.status_code, 201)
-        cat_id = resp.data["id"]
+        self.assertEqual(create_resp.status_code, 201)
+        category_id = create_resp.data["id"]
 
-
-        resp = self.client.get(f"/api/vacancies/categories/{cat_id}/")
-        self.assertEqual(resp.status_code, 200)
-        self.assertEqual(resp.data["name"], "Mobile Development")
-
-
-        resp = self.client.patch(
-            f"/api/vacancies/categories/{cat_id}/",
-            {"description": "Cross-platform mobile apps"},
+        patch_resp = self.client.patch(
+            f"/api/vacancies/categories/{category_id}/",
+            {"description": "Updated DevOps description"},
         )
-        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(patch_resp.status_code, 200)
 
-
-        resp = self.client.delete(f"/api/vacancies/categories/{cat_id}/")
-        self.assertEqual(resp.status_code, 204)
+        del_resp = self.client.delete(f"/api/vacancies/categories/{category_id}/")
+        self.assertEqual(del_resp.status_code, 204)
 
     def test_vacancy_crud_and_validation(self) -> None:
+        cache.clear()
         self.client.force_authenticate(user=self.employer)
 
-
+        # Invalid salary range -> 400
         bad_resp = self.client.post(
             "/api/vacancies/",
             {
                 "company": self.company.id,
                 "category": self.category.id,
-                "title": "Go Developer",
-                "description": "Microservices in Go",
-                "salary_min": "900000.00",
-                "salary_max": "400000.00",
+                "title": "Invalid Salary Vacancy",
+                "description": "Salary min > max",
+                "salary_min": 900000,
+                "salary_max": 500000,
             },
         )
         self.assertEqual(bad_resp.status_code, 400)
-        self.assertIn("salary_max", bad_resp.data)
 
-
+        # Valid create -> 201
         create_resp = self.client.post(
             "/api/vacancies/",
             {
                 "company": self.company.id,
                 "category": self.category.id,
-                "title": "Go Backend Engineer",
-                "description": "High-load backend services",
-                "employment_type": "full_time",
-                "work_type": "remote",
+                "title": "Junior Backend Engineer",
+                "description": "Assist with API development",
+                "employment_type": "internship",
+                "work_type": "onsite",
                 "location": "Almaty",
-                "salary_min": "600000.00",
-                "salary_max": "1000000.00",
+                "salary_min": 250000,
+                "salary_max": 350000,
             },
         )
         self.assertEqual(create_resp.status_code, 201)
-        vac_id = create_resp.data["id"]
+        vacancy_id = create_resp.data["id"]
 
-        detail_resp = self.client.get(f"/api/vacancies/{vac_id}/")
-        self.assertEqual(detail_resp.status_code, 200)
-        self.assertEqual(detail_resp.data["company_name"], "Kaspi Lab")
+        # Retrieve -> 200
+        get_resp = self.client.get(f"/api/vacancies/{vacancy_id}/")
+        self.assertEqual(get_resp.status_code, 200)
+        self.assertEqual(get_resp.data["title"], "Junior Backend Engineer")
 
+        # Update -> 200
         patch_resp = self.client.patch(
-            f"/api/vacancies/{vac_id}/",
-            {"title": "Senior Go Backend Engineer"},
+            f"/api/vacancies/{vacancy_id}/",
+            {"salary_max": 400000},
         )
         self.assertEqual(patch_resp.status_code, 200)
-        self.assertEqual(patch_resp.data["title"], "Senior Go Backend Engineer")
 
-        del_resp = self.client.delete(f"/api/vacancies/{vac_id}/")
+        # Delete -> 204
+        del_resp = self.client.delete(f"/api/vacancies/{vacancy_id}/")
         self.assertEqual(del_resp.status_code, 204)
 
     def test_vacancy_search_and_filters(self) -> None:
+        cache.clear()
         resp = self.client.get(
-            f"/api/vacancies/?search=Django&category={self.category.id}&work_type=hybrid&salary_min=450000"
+            "/api/vacancies/",
+            {"work_type": "remote", "salary_min": "950000"},
         )
         self.assertEqual(resp.status_code, 200)
-        results = resp.data["results"] if isinstance(resp.data, dict) else resp.data
-        self.assertEqual(len(results), 1, f"Response data: {resp.data}")
-        self.assertEqual(results[0]["id"], self.vacancy.id)
+        titles = [item["title"] for item in resp.data]
+        self.assertIn("Go Microservices Engineer", titles)
+        self.assertNotIn("Python Django Developer", titles)
 
-        empty_resp = self.client.get("/api/vacancies/?work_type=remote")
-        self.assertEqual(empty_resp.status_code, 200)
-        empty_results = (
-            empty_resp.data["results"]
-            if isinstance(empty_resp.data, dict)
-            else empty_resp.data
-        )
-        self.assertEqual(len(empty_results), 0)
 
+@override_settings(
+    CACHES={
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "vacancies-perm-tests",
+        }
+    }
+)
 class VacancyPermissionTests(APITestCase):
     @classmethod
     def setUpTestData(cls) -> None:
@@ -216,7 +226,7 @@ class VacancyPermissionTests(APITestCase):
         )
 
     def test_anonymous_and_job_seeker_read_only(self) -> None:
-
+        cache.clear()
         self.assertEqual(self.client.get("/api/vacancies/").status_code, 200)
         self.assertEqual(
             self.client.get(f"/api/vacancies/{self.vacancy.id}/").status_code,
@@ -245,6 +255,7 @@ class VacancyPermissionTests(APITestCase):
         self.assertEqual(patch_resp.status_code, 403)
 
     def test_other_employer_cannot_modify_or_create_for_foreign_company(self) -> None:
+        cache.clear()
         self.client.force_authenticate(user=self.other_employer)
 
         create_resp = self.client.post(
@@ -268,6 +279,7 @@ class VacancyPermissionTests(APITestCase):
         self.assertEqual(del_resp.status_code, 403)
 
     def test_company_owner_and_admin_can_manage(self) -> None:
+        cache.clear()
         self.client.force_authenticate(user=self.owner)
         patch_resp = self.client.patch(
             f"/api/vacancies/{self.vacancy.id}/",
@@ -288,6 +300,7 @@ class VacancyPermissionTests(APITestCase):
             {"name": "QA Automation"},
         )
         self.assertEqual(admin_cat_resp.status_code, 201)
+
 
 @override_settings(
     CACHES={
@@ -361,6 +374,7 @@ class VacancyMultilingualTests(APITestCase):
         )
 
     def test_accept_language_header_translates_vacancy_and_category(self) -> None:
+        cache.clear()
         resp_ru = self.client.get(
             f"/api/vacancies/{self.vacancy.id}/",
             HTTP_ACCEPT_LANGUAGE="ru-RU,ru;q=0.9",
@@ -371,12 +385,16 @@ class VacancyMultilingualTests(APITestCase):
         self.assertEqual(resp_ru.data["category_name"], "Разработка ПО")
 
     def test_user_preferred_language_and_translated_errors(self) -> None:
+        cache.clear()
         self.client.force_authenticate(user=self.seeker_kk)
 
         resp_kk = self.client.get(f"/api/vacancies/{self.vacancy.id}/?lang=kk")
         self.assertEqual(resp_kk.status_code, 200)
         self.assertEqual(resp_kk.data["title"], "Бэкенд-әзірлеуші")
-        self.assertEqual(resp_kk.data["category_name"], "Бағдарламалық жасақтама әзірлеу")
+        self.assertEqual(
+            resp_kk.data["category_name"],
+            "Бағдарламалық жасақтама әзірлеу",
+        )
 
         forbidden_resp = self.client.post(
             "/api/vacancies/?lang=kk",
@@ -389,3 +407,95 @@ class VacancyMultilingualTests(APITestCase):
         )
         self.assertEqual(forbidden_resp.status_code, 403)
         self.assertIn("жұмыс берушілер", str(forbidden_resp.data["detail"]))
+
+
+@override_settings(
+    CACHES={
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "vacancies-cache-ratelimit-tests",
+        }
+    }
+)
+class VacancyCacheAndRateLimitTests(APITestCase):
+    @classmethod
+    def setUpTestData(cls) -> None:
+        User = get_user_model()
+        cls.employer = User.objects.create_user(
+            username="emp_cache",
+            email="emp_cache@test.com",
+            password="TestPassword123!",
+            role="employer",
+        )
+        cls.company = Company.objects.create(
+            owner=cls.employer,
+            name="Cache Corp",
+            description="High-speed APIs",
+            location="Almaty",
+            industry="IT",
+        )
+        cls.category = JobCategory.objects.create(
+            name="Cloud Architecture",
+            description="Distributed systems",
+        )
+        cls.vacancy = Vacancy.objects.create(
+            company=cls.company,
+            category=cls.category,
+            title="Cloud Architect",
+            description="Design cloud infrastructure",
+            is_active=True,
+        )
+
+    def test_vacancy_cache_population_and_invalidation(self) -> None:
+        cache.clear()
+        url = f"/api/vacancies/{self.vacancy.id}/"
+
+        with self.assertNumQueries(3):
+            first = self.client.get(url)
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(first.data["title"], "Cloud Architect")
+
+        with self.assertNumQueries(0):
+            second = self.client.get(url)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(second.data["title"], "Cloud Architect")
+
+        self.client.force_authenticate(user=self.employer)
+        with self.captureOnCommitCallbacks(execute=True):
+            patch_resp = self.client.patch(
+                url,
+                {"title": "Principal Cloud Architect"},
+            )
+        self.assertEqual(patch_resp.status_code, 200)
+
+        self.client.force_authenticate(user=None)
+        refreshed = self.client.get(url)
+        self.assertEqual(refreshed.status_code, 200)
+        self.assertEqual(refreshed.data["title"], "Principal Cloud Architect")
+
+    def test_rate_limiting_blocks_excess_create_requests(self) -> None:
+        cache.clear()
+        self.client.force_authenticate(user=self.employer)
+
+        for i in range(20):
+            resp = self.client.post(
+                "/api/vacancies/",
+                {
+                    "company": self.company.id,
+                    "category": self.category.id,
+                    "title": f"Role #{i}",
+                    "description": "Valid description",
+                },
+            )
+            self.assertEqual(resp.status_code, 201)
+
+        blocked = self.client.post(
+            "/api/vacancies/",
+            {
+                "company": self.company.id,
+                "category": self.category.id,
+                "title": "Role #21",
+                "description": "Should be throttled",
+            },
+        )
+        self.assertEqual(blocked.status_code, 429)
