@@ -87,7 +87,7 @@ CELERY_BEAT_SCHEDULE = {
             "apps.companies.tasks."
             "remind_admins_pending_verifications"
         ),
-        "schedule": 3600.0,
+    "schedule": 3600.0,
     },
     "remind-employers-pending-applications": {
         "task": (
