@@ -1,5 +1,6 @@
 from django.utils import timezone
 from rest_framework import serializers
+
 from apps.users.models import Role
 
 from .messages import translate
@@ -14,14 +15,18 @@ class TranslatedErrorsMixin:
 
 class InterviewFeedbackSerializer(serializers.ModelSerializer):
     """Used by the 'complete' action the interview comes from the URL."""
+
     class Meta:
-        model=InterviewFeedBack
-        fields=["id", "rating", "notes", "recommendation", "created_at", "updated_at"]
-        read_only_fields=["id", "created_at", "updated_at"]
+        model = InterviewFeedBack
+        fields = ["id", "rating", "notes", "recommendation", "created_at", "updated_at"]
+        read_only_fields = ["id", "created_at", "updated_at"]
 
 
-class InterviewFeedbackManageSerializer(TranslatedErrorsMixin, InterviewFeedbackSerializer):
+class InterviewFeedbackManageSerializer(
+    TranslatedErrorsMixin, InterviewFeedbackSerializer
+):
     """Used by the feedback CRUD endpoints: 'interview' is set only on create."""
+
     class Meta(InterviewFeedbackSerializer.Meta):
         fields = [
             "id", "interview", "rating", "notes", "recommendation",
@@ -31,11 +36,11 @@ class InterviewFeedbackManageSerializer(TranslatedErrorsMixin, InterviewFeedback
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance is not None:
-            self.fields["interview"].read_only=True
-            self.fields["interview"].required=False
+            self.fields["interview"].read_only = True
+            self.fields["interview"].required = False
 
     def validate_interview(self, interview):
-        user = self.context["request"].user 
+        user = self.context["request"].user
         if interview.application.vacancy.company.owner_id != user.id:
             raise serializers.ValidationError(self.msg("feedback_own_only"))
         if interview.status != Interview.Status.COMPLETED:
@@ -46,7 +51,7 @@ class InterviewFeedbackManageSerializer(TranslatedErrorsMixin, InterviewFeedback
 
 
 class InterviewSerializer(TranslatedErrorsMixin, serializers.ModelSerializer):
-    feedback=InterviewFeedbackSerializer(read_only=True)
+    feedback = InterviewFeedbackSerializer(read_only=True)
     status_display = serializers.SerializerMethodField()
     type_display = serializers.SerializerMethodField()
 
@@ -63,7 +68,6 @@ class InterviewSerializer(TranslatedErrorsMixin, serializers.ModelSerializer):
             "id", "status", "confirmed_at", "feedback", "created_at", "updated_at",
         ]
 
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance is not None:
@@ -77,16 +81,16 @@ class InterviewSerializer(TranslatedErrorsMixin, serializers.ModelSerializer):
         return self.msg(f"type_{obj.type}")
 
     def validate_application(self, application):
-        user=self.context["request"].user
-        
-        if application.vacancy.company.owner_id!=user.id:
+        user = self.context["request"].user
+
+        if application.vacancy.company.owner_id != user.id:
             raise serializers.ValidationError(
                 self.msg("schedule_own_only")
             )
-        
+
         if not application.vacancy.is_active:
             raise serializers.ValidationError(self.msg("vacancy_inactive"))
-        
+
         if application.status not in SCHEDULABLE_STATUSES:
             raise serializers.ValidationError(
                 self.msg("not_shortlisted")
@@ -94,10 +98,10 @@ class InterviewSerializer(TranslatedErrorsMixin, serializers.ModelSerializer):
         return application
 
     def validate(self, attrs):
-        instance=self.instance
-        
+        instance = self.instance
+
         if instance:
-            if instance.status!=Interview.Status.SCHEDULED:
+            if instance.status != Interview.Status.SCHEDULED:
                 raise serializers.ValidationError(
                     self.msg("only_scheduled_editable")
                 )
@@ -106,15 +110,15 @@ class InterviewSerializer(TranslatedErrorsMixin, serializers.ModelSerializer):
         def get(field):
             return attrs.get(field, getattr(instance, field, None))
 
-        date, start, end=get("date"), get("start_time"), get("end_time")
+        date, start, end = get("date"), get("start_time"), get("end_time")
 
         if end <= start:
             raise serializers.ValidationError(
                 {"end_time": self.msg("end_after_start")}
             )
 
-        #The future-date rule applies only when the time is set or changed, so fixing a location before 10 minutes still works.
-
+        # The future-date rule applies only when the time is set or changed,
+        # so fixing a location before 10 minutes still works.
         if instance is None or "date" in attrs or "start_time" in attrs:
             if interview_start_datetime(date, start) <= timezone.now():
                 raise serializers.ValidationError({"date": self.msg("must_be_future")})
@@ -133,12 +137,12 @@ class InterviewSerializer(TranslatedErrorsMixin, serializers.ModelSerializer):
             raise serializers.ValidationError({"start_time": self.msg("overlap")})
 
         itype = get("type")
-        if itype==Interview.Type.ONLINE and not get("meeting_link"):
+        if itype == Interview.Type.ONLINE and not get("meeting_link"):
             raise serializers.ValidationError(
                 {"meeting_link": self.msg("link_required")}
             )
-        
-        if itype==Interview.Type.OFFLINE and not get("location"):
+
+        if itype == Interview.Type.OFFLINE and not get("location"):
             raise serializers.ValidationError(
                 {"location": self.msg("location_required")}
             )
@@ -148,10 +152,11 @@ class InterviewSerializer(TranslatedErrorsMixin, serializers.ModelSerializer):
         data = super().to_representation(instance)
         request = self.context.get("request")
         user = getattr(request, "user", None)
-        is_staff_side = user is not None and (user.is_staff or getattr(user, "role", None) == Role.EMPLOYER)
+        is_staff_side = user is not None and (
+            user.is_staff or getattr(user, "role", None) == Role.EMPLOYER
+        )
         if not is_staff_side:
             data.pop("feedback", None)
         return data
-
     
                 

@@ -54,7 +54,7 @@ def invalidate_interview_cache(*user_ids):
 class InterviewCacheMixin:
     def interview_cache_key(self, prefix, *extra):
         request = self.request
-        user =request.user
+        user = request.user
         return make_cache_key(
             prefix,
             get_cache_version(user),

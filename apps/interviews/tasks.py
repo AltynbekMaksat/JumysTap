@@ -1,10 +1,10 @@
-import logging 
+import logging
 from datetime import timedelta
 
 from celery import shared_task
 from django.conf import settings
 from django.db import transaction
-from django.utils import timezone 
+from django.utils import timezone
 
 from apps.companies.tasks import send_once
 
@@ -27,6 +27,7 @@ RETRY = {
     "max_retries": 3,
 }
 
+
 def queue_after_commit(task, *args):
     """Queue 'task' with a delay, only after the db transaction is committed."""
     transaction.on_commit(
@@ -35,8 +36,11 @@ def queue_after_commit(task, *args):
 
 
 def _load(interview_id):
-    return(
-        Interview.objects.select_related("application__user", "application__vacancy__company__owner",)
+    return (
+        Interview.objects.select_related(
+            "application__user",
+            "application__vacancy__company__owner",
+        )
         .filter(pk=interview_id)
         .first()
     )
@@ -54,8 +58,9 @@ def _slot_key(interview):
 
 
 def _notify_both(interview, event, **params):
-    """Send to the job seeker and the employer. The key contains the event, 
-    the interview, the time slot and the role, so each person gets each message once, and a rescheduled interview notifies again."""
+    """Send to the job seeker and the employer. The key contains the event,
+    the interview, the time slot and the role, so each person gets each
+    message once, and a rescheduled interview notifies again."""
     application = interview.application
     recipients = {
         "job_seeker": application.user,
@@ -76,7 +81,7 @@ def _notify_both(interview, event, **params):
     return results
 
 
-#--------------------on demand
+# --------------------on demand
 
 
 @shared_task(**RETRY)
@@ -86,10 +91,10 @@ def notify_interview_scheduled(interview_id):
     if interview is None:
         return "not_found"
     if interview.status != Interview.Status.SCHEDULED:
-        return "not_scheduled" 
+        return "not_scheduled"
 
     return _notify_both(
-        interview, 
+        interview,
         "scheduled"
     )
 
@@ -124,13 +129,13 @@ def notify_interview_cancelled(interview_id):
     )
 
 
-#--------------periodic
+# --------------periodic
 
 
 def _canditates(today):
     return Interview.objects.select_related(
         "application__user",
-        "application__vacancy__company__owner",    
+        "application__vacancy__company__owner",
     ).filter(
         status=Interview.Status.SCHEDULED,
         reminder_sent_at__isnull=True,
@@ -151,7 +156,7 @@ def send_interview_reminder():
         if not (now < start <= now + REMINDER_WINDOW):
             continue
 
-        #Cancel check
+        # Cancel check
         interview.refresh_from_db(fields=["status"])
         if interview.status != Interview.Status.SCHEDULED:
             continue
@@ -165,11 +170,11 @@ def send_interview_reminder():
             logger.exception("Reminder failed for interview %s", interview.pk)
             continue
 
-        #Duplicate guard
+        # Duplicate guard
         Interview.objects.filter(
             pk=interview.pk,
             status=Interview.Status.SCHEDULED,
-            ).update(reminder_sent_at=now)
-        sent +=1
+        ).update(reminder_sent_at=now)
+        sent += 1
 
-    return sent 
+    return sent

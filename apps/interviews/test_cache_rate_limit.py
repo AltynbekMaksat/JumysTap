@@ -46,7 +46,10 @@ class VersionTests(CacheTestCase):
     def test_invalidation_bumps_participants_and_staff_only(self):
         employer, seeker = make_user(1), make_user(2)
         stranger, staff = make_user(3), make_user(9, is_staff=True)
-        before = {u.pk: get_cache_version(u) for u in (employer, seeker, stranger, staff)}
+        before = {
+            u.pk: get_cache_version(u)
+            for u in (employer, seeker, stranger, staff)
+        }
 
         invalidate_interview_cache(1, 2)
 
@@ -91,7 +94,10 @@ class KeyAndMixinTests(CacheTestCase):
         return view
 
     def key(self, user, lang="en", path="/interviews/"):
-        with mock.patch("apps.interviews.cache_utils.get_requested_language", return_value=lang):
+        with mock.patch(
+            "apps.interviews.cache_utils.get_requested_language",
+            return_value=lang,
+        ):
             return self.make_view(user, path).interview_cache_key("list")
 
     def test_key_differs_per_user_language_and_path(self):
