@@ -1,13 +1,26 @@
-"""Interview translation (en/ ru/ kk)
-translate(request, key) -> API responses (language from the request)
-render(language, key) -> notiifcations (language form the recipient)
+"""Interview translations (en / ru / kk).
+
+translate(request, key) -> API responses (language taken from the request)
+render(language, key)   -> notifications (language taken from the recipient)
 """
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, Final
+
+from django.utils.translation import get_language
 
 from apps.companies.language import get_requested_language, normalize_language
 
-DEFAULT_LANGUAGE = "en"
+if TYPE_CHECKING:
+    from django.http import HttpRequest
 
-MESSAGES = {
+Language = str
+Translations = dict[str, str]
+
+DEFAULT_LANGUAGE: Final[Language] = "en"
+
+MESSAGES: Final[dict[str, Translations]] = {
     # ---- validation errors (serializers) ----
     "must_be_future": {
         "en": "Interview must be in the future.",
@@ -15,9 +28,9 @@ MESSAGES = {
         "kk": "Сұхбат болашақ уақытқа тағайындалуы керек.",
     },
     "end_after_start": {
-            "en": "End time must be after start time.",
-            "ru": "Время окончания должно быть позже времени начала.",
-            "kk": "Аяқталу уақыты басталу уақытынан кейін болуы керек.",
+        "en": "End time must be after start time.",
+        "ru": "Время окончания должно быть позже времени начала.",
+        "kk": "Аяқталу уақыты басталу уақытынан кейін болуы керек.",
     },
     "overlap": {
         "en": "This candidate already has an interview at that time.",
@@ -74,7 +87,6 @@ MESSAGES = {
         "ru": "Для этого собеседования отзыв уже существует.",
         "kk": "Бұл сұхбатқа пікір бұрыннан бар.",
     },
-    
     # ---- status messages (views) ----
     "not_scheduled": {
         "en": "Interview is not in scheduled status.",
@@ -91,7 +103,6 @@ MESSAGES = {
         "ru": "Завершённые собеседования нельзя удалять.",
         "kk": "Аяқталған сұхбатты жоюға болмайды.",
     },
-    
     # ---- permission messages ----
     "perm_employer_only": {
         "en": "Only employers are able to access this resource.",
@@ -113,18 +124,14 @@ MESSAGES = {
         "ru": "Вы не являетесь участником этого собеседования.",
         "kk": "Сіз бұл сұхбаттың қатысушысы емессіз.",
     },
-    
     # ---- labels shown in API responses ----
-    
     "status_scheduled": {"en": "Scheduled", "ru": "Запланировано", "kk": "Жоспарланған"},
     "status_completed": {"en": "Completed", "ru": "Завершено", "kk": "Аяқталған"},
     "status_cancelled": {"en": "Cancelled", "ru": "Отменено", "kk": "Жойылған"},
     "type_online": {"en": "Online", "ru": "Онлайн", "kk": "Онлайн"},
     "type_offline": {"en": "Offline", "ru": "Офлайн", "kk": "Офлайн"},
     "type_phone": {"en": "Phone", "ru": "По телефону", "kk": "Телефон арқылы"},
-    
     # ---- notifications (email subject + body) ----
-    
     "notify_scheduled_subject": {
         "en": "Interview invitation",
         "ru": "Приглашение на собеседование",
@@ -168,20 +175,25 @@ MESSAGES = {
 }
 
 
-def render(language, key, **params):
+def render(language: Language | None, key: str, **params: Any) -> str:
     """Text for an explicit language; falls back to English."""
     texts = MESSAGES[key]
-    text = texts.get(language) or texts[DEFAULT_LANGUAGE]
+    text = texts.get(language or "") or texts[DEFAULT_LANGUAGE]
     return text.format(**params) if params else text
 
 
-def translate(request, key, **params):
+def translate(request: HttpRequest | None, key: str, **params: Any) -> str:
     """Text in the language of the current request (header, user, middleware)."""
     if request is not None and not hasattr(request, "META"):
         request = None  # bare request objects used in unit tests
     return render(get_requested_language(request), key, **params)
 
 
-def user_language(user):
+def translate_active(key: str, **params: Any) -> str:
+    """Text in Django's active language (admin, forms, full_clean(): no request)."""
+    return render(normalize_language(get_language()), key, **params)
+
+
+def user_language(user: Any) -> Language:
     """Preferred language of a user, for notifications sent without a request."""
     return normalize_language(getattr(user, "preferred_language", None)) or DEFAULT_LANGUAGE
