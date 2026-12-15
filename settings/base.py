@@ -159,7 +159,9 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "apps.users.authentication.UserLanguageJWTAuthentication",
         "rest_framework.authentication.SessionAuthentication",
-    ]
+    ],
+    "DEFAULT_PAGINATION_CLASS": "base.pagination.CustomPageNumberPagination",
+    "PAGE_SIZE": 10,
 }
 
 
