@@ -1,6 +1,7 @@
 from datetime import time, timedelta
 
 from django.core.exceptions import ValidationError
+from django.core.cache import cache
 from django.db import IntegrityError, transaction
 from django.urls import reverse
 from django.utils import timezone
@@ -544,3 +545,63 @@ class InterviewFeedbackCrudTests(InterviewTestBase):
         )
         self.assertFalse(InterviewFeedBack.objects.exists())
         self.assertTrue(Interview.objects.filter(pk=self.completed.pk).exists())
+
+
+class InterviewPaginationTest(InterviewTestBase):
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+
+    def test_interview_list_pagination(self):
+        # Create 12 temporary interviews.
+        for offset in range(1, 13):
+            self.make_interview(offset=offset)
+
+        self.client.force_authenticate(self.employer)
+
+        # First page: 5 interviews.
+        first_response = self.client.get(
+            reverse("interview-list"),
+            {"page": 1, "page_size": 5},
+        )
+
+        self.assertEqual(first_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(first_response.data["count"], 12)
+        self.assertEqual(first_response.data["total_pages"], 3)
+        self.assertEqual(first_response.data["current_page"], 1)
+        self.assertEqual(first_response.data["page_size"], 5)
+        self.assertEqual(len(first_response.data["results"]), 5)
+        self.assertIsNotNone(first_response.data["next"])
+        self.assertIsNone(first_response.data["previous"])
+
+        # Second page: another 5 interviews.
+        second_response = self.client.get(
+            reverse("interview-list"),
+            {"page": 2, "page_size": 5},
+        )
+
+        self.assertEqual(second_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(second_response.data["current_page"], 2)
+        self.assertEqual(len(second_response.data["results"]), 5)
+        self.assertIsNotNone(second_response.data["next"])
+        self.assertIsNotNone(second_response.data["previous"])
+
+        # The first and second pages must contain different interviews.
+        first_ids = {
+            item["id"] for item in first_response.data["results"]
+        }
+        second_ids = {
+            item["id"] for item in second_response.data["results"]
+        }
+
+        self.assertTrue(first_ids.isdisjoint(second_ids))
+
+        # Third page: the remaining 2 interviews.
+        third_response = self.client.get(
+            reverse("interview-list"),
+            {"page": 3, "page_size": 5},
+        )
+
+        self.assertEqual(third_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(third_response.data["results"]), 2)
+        self.assertIsNone(third_response.data["next"])

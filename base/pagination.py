@@ -12,7 +12,7 @@ class CustomPageNumberPagination(PageNumberPagination):
     def get_paginated_response(self, data: list[Any]) -> Response:
         return Response(
             {
-                "count": self.page.pagination.count,
+                "count": self.page.paginator.count,
                 "total_pages": self.page.paginator.num_pages,
                 "current_page": self.page.number,
                 "page_size": self.get_page_size(self.request),

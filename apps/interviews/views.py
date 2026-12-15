@@ -8,6 +8,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from apps.users.models import Role
+from base.pagination import CustomPageNumberPagination
 from settings.rate_limit import rate_limit
 
 from .cache_utils import DETAIL_TTL, LIST_TTL, InterviewCacheMixin
@@ -36,6 +37,7 @@ from .tasks import (
 
 class InterviewViewSet(InterviewCacheMixin, viewsets.ModelViewSet):
     serializer_class = InterviewSerializer
+    pagination_class = CustomPageNumberPagination
     http_method_names = [
         "get", "post", "put", "patch", "delete", "head", "options"
     ]
@@ -234,6 +236,7 @@ class InterviewFeedbackViewSet(viewsets.ModelViewSet):
     """CRUD for interview results, only the emplyer owns the vacancy."""
 
     serializer_class = InterviewFeedbackManageSerializer
+    pagination_class = CustomPageNumberPagination
     permission_classes = [IsEmployer]
     http_method_names = [
         "get", "post", "put", "patch", "delete", "head", "options"
@@ -246,6 +249,7 @@ class InterviewFeedbackViewSet(viewsets.ModelViewSet):
             ).filter(
                 interview__application__vacancy__company__owner=self.request.user
             )
+            .order_by("-created_at", "-pk")
         )
 
     # Feedback is not cached: it is rarely read, and a stale value is worse

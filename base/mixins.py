@@ -17,4 +17,4 @@ class ActionSerializerMixin:
             return self.serializer_classes["write"]
         if action in ("list", "retrieve") and "read" in self.serializer_classes:
             return self.serializer_classes["read"]
-        return super().get_serializer_classes
+        return super().get_serializer_class()
