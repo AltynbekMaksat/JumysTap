@@ -6,6 +6,8 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Q
 
+from .messages import translate_active
+
 
 class Interview(models.Model):
     """Interview scheduled for one application."""
@@ -56,24 +58,25 @@ class Interview(models.Model):
 
     class Meta:
         ordering=["date", "start_time"]
-        constraints = [models.CheckConstraint(
-            check=Q(end_time__gt=F("start_time")),
-            name="interview_end_after_start",
-        ),
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(end_time__gt=F("start_time")),
+                name="interview_end_after_start",
+            ),
         ]
 
     def clean(self):
         """Used by the admin and by full_clean() the API repeats it in the serializer."""
         errors={}
         if self.start_time and self.end_time and self.end_time <= self.start_time:
-            errors["end_time"] = "End time must be after start time."
+            errors["end_time"] = translate_active("end_after_start")
         if self.type == self.Type.ONLINE and not self.meeting_link:
-            errors["meeting_link"] = "Meeting link is requires for online interviews."
+            errors["meeting_link"] = translate_active("link_required")
         if self.type == self.Type.OFFLINE and not self.location:
-            errors["location"] = "Location is required for offline interviews."
+            errors["location"] = translate_active("location_required")
         if errors:
             raise ValidationError(errors)
-        
+
 
     def __str__(self):
         return f"Interview {self.id} ({self.date} {self.start_time}, {self.status})"
@@ -101,17 +104,17 @@ class InterviewFeedBack(models.Model):
 
     notes=models.TextField(blank=True)
     recommendation=models.CharField(max_length=MAX_REC, choices=Recommendation.choices)
-    
+
     created_by=models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         related_name="interview_feedbacks",
     )
-    
+
     created_at=models.DateTimeField(auto_now_add=True)
     updated_at=models.DateTimeField(auto_now=True)
-    
+
     class Meta:
         verbose_name="Interview feedback"
         verbose_name_plural="Interviews feedback"

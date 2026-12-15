@@ -13,6 +13,6 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AddConstraint(
             model_name='interview',
-            constraint=models.CheckConstraint(check=models.Q(('end_time__gt', models.F('start_time'))), name='interview_end_after_start'),
+            constraint=models.CheckConstraint(condition=models.Q(('end_time__gt', models.F('start_time'))), name='interview_end_after_start'),
         ),
     ]
