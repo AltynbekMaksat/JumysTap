@@ -1,3 +1,6 @@
+from django.utils.translation import gettext_noop
+from settings.language import render_message, user_language
+
 from celery import shared_task
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -37,27 +40,25 @@ def send_once(key, email, subject, message):
 
     return "sent"
 
-
 @shared_task
 def notify_owner_new_review(review_id):
     review = (
-        Review.objects.select_related("company__owner").filter(pk=review_id).first()
+        Review.objects.select_related("company__owner")
+        .filter(pk=review_id)
+        .first()
     )
 
     if review is None:
         return "not_found"
 
     company = review.company
+    language = user_language(company.owner)
 
     return send_once(
         key=f"review:{review.pk}",
         email=company.owner.email,
-        subject="New review for your company",
-        message=(
-            f"Company: {company.name}\n"
-            f"Rating: {review.rating}/5\n"
-            f"Comment: {review.comment}"
-        ),
+        subject=render_message(gettext_noop("New review for your company"), language),
+        message=render_message(gettext_noop("Company: {company}\nRating: {rating}/5\nComment: {comment}"), language, company=company.name, rating=review.rating, comment=review.comment),
     )
 
 
@@ -67,7 +68,8 @@ def notify_owner_verification_result(
     expected_status,
 ):
     verification = (
-        CompanyVerification.objects.select_related("company__owner")
+        CompanyVerification.objects
+        .select_related("company__owner")
         .filter(pk=verification_id)
         .first()
     )
@@ -82,18 +84,24 @@ def notify_owner_verification_result(
         return "pending"
 
     company = verification.company
+    language = user_language(company.owner)
 
     return send_once(
-        key=(f"verification:{verification.pk}:{verification.status}"),
+        key=(
+            f"verification:{verification.pk}:"
+            f"{verification.status}"
+        ),
         email=company.owner.email,
-        subject="Company verification result",
-        message=(f"Company: {company.name}\nResult: {verification.status}"),
+        subject=render_message(gettext_noop("Company verification result"), language),
+        message=render_message(gettext_noop("Company: {company}\nResult: {status}"), language, company=company.name, status=render_message(verification.status, language)),
     )
 
 
 @shared_task
 def remind_admins_pending_verifications():
-    pending_count = CompanyVerification.objects.filter(status="pending").count()
+    pending_count = CompanyVerification.objects.filter(
+        status="pending"
+    ).count()
 
     if pending_count == 0:
         return 0
@@ -112,10 +120,13 @@ def remind_admins_pending_verifications():
 
     for admin in admins:
         result = send_once(
-            key=(f"verification-reminder:{year}:{week}:{admin.pk}"),
+            key=(
+                f"verification-reminder:"
+                f"{year}:{week}:{admin.pk}"
+            ),
             email=admin.email,
-            subject="Pending company verifications",
-            message=(f"{pending_count} company verification request(s) are pending."),
+            subject=render_message(gettext_noop("Pending company verifications"), user_language(admin)),
+            message=render_message(gettext_noop("{count} company verification request(s) are pending."), user_language(admin), count=pending_count),
         )
 
         if result == "sent":

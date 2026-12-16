@@ -1,3 +1,6 @@
+from django.utils.translation import gettext_noop
+from settings.language import render_message, user_language
+
 from celery import shared_task
 from django.conf import settings
 from django.core.mail import send_mail
@@ -50,15 +53,12 @@ def notify_owner_vacancy_published(vacancy_id: int) -> str:
         return "inactive"
 
     company = vacancy.company
+    language = user_language(company.owner)
     return send_once(
         key=f"vacancy-published:{vacancy.pk}",
         email=company.owner.email,
-        subject="Your vacancy has been published",
-        message=(
-            f"Company: {company.name}\n"
-            f"Vacancy: {vacancy.title}\n"
-            f"Category: {vacancy.category.name}"
-        ),
+        subject=render_message(gettext_noop("Your vacancy has been published"), language),
+        message=render_message(gettext_noop("Company: {company}\nVacancy: {vacancy}\nCategory: {category}"), language, company=company.name, vacancy=vacancy.title, category=vacancy.category.name),
     )
 
 
@@ -80,16 +80,13 @@ def notify_owner_vacancy_status_changed(
 
     status_label = "activated" if vacancy.is_active else "deactivated"
     company = vacancy.company
+    language = user_language(company.owner)
 
     return send_once(
         key=f"vacancy-status:{vacancy.pk}:{status_label}:{int(vacancy.updated_at.timestamp())}",
         email=company.owner.email,
-        subject=f"Vacancy {status_label}",
-        message=(
-            f"Company: {company.name}\n"
-            f"Vacancy: {vacancy.title}\n"
-            f"Status: {status_label}"
-        ),
+        subject=render_message(gettext_noop("Vacancy {status}"), language, status=render_message(status_label, language)),
+        message=render_message(gettext_noop("Company: {company}\nVacancy: {vacancy}\nStatus: {status}"), language, company=company.name, vacancy=vacancy.title, status=render_message(status_label, language)),
     )
 
 
@@ -113,11 +110,8 @@ def deactivate_expired_vacancies() -> int:
         send_once(
             key=f"vacancy-expired:{vacancy.pk}",
             email=vacancy.company.owner.email,
-            subject="Your vacancy has expired",
-            message=(
-                f"Company: {vacancy.company.name}\n"
-                f"Vacancy '{vacancy.title}' has expired and was deactivated."
-            ),
+            subject=render_message(gettext_noop("Your vacancy has expired"), user_language(vacancy.company.owner)),
+            message=render_message(gettext_noop("Company: {company}\nVacancy '{vacancy}' has expired and was deactivated."), user_language(vacancy.company.owner), company=vacancy.company.name, vacancy=vacancy.title),
         )
 
     return len(expired_vacancies)

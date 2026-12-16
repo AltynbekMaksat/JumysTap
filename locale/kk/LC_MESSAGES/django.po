@@ -1,41 +1,518 @@
 # Kazakh translations for JumysTap.
 msgid ""
 msgstr ""
-"Project-Id-Version: JumysTap\n"
+"Project-Id-Version:  JumysTap\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-16 19:44+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: kk\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
+"Language-Team: kk <LL@li.org>\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-
-#: apps/users/permissions.py:8
-msgid "Only job seekers can access this resource."
-msgstr "Бұл ресурсқа тек жұмыс іздеушілер қол жеткізе алады."
-
-#: apps/users/permissions.py:18
-msgid "You can only access your own resources."
-msgstr "Сіз тек өз ресурстарыңызға қол жеткізе аласыз."
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: apps/users/serializers.py:42 apps/users/serializers.py:98
 msgid "A user with this email already exists."
 msgstr "Бұл электрондық пошта мекенжайымен тіркелген пайдаланушы бар."
 
-#: apps/users/serializers.py:52
-msgid "Passwords do not match."
-msgstr "Құпиясөздер сәйкес келмейді."
+msgid "Accepted"
+msgstr "Қабылданды"
+
+msgid "Advanced"
+msgstr "Жоғары"
+
+#, python-brace-format
+msgid "An interview is scheduled for {when}."
+msgstr "Сұхбат {when} уақытына тағайындалды."
+
+#, python-brace-format
+msgid "Application already has status '{status}'."
+msgstr "Өтінімнің мәртебесі қазірдің өзінде «{status}»."
+
+msgid "Application submitted."
+msgstr "Өтінім жіберілді."
+
+msgid "Applied"
+msgstr "Жіберілді"
+
+msgid "Beginner"
+msgstr "Бастапқы"
+
+msgid "Cancelled"
+msgstr "Жойылған"
+
+#, python-brace-format
+msgid "Cannot change status from '{current}' to '{new}'. Allowed: {allowed}."
+msgstr ""
+"Мәртебені «{current}» күйінен «{new}» күйіне ауыстыруға болмайды. Рұқсат: "
+"{allowed}."
+
+msgid "Category name must be at least 2 characters long."
+msgstr "Санат атауы кемінде 2 таңбадан тұруы керек."
+
+#, python-brace-format
+msgid "Comment: {comment}\n"
+msgstr "Пікір: {comment}\n"
+
+msgid "Company id must be a number."
+msgstr "Компания id-і сан болуы керек."
+
+msgid "Company name must contain at least 2 characters."
+msgstr "Компания атауы кемінде 2 таңбадан тұруы керек."
+
+msgid "Company verification result"
+msgstr "Компанияны тексеру нәтижесі"
+
+#, python-brace-format
+msgid ""
+"Company: {company}\n"
+"Rating: {rating}/5\n"
+"Comment: {comment}"
+msgstr ""
+"Компания: {company}\n"
+"Баға: {rating}/5\n"
+"Пікір: {comment}"
+
+#, python-brace-format
+msgid ""
+"Company: {company}\n"
+"Result: {status}"
+msgstr ""
+"Компания: {company}\n"
+"Нәтиже: {status}"
+
+#, python-brace-format
+msgid ""
+"Company: {company}\n"
+"Vacancy '{vacancy}' has expired and was deactivated."
+msgstr ""
+"Компания: {company}\n"
+"«{vacancy}» бос жұмыс орнының мерзімі аяқталып, белсенділігі тоқтатылды."
+
+#, python-brace-format
+msgid ""
+"Company: {company}\n"
+"Vacancy: {vacancy}\n"
+"Category: {category}"
+msgstr ""
+"Компания: {company}\n"
+"Бос жұмыс орны: {vacancy}\n"
+"Санат: {category}"
+
+#, python-brace-format
+msgid ""
+"Company: {company}\n"
+"Vacancy: {vacancy}\n"
+"Status: {status}"
+msgstr ""
+"Компания: {company}\n"
+"Бос жұмыс орны: {vacancy}\n"
+"Мәртебе: {status}"
+
+msgid "Complete your JumysTap profile"
+msgstr "JumysTap профиліңізді толтырыңыз"
+
+msgid "Completed"
+msgstr "Аяқталған"
+
+msgid "Completed interviews cannot be deleted."
+msgstr "Аяқталған сұхбатты жоюға болмайды."
+
+msgid "End date cannot be earlier than start date."
+msgstr "Аяқталу күні басталу күнінен ерте болмауы керек."
+
+msgid "End time must be after start time."
+msgstr "Аяқталу уақыты басталу уақытынан кейін болуы керек."
+
+msgid "Enter a valid phone number in format +7XXXXXXXXXX."
+msgstr "Телефон нөмірін +7XXXXXXXXXX пішімінде енгізіңіз."
 
 #: apps/users/serializers.py:128
 msgid "Enter a valid phone number."
 msgstr "Дұрыс телефон нөмірін енгізіңіз."
 
-#: apps/users/serializers.py:138
-msgid "Location cannot exceed 255 characters."
-msgstr "Орналасқан жері 255 таңбадан аспауы керек."
+msgid "Expert"
+msgstr "Сарапшы"
+
+msgid "Feedback already exists for this interview."
+msgstr "Бұл сұхбатқа пікір бұрыннан бар."
+
+msgid "Feedback can only be added to completed interviews."
+msgstr "Пікірді тек аяқталған сұхбатқа қосуға болады."
+
+#, python-brace-format
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"The status of your application for \"{vacancy}\" at {company} has changed "
+"to: {status}.\n"
+"{comment}\n"
+"Jumys Tap"
+msgstr ""
+"Сәлеметсіз бе, {name}!\n"
+"\n"
+"{company} компаниясындағы «{vacancy}» бос орнына өтініміңіздің мәртебесі "
+"өзгерді: {status}.\n"
+"{comment}\n"
+"Jumys Tap"
+
+#, python-brace-format
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"These applications have been waiting for more than {hours} h:\n"
+"{lines}\n"
+"\n"
+"JumysTap"
+msgstr ""
+"Сәлеметсіз бе, {name}!\n"
+"\n"
+"Бұл өтінімдер {hours} сағаттан астам қарауды күтуде:\n"
+"{lines}\n"
+"\n"
+"JumysTap"
+
+#, python-brace-format
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"Welcome to JumysTap!\n"
+"We are glad to have you with us."
+msgstr ""
+"Сәлеметсіз бе, {name}!\n"
+"\n"
+"JumysTap жүйесіне қош келдіңіз!\n"
+"Сізді көргенімізге қуаныштымыз."
+
+#, python-brace-format
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"Your job seeker profile is not complete yet.\n"
+"Please add: {fields}.\n"
+"A complete profile helps employers learn more about you."
+msgstr ""
+"Сәлеметсіз бе, {name}!\n"
+"\n"
+"Жұмыс іздеуші профиліңіз әлі толық емес.\n"
+"Мыналарды қосыңыз: {fields}.\n"
+"Толық профиль жұмыс берушілерге сіз туралы көбірек білуге көмектеседі."
+
+#, python-brace-format
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"{applicant} applied for \"{vacancy}\" with the resume \"{resume}\".\n"
+"\n"
+"Jumys Tap"
+msgstr ""
+"Сәлеметсіз бе, {name}!\n"
+"\n"
+"{applicant} «{vacancy}» бос орнына «{resume}» түйіндемесімен өтінім берді.\n"
+"\n"
+"Jumys Tap"
+
+msgid "Industry cannot be empty."
+msgstr "Компания саласы бос болмауы керек."
+
+msgid "Intermediate"
+msgstr "Орташа"
+
+msgid "Interview"
+msgstr "Сұхбат"
+
+msgid "Interview cancelled"
+msgstr "Сұхбат жойылды"
+
+msgid "Interview has not started yet."
+msgstr "Сұхбат әлі басталған жоқ."
+
+msgid "Interview invitation"
+msgstr "Сұхбатқа шақыру"
+
+msgid "Interview is not in scheduled status."
+msgstr "Сұхбат «жоспарланған» күйінде емес."
+
+msgid "Interview must be in the future."
+msgstr "Сұхбат болашақ уақытқа тағайындалуы керек."
+
+msgid "Interview reminder"
+msgstr "Сұхбат туралы еске салу"
+
+msgid "Interview rescheduled"
+msgstr "Сұхбат уақыты ауыстырылды"
+
+msgid "Invalid resume id."
+msgstr "Түйіндеме id-і қате."
+
+msgid "Invalid status transition."
+msgstr "Мәртебені бұлай өзгертуге болмайды."
 
 #: apps/users/views.py:45
 msgid "Job seeker profile does not exist."
 msgstr "Жұмыс іздеушінің профилі жоқ."
 
+#: apps/users/serializers.py:138
+msgid "Location cannot exceed 255 characters."
+msgstr "Орналасқан жері 255 таңбадан аспауы керек."
+
+msgid "Location is required for offline interviews."
+msgstr "Офлайн сұхбат үшін өтетін орны міндетті."
+
+msgid "Maximum salary cannot be negative."
+msgstr "Ең жоғарғы жалақы теріс болмауы керек."
+
+msgid "Maximum salary must be greater than or equal to minimum salary."
+msgstr "Ең жоғарғы жалақы ең төменгі жалақыдан кем болмауы керек."
+
+msgid "Meeting link is required for online interviews."
+msgstr "Онлайн сұхбат үшін кездесу сілтемесі міндетті."
+
+msgid "Minimum salary cannot be negative."
+msgstr "Ең төменгі жалақы теріс болмауы керек."
+
+#, python-brace-format
+msgid "New application for \"{vacancy}\""
+msgstr "«{vacancy}» бос орнына жаңа өтінім"
+
+msgid "New review for your company"
+msgstr "Компанияңыз туралы жаңа пікір"
+
+msgid "Offline"
+msgstr "Офлайн"
+
+msgid "Online"
+msgstr "Онлайн"
+
+msgid "Only administrators can create, update, or delete job categories."
+msgstr "Санаттарды тек әкімшілер жасай, өзгерте немесе жоя алады."
+
+msgid "Only employers are able to access this resource."
+msgstr "Бұл ресурс тек жұмыс берушілерге қолжетімді."
+
+msgid "Only employers can change application status."
+msgstr "Өтінім мәртебесін тек жұмыс берушілер өзгерте алады."
+
+msgid "Only employers or administrators can create vacancies."
+msgstr "Бос жұмыс орындарын тек жұмыс берушілер немесе әкімшілер жасай алады."
+
+msgid "Only employers or administrators can modify companies."
+msgstr "Компанияларды тек жұмыс берушілер немесе әкімшілер өзгерте алады."
+
+#: apps/users/permissions.py:8
+msgid "Only job seekers can access this resource."
+msgstr "Бұл ресурсқа тек жұмыс іздеушілер қол жеткізе алады."
+
+msgid "Only job seekers can apply for vacancies."
+msgstr "Бос орындарға тек жұмыс іздеушілер өтінім бере алады."
+
+msgid "Only job seekers can manage resumes."
+msgstr "Түйіндемені тек жұмыс іздеушілер басқара алады."
+
+msgid "Only scheduled interviews can be changed."
+msgstr "Тек жоспарланған сұхбатты ғана өзгертуге болады."
+
+msgid "Only shortlisted candidates can be invited to an interview."
+msgstr "Сұхбатқа тек іріктелген үміткерлерді шақыруға болады."
+
+msgid "Only the applicant can change this application."
+msgstr "Өтінімді тек оның авторы өзгерте алады."
+
+msgid "Only the author or an administrator can modify this review."
+msgstr "Пікірді тек авторы немесе әкімші өзгерте алады."
+
+msgid "Only the company owner or an administrator can modify this vacancy."
+msgstr "Бос жұмыс орнын тек компания иесі немесе әкімші өзгерте алады."
+
+msgid "Only the employer who owns this vacancy can do this."
+msgstr "Бұл әрекетті тек вакансияның иесі жұмыс беруші орындай алады."
+
+msgid "Only the invited job seeker can do this."
+msgstr "Бұл әрекетті тек шақырылған жұмыс іздеуші орындай алады."
+
+msgid "Only the owner or an administrator can modify this company."
+msgstr "Компанияны тек иесі немесе әкімші өзгерте алады."
+
+msgid "Only the vacancy owner can change the application status."
+msgstr "Өтінім мәртебесін тек бос орын иесі өзгерте алады."
+
+#: apps/users/serializers.py:52
+msgid "Passwords do not match."
+msgstr "Құпиясөздер сәйкес келмейді."
+
+msgid "Pending company verifications"
+msgstr "Тексеруді күтіп тұрған компаниялар"
+
+msgid "Phone"
+msgstr "Телефон арқылы"
+
 #: apps/users/views.py:62
 msgid "Profile already exists."
 msgstr "Профиль бұрыннан бар."
+
+msgid "Rating must be between 1 and 5."
+msgstr "Баға 1 мен 5 аралығында болуы керек."
+
+msgid "Rejected"
+msgstr "Қабылданбады"
+
+#, python-brace-format
+msgid "Reminder: your interview starts at {when}."
+msgstr "Еске салу: сұхбат {when} уақытында өтеді."
+
+msgid "Review comment cannot be empty."
+msgstr "Пікір мәтіні бос болмауы керек."
+
+msgid "Scheduled"
+msgstr "Жоспарланған"
+
+msgid "Skill name cannot be empty."
+msgstr "Дағды атауы бос болмауы керек."
+
+msgid "Skill with this name already exists."
+msgstr "Мұндай атаумен дағды бұрыннан бар."
+
+msgid "The company of an existing vacancy cannot be changed."
+msgstr "Бар бос жұмыс орнының компаниясын өзгертуге болмайды."
+
+#, python-brace-format
+msgid "The interview planned for {when} was cancelled."
+msgstr "{when} уақытына жоспарланған сұхбат жойылды."
+
+#, python-brace-format
+msgid "The interview was moved from {old} to {when}."
+msgstr "Сұхбат {old} уақытынан {when} уақытына ауыстырылды."
+
+msgid "The translation language must differ from the resume language."
+msgstr "Аударма тілі түйіндеме тілінен өзгеше болуы керек."
+
+msgid "This candidate already has an interview at that time."
+msgstr "Бұл үміткердің осы уақытта басқа сұхбаты бар."
+
+msgid "This resume already has a translation into this language."
+msgstr "Түйіндеменің бұл тілге аудармасы бұрыннан бар."
+
+msgid "This skill is already added to the resume."
+msgstr "Бұл дағды түйіндемеге қосылып қойған."
+
+msgid "This vacancy is no longer active."
+msgstr "Бұл бос орын енді белсенді емес."
+
+msgid "Title cannot be empty."
+msgstr "Атауы бос болмауы керек."
+
+msgid "Too many requests. Try again later"
+msgstr "Сұраныстар тым көп. Кейінірек қайталаңыз"
+
+msgid "Too many requests. Try again later."
+msgstr "Сұраныстар тым көп. Кейінірек қайталаңыз."
+
+msgid "Unknown status."
+msgstr "Белгісіз мәртебе."
+
+msgid "Vacancy description cannot be empty."
+msgstr "Бос жұмыс орнының сипаттамасы бос болмауы керек."
+
+msgid "Vacancy id must be a number."
+msgstr "Бос орын id-і сан болуы керек."
+
+msgid "Vacancy title must be at least 2 characters long."
+msgstr "Бос жұмыс орнының атауы кемінде 2 таңбадан тұруы керек."
+
+#, python-brace-format
+msgid "Vacancy {status}"
+msgstr "Бос жұмыс орны: {status}"
+
+msgid "Viewed"
+msgstr "Қаралды"
+
+msgid "Welcome to JumysTap!"
+msgstr "JumysTap жүйесіне қош келдіңіз!"
+
+msgid "You are not a participant of this interview."
+msgstr "Сіз бұл сұхбаттың қатысушысы емессіз."
+
+msgid "You can apply only with your own resume."
+msgstr "Тек өз түйіндемеңізбен өтінім бере аласыз."
+
+msgid "You can edit the application only before it is viewed."
+msgstr "Өтінімді тек ол қаралғанға дейін өзгертуге болады."
+
+msgid "You can manage only your own resume data."
+msgstr "Тек өз түйіндемеңіздің деректерін өзгерте аласыз."
+
+#: apps/users/permissions.py:18
+msgid "You can only access your own resources."
+msgstr "Сіз тек өз ресурстарыңызға қол жеткізе аласыз."
+
+msgid "You can only add feedback to your own interviews."
+msgstr "Пікірді тек өз сұхбаттарыңызға қосуға болады."
+
+msgid "You can only record results for your own interviews."
+msgstr "Нәтижені тек өз сұхбаттарыңызға жазуға болады."
+
+msgid "You can only schedule interviews for your own vacancies."
+msgstr "Сұхбатты тек өз вакансияларыңыз бойынша тағайындауға болады."
+
+msgid "You can only use your own company."
+msgstr "Тек өз компанияңызды пайдалана аласыз."
+
+msgid "You cannot move this record to another resume."
+msgstr "Бұл жазбаны басқа түйіндемеге ауыстыруға болмайды."
+
+msgid "You cannot withdraw an application after an interview or a final decision."
+msgstr "Сұхбаттан немесе соңғы шешімнен кейін өтінімді қайтарып алуға болмайды."
+
+msgid "You do not have access to this application."
+msgstr "Бұл өтінімге қол жеткізуіңіз жоқ."
+
+msgid "You have already applied for this vacancy."
+msgstr "Сіз бұл бос орынға өтінім беріп қойғансыз."
+
+msgid "You have already reviewed this company."
+msgstr "Сіз бұл компания туралы пікір қалдырғансыз."
+
+#, python-brace-format
+msgid "Your application for \"{vacancy}\": {status}"
+msgstr "«{vacancy}» бос орнына өтініміңіз: {status}"
+
+msgid "Your vacancy has been published"
+msgstr "Бос жұмыс орныңыз жарияланды"
+
+msgid "Your vacancy has expired"
+msgstr "Бос жұмыс орнының мерзімі аяқталды"
+
+msgid "activated"
+msgstr "белсендірілді"
+
+msgid "approved"
+msgstr "мақұлданды"
+
+msgid "bio"
+msgstr "өзіңіз туралы ақпарат"
+
+msgid "deactivated"
+msgstr "белсенділігі тоқтатылды"
+
+msgid "location"
+msgstr "орналасқан жері"
+
+msgid "none"
+msgstr "жоқ"
+
+msgid "phone number"
+msgstr "телефон нөмірі"
+
+msgid "rejected"
+msgstr "қабылданбады"
+
+#, python-brace-format
+msgid "{count} application(s) are waiting for your review"
+msgstr "Қарауды күтіп тұрған өтінімдер: {count}"
+
+#, python-brace-format
+msgid "{count} company verification request(s) are pending."
+msgstr "Тексеруді күтіп тұрған өтінімдер: {count}."

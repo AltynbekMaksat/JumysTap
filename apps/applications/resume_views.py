@@ -1,12 +1,13 @@
 from typing import ClassVar
 
 from django.core.exceptions import ValidationError as DjangoValidationError
-from rest_framework import filters, status, viewsets
+from rest_framework import filters, status, viewsets, serializers
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 
 from apps.users.models import Role
+from .language import t
 from .models import (
     Education,
     Experience,
@@ -18,12 +19,17 @@ from .models import (
 from .permissions import ResumeItemPermission, ResumePermission
 from .resume_serializers import (
     EducationSerializer,
+    EducationReadSerializer,
     ExperienceSerializer,
+    ExperienceReadSerializer,
     ResumeReadSerializer,
     ResumeWriteSerializer,
     ResumeSkillSerializer,
+    ResumeSkillReadSerializer,
     ResumeTranslationSerializer,
+    ResumeTranslationReadSerializer,
     SkillSerializer,
+    SkillReadSerializer,
 )
 
 from settings.language import UserLanguageMixin
@@ -61,6 +67,13 @@ class ResumeViewSet(UserLanguageMixin, viewsets.ModelViewSet):
             ).distinct()
         else:
             queryset = Resume.objects.filter(user=user)
+        if self.action == "list":
+            language = self.request.query_params.get("language")
+            if language:
+                queryset = queryset.filter(language=language)
+            if "is_default" in self.request.query_params:
+                value = serializers.BooleanField().run_validation(self.request.query_params["is_default"])
+                queryset = queryset.filter(is_default=value)
         return queryset.prefetch_related(
             "educations",
             "experiences",
@@ -83,7 +96,7 @@ class ResumeChildViewSet(UserLanguageMixin, viewsets.ModelViewSet):
             try:
                 queryset = queryset.filter(resume_id=resume_id)
             except DjangoValidationError:
-                raise ValidationError({"resume": "Invalid resume id"})
+                raise ValidationError({"resume": t("invalid_resume_id")})
         return queryset
 
 
@@ -91,15 +104,30 @@ class EducationViewSet(ResumeChildViewSet):
     model = Education
     serializer_class = EducationSerializer
 
+    def get_serializer_class(self):
+        if self.action in ("list", "retrieve"):
+            return EducationReadSerializer
+        return EducationSerializer
+
 
 class ExperienceViewSet(ResumeChildViewSet):
     model = Experience
     serializer_class = ExperienceSerializer
 
+    def get_serializer_class(self):
+        if self.action in ("list", "retrieve"):
+            return ExperienceReadSerializer
+        return ExperienceSerializer
+
 
 class SkillViewSet(UserLanguageMixin, viewsets.ModelViewSet):
     queryset = Skill.objects.all()
     serializer_class = SkillSerializer
+
+    def get_serializer_class(self):
+        if self.action in ("list", "retrieve"):
+            return SkillReadSerializer
+        return SkillSerializer
     filter_backends: ClassVar[list] = [filters.SearchFilter]
     search_fields: ClassVar[list] = ["name"]
 
@@ -113,6 +141,11 @@ class ResumeSkillViewSet(ResumeChildViewSet):
     model = ResumeSkill
     serializer_class = ResumeSkillSerializer
 
+    def get_serializer_class(self):
+        if self.action in ("list", "retrieve"):
+            return ResumeSkillReadSerializer
+        return ResumeSkillSerializer
+
     def get_queryset(self):
         return super().get_queryset().select_related("skill")
 
@@ -120,3 +153,8 @@ class ResumeSkillViewSet(ResumeChildViewSet):
 class ResumeTranslationViewSet(ResumeChildViewSet):
     model = ResumeTranslation
     serializer_class = ResumeTranslationSerializer
+
+    def get_serializer_class(self):
+        if self.action in ("list", "retrieve"):
+            return ResumeTranslationReadSerializer
+        return ResumeTranslationSerializer

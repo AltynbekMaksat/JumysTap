@@ -1,4 +1,5 @@
 from django.core.cache import cache
+from base.cache import CACHE_ERRORS
 from django.db import transaction
 from django.db.models.signals import post_save
 from django.dispatch import receiver
@@ -21,4 +22,7 @@ def user_created(sender, instance, created, **kwargs):
 
 @receiver(post_save, sender=User)
 def invalidate_user_language_cache(sender, instance, **kwargs):
-    cache.delete(f"user_language:{instance.pk}")
+    try:
+        cache.delete(f"user_language:{instance.pk}")
+    except CACHE_ERRORS:
+        return

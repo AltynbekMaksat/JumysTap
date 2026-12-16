@@ -3,6 +3,7 @@ import time
 from functools import wraps
 
 from django.core.cache import cache
+from django.utils.translation import gettext as _
 from rest_framework.exceptions import Throttled
 
 
@@ -69,7 +70,7 @@ def _check_limit(identity, scope, limit, period):
 
         raise Throttled(
             wait=wait,
-            detail="Too many requests. Try again later.",
+            detail=_("Too many requests. Try again later."),
         )
 
 

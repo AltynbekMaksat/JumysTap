@@ -4,16 +4,17 @@ Django settings for settings project.
 """
 
 from pathlib import Path
+from datetime import timedelta
 
 from celery.schedules import crontab
 from decouple import config
 
-from .conf import SECRET_KEY
+from .conf import SECRET_KEY, REDIS_URL, CELERY_BROKER_URL, CELERY_RESULT_BACKEND
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = []
 
@@ -131,7 +132,7 @@ LOCALE_PATHS = [
     BASE_DIR / "locale",
 ]
 
-TIME_ZONE = "UTC"
+TIME_ZONE = "Asia/Almaty"
 
 USE_I18N = True
 
@@ -167,14 +168,17 @@ REST_FRAMEWORK = {
 
 # Celery configuration
 
-CELERY_BROKER_URL = "redis://127.0.0.1:6379/0"
-CELERY_RESULT_BACKEND = "redis://127.0.0.1:6379/0"
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
 
 CELERY_TASK_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_RESULT_SERIALIZER = "json"
 
-CELERY_TIMEZONE = "Asia/Almaty"
+CELERY_TIMEZONE = TIME_ZONE
 
 CELERY_BEAT_SCHEDULE = {
     "remind-pending-company-verifications": {
@@ -221,7 +225,7 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": "redis://127.0.0.1:6379/1",
+        "LOCATION": REDIS_URL,
         "TIMEOUT": 300,
         "KEY_PREFIX": "jumystap",
     }

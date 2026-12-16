@@ -1,17 +1,23 @@
-from collections.abc import Callable
-from typing import Any, ClassVar
+from settings.language import UserLanguageMixin
+from typing import ClassVar, Any, Callable
+
+from django.db import IntegrityError, transaction
+from django.db.models import QuerySet
+from django.utils.translation import gettext as _
+from rest_framework.exceptions import ValidationError
+from rest_framework import filters
 
 from django.conf import settings
-from django.core.cache import cache
-from django.db.models import QuerySet
 from django.shortcuts import get_object_or_404
+
 from rest_framework import generics, viewsets
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
-from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.request import Request
 from rest_framework.serializers import BaseSerializer
 
 from settings.rate_limit import rate_limit
+from base.cache import access_scope, cached_response, get_version
 
 from .cache_utils import get_cache_version, make_cache_key
 from .language import get_requested_language
@@ -21,47 +27,29 @@ from .permissions import (
     IsEmployerOrReadOnly,
     IsReviewAuthorOrReadOnly,
 )
-from .serializers import (
-    CompanyReadSerializer,
-    CompanyWriteSerializer,
-    ReviewReadSerializer,
-    ReviewWriteSerializer,
-)
+from .serializers import CompanyReadSerializer, CompanyWriteSerializer, ReviewReadSerializer, ReviewWriteSerializer
 
 
 class CompanyCacheMixin:
-    def cache_response(
-        self,
-        request: Request,
-        key: str,
-        timeout: int,
-        callback: Callable[[Request], Response],
-    ) -> Response:
-        cache_data = cache.get(key)
-
-        if cache_data is not None:
-            return Response(cache_data)
-
-        response = callback(request)
-
-        if response.status_code == 200:
-            cache.set(key, response.data, timeout)
-
-        return response
+    def cache_response(self, request: Request, key: str, timeout: int, callback: Callable[[Request], Response]) -> Response:
+        return cached_response(key, timeout, lambda: callback(request))
 
     def request_cache_parts(self, request: Request) -> tuple[str, object, str]:
         user = request.user
-        user_id = user.pk if user.is_authenticated else "anonymous"
+        user_id = access_scope(user)
 
         return (
             get_requested_language(request),
             user_id,
-            request.get_full_path(),
+            request.build_absolute_uri(),
         )
 
 
-class CompanyViewSet(CompanyCacheMixin, viewsets.ModelViewSet):
+class CompanyViewSet(UserLanguageMixin, CompanyCacheMixin, viewsets.ModelViewSet):
     queryset = Company.objects.select_related("owner").all()
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ["name", "industry", "location"]
+    ordering_fields = ["name", "created_at"]
     serializer_class = CompanyReadSerializer
     permission_classes: ClassVar[list] = [
         IsEmployerOrReadOnly,
@@ -77,6 +65,10 @@ class CompanyViewSet(CompanyCacheMixin, viewsets.ModelViewSet):
         queryset = super().get_queryset()
 
         if self.action in ("list", "retrieve"):
+            for field in ("industry", "location"):
+                value = self.request.query_params.get(field)
+                if value:
+                    queryset = queryset.filter(**{f"{field}__iexact": value})
             return queryset.prefetch_related("translations")
         return queryset
 
@@ -85,7 +77,7 @@ class CompanyViewSet(CompanyCacheMixin, viewsets.ModelViewSet):
 
     @rate_limit(limit=100, period=3600, scope="companies-list")
     def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        version = cache.get("companies:list:version", 1)
+        version = get_version("companies:list:version")
 
         key = make_cache_key(
             "company-list",
@@ -132,7 +124,7 @@ class CompanyViewSet(CompanyCacheMixin, viewsets.ModelViewSet):
         return super().destroy(request, *args, **kwargs)
 
 
-class CompanyReviewListCreateView(CompanyCacheMixin, generics.ListCreateAPIView):
+class CompanyReviewListCreateView(UserLanguageMixin, CompanyCacheMixin, generics.ListCreateAPIView):
     serializer_class = ReviewReadSerializer
     permission_classes: ClassVar[list] = [IsAuthenticatedOrReadOnly]
 
@@ -153,10 +145,17 @@ class CompanyReviewListCreateView(CompanyCacheMixin, generics.ListCreateAPIView)
         ).select_related("user", "company")
 
     def perform_create(self, serializer: BaseSerializer) -> None:
-        serializer.save(
-            company=self.get_company(),
-            user=self.request.user,
-        )
+        company = self.get_company()
+        user = self.request.user
+        if Review.objects.filter(company=company, user=user).exists():
+            raise ValidationError(_("You have already reviewed this company."))
+        try:
+            with transaction.atomic():
+                serializer.save(company=company, user=user)
+        except IntegrityError:
+            if Review.objects.filter(company=company, user=user).exists():
+                raise ValidationError(_("You have already reviewed this company."))
+            raise
 
     @rate_limit(limit=30, period=3600, scope="reviews-list")
     def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
@@ -185,7 +184,7 @@ class CompanyReviewListCreateView(CompanyCacheMixin, generics.ListCreateAPIView)
         return super().create(request, *args, **kwargs)
 
 
-class CompanyReviewDetailView(generics.RetrieveUpdateDestroyAPIView):
+class CompanyReviewDetailView(UserLanguageMixin, generics.RetrieveUpdateDestroyAPIView):
     serializer_class = ReviewReadSerializer
     permission_classes: ClassVar[list] = [
         IsAuthenticatedOrReadOnly,

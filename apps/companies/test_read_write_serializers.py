@@ -1,15 +1,10 @@
 from django.test import SimpleTestCase
+
 from rest_framework.request import Request
 from rest_framework.test import APIRequestFactory
 
-from .serializers import (
-    CompanyReadSerializer,
-    CompanyWriteSerializer,
-    ReviewReadSerializer,
-    ReviewWriteSerializer,
-)
+from .serializers import CompanyReadSerializer, CompanyWriteSerializer, ReviewReadSerializer, ReviewWriteSerializer
 from .views import CompanyReviewDetailView, CompanyReviewListCreateView, CompanyViewSet
-
 
 class SerializerSelectionTests(SimpleTestCase):
     def setUp(self) -> None:
@@ -54,7 +49,9 @@ class SerializerSelectionTests(SimpleTestCase):
             ReviewReadSerializer,
         )
 
-        view.request = Request(self.factory.patch("/reviews/1/", {}))
+        view.request = Request(
+            self.factory.patch("/reviews/1/", {})
+        )
         self.assertIs(
             view.get_serializer_class(),
             ReviewWriteSerializer,

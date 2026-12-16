@@ -1,9 +1,9 @@
-import hashlib
+from base.cache import bump_version as _bump, get_version as _get_version, namespaced_key
 
 from django.conf import settings
-from django.core.cache import cache
 
-from apps.companies.language import get_requested_language
+from settings.language import get_requested_language
+from base.cache import access_scope, cached_response
 
 DETAIL_TTL = getattr(settings, "INTERVIEW_CACHE_TIMEOUT", 120)
 LIST_TTL = getattr(settings, "INTERVIEW_LIST_CACHE_TIMEOUT", 60)
@@ -11,28 +11,10 @@ LIST_TTL = getattr(settings, "INTERVIEW_LIST_CACHE_TIMEOUT", 60)
 GLOBAL_VERSION_KEY = "interviews:version:global"
 
 
+make_cache_key = namespaced_key('interviews')
+
 def user_version_key(user_id):
     return f"interviews:version:user:{user_id}"
-
-
-def make_cache_key(prefix, *parts):
-    raw = ":".join(str(part) for part in parts)
-    digest = hashlib.sha256(raw.encode()).hexdigest()[:20]
-    return f"interviews:{prefix}:{digest}"
-
-
-def _get_version(key):
-    cache.add(key, 1, timeout=None)
-    return cache.get(key, 1)
-
-
-def _bump(key):
-    cache.add(key, 1, timeout=None)
-    try:
-        return cache.incr(key)
-    except ValueError:
-        cache.add(key, 1, timeout=None)
-        return cache.incr(key)
 
 
 def get_cache_version(user):
@@ -58,19 +40,12 @@ class InterviewCacheMixin:
         return make_cache_key(
             prefix,
             get_cache_version(user),
+            _get_version("interviews:related:version"),
             get_requested_language(request),
-            user.pk,
-            request.get_full_path(),
+            access_scope(user),
+            request.build_absolute_uri() if hasattr(request, "build_absolute_uri") else request.get_full_path(),
             *extra,
         )
 
     def cache_response(self, key, timeout, callback):
-        data = cache.get(key)
-        if data is not None:
-            from rest_framework.response import Response
-            return Response(data)
-
-        response = callback()
-        if response.status_code == 200:
-            cache.set(key, response.data, timeout)
-        return response
+        return cached_response(key, timeout, callback)

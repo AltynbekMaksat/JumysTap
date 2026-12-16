@@ -94,7 +94,6 @@ class CompanyTranslation(models.Model):
     def __str__(self) -> str:
         return f"{self.company.name} ({self.language})"
 
-
 class CompanyVerification(models.Model):
     STATUS_CHOICES: ClassVar[list] = [
         ("pending", "Pending"),

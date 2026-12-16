@@ -40,7 +40,6 @@ class ReviewAdmin(ModelAdmin):
     ordering = ("-created_at",)
     list_per_page = 25
 
-
 @admin.register(CompanyVerification)
 class CompanyVerificationAdmin(ModelAdmin):
     list_display = (
@@ -77,12 +76,16 @@ class CompanyNotificationLogAdmin(ModelAdmin):
     def has_add_permission(self, request: HttpRequest) -> bool:
         return False
 
-    def has_change_permission(
-        self, request: HttpRequest, obj: CompanyNotificationLog | None = None
-    ) -> bool:
+    def has_change_permission(self, request: HttpRequest, obj: CompanyNotificationLog | None = None) -> bool:
         return False
 
-    def has_delete_permission(
-        self, request: HttpRequest, obj: CompanyNotificationLog | None = None
-    ) -> bool:
+    def has_delete_permission(self, request: HttpRequest, obj: CompanyNotificationLog | None = None) -> bool:
         return False
+
+@admin.register(CompanyTranslation)
+class CompanyTranslationAdmin(ModelAdmin):
+    list_display = ("company", "language", "name")
+    list_filter = ("language",)
+    search_fields = ("company__name", "name", "description")
+    list_select_related = ("company",)
+    autocomplete_fields = ("company",)

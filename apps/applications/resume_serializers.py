@@ -17,7 +17,7 @@ def validate_date_range(attrs, instance=None):
 
     if start and end and end < start:
         raise serializers.ValidationError(
-            {"end_date": "End date cannot be earlier than start date"}
+            {"end_date": t("end_before_start")}
         )
     return attrs
 
@@ -36,7 +36,7 @@ class ResumeChildSerializer(serializers.ModelSerializer):
     def validate_resume(self, resume):
         if self.instance is not None and resume.pk != self.instance.resume_id:
             raise serializers.ValidationError(
-                "You cannot move this record to another resume"
+                t("cannot_move_record")
             )
         return resume
 
@@ -84,13 +84,13 @@ class SkillSerializer(serializers.ModelSerializer):
     def validate_name(self, value):
         name = value.strip()
         if not name:
-            raise serializers.ValidationError("Skill name cannot be empty")
+            raise serializers.ValidationError(t("skill_name_empty"))
         duplicates = Skill.objects.filter(name__iexact=name)
         if self.instance is not None:
             duplicates = duplicates.exclude(pk=self.instance.pk)
         if duplicates.exists():
             raise serializers.ValidationError(
-                "Skill with this name already exists"
+                t("skill_exists")
             )
         return name
 
@@ -121,7 +121,7 @@ class ResumeSkillSerializer(ResumeChildSerializer):
             duplicates = duplicates.exclude(pk=self.instance.pk)
         if duplicates.exists():
             raise serializers.ValidationError(
-                {"skill": "This skill is already added to the resume"}
+                {"skill": t("skill_already_added")}
             )
         return attrs
 
@@ -211,7 +211,7 @@ class ResumeWriteSerializer(serializers.ModelSerializer):
     def validate_title(self, value):
         title = value.strip()
         if not title:
-            raise serializers.ValidationError("Title cannot be empty")
+            raise serializers.ValidationError(t("title_empty"))
         return title
 
     @transaction.atomic
@@ -222,3 +222,36 @@ class ResumeWriteSerializer(serializers.ModelSerializer):
                 user=resume.user, is_default=True
             ).exclude(pk=resume.pk).update(is_default=False)
         return resume
+
+
+class EducationReadSerializer(EducationSerializer):
+    resume = serializers.PrimaryKeyRelatedField(read_only=True)
+
+    class Meta(EducationSerializer.Meta):
+        read_only_fields = EducationSerializer.Meta.fields
+
+
+class ExperienceReadSerializer(ExperienceSerializer):
+    resume = serializers.PrimaryKeyRelatedField(read_only=True)
+
+    class Meta(ExperienceSerializer.Meta):
+        read_only_fields = ExperienceSerializer.Meta.fields
+
+
+class SkillReadSerializer(SkillSerializer):
+    class Meta(SkillSerializer.Meta):
+        read_only_fields = SkillSerializer.Meta.fields
+
+
+class ResumeSkillReadSerializer(ResumeSkillSerializer):
+    resume = serializers.PrimaryKeyRelatedField(read_only=True)
+
+    class Meta(ResumeSkillSerializer.Meta):
+        read_only_fields = ResumeSkillSerializer.Meta.fields
+
+
+class ResumeTranslationReadSerializer(ResumeTranslationSerializer):
+    resume = serializers.PrimaryKeyRelatedField(read_only=True)
+
+    class Meta(ResumeTranslationSerializer.Meta):
+        read_only_fields = ResumeTranslationSerializer.Meta.fields

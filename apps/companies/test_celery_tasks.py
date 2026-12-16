@@ -11,6 +11,7 @@ from .tasks import (
 
 
 class CompanyCeleryTaskTests(SimpleTestCase):
+
     @patch("apps.companies.tasks.send_once")
     @patch("apps.companies.tasks.Review.objects")
     def test_new_review_notification(self, objects, send_once):
@@ -26,9 +27,7 @@ class CompanyCeleryTaskTests(SimpleTestCase):
             comment="Excellent",
         )
 
-        objects.select_related.return_value.filter.return_value.first.return_value = (
-            review
-        )
+        objects.select_related.return_value.filter.return_value.first.return_value = review
         send_once.return_value = "sent"
 
         result = notify_owner_new_review.run(1)
@@ -50,9 +49,7 @@ class CompanyCeleryTaskTests(SimpleTestCase):
             status="approved",
         )
 
-        objects.select_related.return_value.filter.return_value.first.return_value = (
-            verification
-        )
+        objects.select_related.return_value.filter.return_value.first.return_value = verification
         send_once.return_value = "sent"
 
         result = notify_owner_verification_result.run(
@@ -72,9 +69,7 @@ class CompanyCeleryTaskTests(SimpleTestCase):
     ):
         verification = SimpleNamespace(status="rejected")
 
-        objects.select_related.return_value.filter.return_value.first.return_value = (
-            verification
-        )
+        objects.select_related.return_value.filter.return_value.first.return_value = verification
 
         result = notify_owner_verification_result.run(
             2,

@@ -1,42 +1,517 @@
 # Russian translations for JumysTap.
 msgid ""
 msgstr ""
-"Project-Id-Version: JumysTap\n"
+"Project-Id-Version:  JumysTap\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-16 19:44+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : "
-"n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
-
-#: apps/users/permissions.py:8
-msgid "Only job seekers can access this resource."
-msgstr "Только соискатели могут получить доступ к этому ресурсу."
-
-#: apps/users/permissions.py:18
-msgid "You can only access your own resources."
-msgstr "Вы можете получать доступ только к собственным ресурсам."
+"Generated-By: Babel 2.18.0\n"
 
 #: apps/users/serializers.py:42 apps/users/serializers.py:98
 msgid "A user with this email already exists."
 msgstr "Пользователь с таким адресом электронной почты уже существует."
 
-#: apps/users/serializers.py:52
-msgid "Passwords do not match."
-msgstr "Пароли не совпадают."
+msgid "Accepted"
+msgstr "Принята"
+
+msgid "Advanced"
+msgstr "Продвинутый"
+
+#, python-brace-format
+msgid "An interview is scheduled for {when}."
+msgstr "Собеседование назначено на {when}."
+
+#, python-brace-format
+msgid "Application already has status '{status}'."
+msgstr "У заявки уже статус «{status}»."
+
+msgid "Application submitted."
+msgstr "Заявка отправлена."
+
+msgid "Applied"
+msgstr "Отправлена"
+
+msgid "Beginner"
+msgstr "Начальный"
+
+msgid "Cancelled"
+msgstr "Отменено"
+
+#, python-brace-format
+msgid "Cannot change status from '{current}' to '{new}'. Allowed: {allowed}."
+msgstr "Нельзя сменить статус с «{current}» на «{new}». Можно: {allowed}."
+
+msgid "Category name must be at least 2 characters long."
+msgstr "Название категории должно содержать минимум 2 символа."
+
+#, python-brace-format
+msgid "Comment: {comment}\n"
+msgstr "Комментарий: {comment}\n"
+
+msgid "Company id must be a number."
+msgstr "id компании должен быть числом."
+
+msgid "Company name must contain at least 2 characters."
+msgstr "Название компании должно содержать минимум 2 символа."
+
+msgid "Company verification result"
+msgstr "Результат верификации компании"
+
+#, python-brace-format
+msgid ""
+"Company: {company}\n"
+"Rating: {rating}/5\n"
+"Comment: {comment}"
+msgstr ""
+"Компания: {company}\n"
+"Оценка: {rating}/5\n"
+"Комментарий: {comment}"
+
+#, python-brace-format
+msgid ""
+"Company: {company}\n"
+"Result: {status}"
+msgstr ""
+"Компания: {company}\n"
+"Результат: {status}"
+
+#, python-brace-format
+msgid ""
+"Company: {company}\n"
+"Vacancy '{vacancy}' has expired and was deactivated."
+msgstr ""
+"Компания: {company}\n"
+"Срок действия вакансии «{vacancy}» истёк, она деактивирована."
+
+#, python-brace-format
+msgid ""
+"Company: {company}\n"
+"Vacancy: {vacancy}\n"
+"Category: {category}"
+msgstr ""
+"Компания: {company}\n"
+"Вакансия: {vacancy}\n"
+"Категория: {category}"
+
+#, python-brace-format
+msgid ""
+"Company: {company}\n"
+"Vacancy: {vacancy}\n"
+"Status: {status}"
+msgstr ""
+"Компания: {company}\n"
+"Вакансия: {vacancy}\n"
+"Статус: {status}"
+
+msgid "Complete your JumysTap profile"
+msgstr "Заполните свой профиль JumysTap"
+
+msgid "Completed"
+msgstr "Завершено"
+
+msgid "Completed interviews cannot be deleted."
+msgstr "Завершённые собеседования нельзя удалять."
+
+msgid "End date cannot be earlier than start date."
+msgstr "Дата окончания не может быть раньше даты начала."
+
+msgid "End time must be after start time."
+msgstr "Время окончания должно быть позже времени начала."
+
+msgid "Enter a valid phone number in format +7XXXXXXXXXX."
+msgstr "Введите номер телефона в формате +7XXXXXXXXXX."
 
 #: apps/users/serializers.py:128
 msgid "Enter a valid phone number."
 msgstr "Введите корректный номер телефона."
 
-#: apps/users/serializers.py:138
-msgid "Location cannot exceed 255 characters."
-msgstr "Местоположение не может содержать более 255 символов."
+msgid "Expert"
+msgstr "Эксперт"
+
+msgid "Feedback already exists for this interview."
+msgstr "Для этого собеседования отзыв уже существует."
+
+msgid "Feedback can only be added to completed interviews."
+msgstr "Отзыв можно добавить только к завершённым собеседованиям."
+
+#, python-brace-format
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"The status of your application for \"{vacancy}\" at {company} has changed "
+"to: {status}.\n"
+"{comment}\n"
+"Jumys Tap"
+msgstr ""
+"Здравствуйте, {name}!\n"
+"\n"
+"Статус вашей заявки на «{vacancy}» в компании {company} изменился: {status}."
+"\n"
+"{comment}\n"
+"Jumys Tap"
+
+#, python-brace-format
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"These applications have been waiting for more than {hours} h:\n"
+"{lines}\n"
+"\n"
+"JumysTap"
+msgstr ""
+"Здравствуйте, {name}!\n"
+"\n"
+"Эти заявки ждут рассмотрения больше чем {hours} ч:\n"
+"{lines}\n"
+"\n"
+"JumysTap"
+
+#, python-brace-format
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"Welcome to JumysTap!\n"
+"We are glad to have you with us."
+msgstr ""
+"Здравствуйте, {name}!\n"
+"\n"
+"Добро пожаловать в JumysTap!\n"
+"Мы рады видеть вас."
+
+#, python-brace-format
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"Your job seeker profile is not complete yet.\n"
+"Please add: {fields}.\n"
+"A complete profile helps employers learn more about you."
+msgstr ""
+"Здравствуйте, {name}!\n"
+"\n"
+"Ваш профиль соискателя ещё не заполнен.\n"
+"Добавьте: {fields}.\n"
+"Полный профиль поможет работодателям узнать о вас больше."
+
+#, python-brace-format
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"{applicant} applied for \"{vacancy}\" with the resume \"{resume}\".\n"
+"\n"
+"Jumys Tap"
+msgstr ""
+"Здравствуйте, {name}!\n"
+"\n"
+"Новый отклик на «{vacancy}» от {applicant} с резюме «{resume}».\n"
+"\n"
+"Jumys Tap"
+
+msgid "Industry cannot be empty."
+msgstr "Отрасль компании не может быть пустой."
+
+msgid "Intermediate"
+msgstr "Средний"
+
+msgid "Interview"
+msgstr "Интервью"
+
+msgid "Interview cancelled"
+msgstr "Собеседование отменено"
+
+msgid "Interview has not started yet."
+msgstr "Собеседование ещё не началось."
+
+msgid "Interview invitation"
+msgstr "Приглашение на собеседование"
+
+msgid "Interview is not in scheduled status."
+msgstr "Собеседование не находится в статусе «запланировано»."
+
+msgid "Interview must be in the future."
+msgstr "Собеседование должно быть назначено на будущее время."
+
+msgid "Interview reminder"
+msgstr "Напоминание о собеседовании"
+
+msgid "Interview rescheduled"
+msgstr "Собеседование перенесено"
+
+msgid "Invalid resume id."
+msgstr "Неверный id резюме."
+
+msgid "Invalid status transition."
+msgstr "Недопустимый переход статуса."
 
 #: apps/users/views.py:45
 msgid "Job seeker profile does not exist."
 msgstr "Профиль соискателя не существует."
 
+#: apps/users/serializers.py:138
+msgid "Location cannot exceed 255 characters."
+msgstr "Местоположение не может содержать более 255 символов."
+
+msgid "Location is required for offline interviews."
+msgstr "Для очного собеседования необходимо указать место проведения."
+
+msgid "Maximum salary cannot be negative."
+msgstr "Максимальная зарплата не может быть отрицательной."
+
+msgid "Maximum salary must be greater than or equal to minimum salary."
+msgstr "Максимальная зарплата должна быть больше или равна минимальной."
+
+msgid "Meeting link is required for online interviews."
+msgstr "Для онлайн-собеседования необходимо указать ссылку на встречу."
+
+msgid "Minimum salary cannot be negative."
+msgstr "Минимальная зарплата не может быть отрицательной."
+
+#, python-brace-format
+msgid "New application for \"{vacancy}\""
+msgstr "Новая заявка на «{vacancy}»"
+
+msgid "New review for your company"
+msgstr "Новый отзыв о вашей компании"
+
+msgid "Offline"
+msgstr "Офлайн"
+
+msgid "Online"
+msgstr "Онлайн"
+
+msgid "Only administrators can create, update, or delete job categories."
+msgstr "Управлять категориями вакансий могут только администраторы."
+
+msgid "Only employers are able to access this resource."
+msgstr "Этот ресурс доступен только работодателям."
+
+msgid "Only employers can change application status."
+msgstr "Менять статус заявки могут только работодатели."
+
+msgid "Only employers or administrators can create vacancies."
+msgstr "Создавать вакансии могут только работодатели или администраторы."
+
+msgid "Only employers or administrators can modify companies."
+msgstr "Изменять компании могут только работодатели или администраторы."
+
+#: apps/users/permissions.py:8
+msgid "Only job seekers can access this resource."
+msgstr "Только соискатели могут получить доступ к этому ресурсу."
+
+msgid "Only job seekers can apply for vacancies."
+msgstr "Откликаться на вакансии могут только соискатели."
+
+msgid "Only job seekers can manage resumes."
+msgstr "Управлять резюме могут только соискатели."
+
+msgid "Only scheduled interviews can be changed."
+msgstr "Изменять можно только запланированные собеседования."
+
+msgid "Only shortlisted candidates can be invited to an interview."
+msgstr "На собеседование можно приглашать только отобранных кандидатов."
+
+msgid "Only the applicant can change this application."
+msgstr "Изменять заявку может только её автор."
+
+msgid "Only the author or an administrator can modify this review."
+msgstr "Изменять отзыв может только автор или администратор."
+
+msgid "Only the company owner or an administrator can modify this vacancy."
+msgstr "Изменять вакансию может только владелец компании или администратор."
+
+msgid "Only the employer who owns this vacancy can do this."
+msgstr "Это действие доступно только работодателю, которому принадлежит вакансия."
+
+msgid "Only the invited job seeker can do this."
+msgstr "Это действие доступно только приглашённому соискателю."
+
+msgid "Only the owner or an administrator can modify this company."
+msgstr "Изменять компанию может только владелец или администатор."
+
+msgid "Only the vacancy owner can change the application status."
+msgstr "Менять статус заявки может только владелец вакансии."
+
+#: apps/users/serializers.py:52
+msgid "Passwords do not match."
+msgstr "Пароли не совпадают."
+
+msgid "Pending company verifications"
+msgstr "Ожидающие верификации компании"
+
+msgid "Phone"
+msgstr "По телефону"
+
 #: apps/users/views.py:62
 msgid "Profile already exists."
 msgstr "Профиль уже существует."
+
+msgid "Rating must be between 1 and 5."
+msgstr "Оценка должна быть от 1 до 5."
+
+msgid "Rejected"
+msgstr "Отклонена"
+
+#, python-brace-format
+msgid "Reminder: your interview starts at {when}."
+msgstr "Напоминание: собеседование состоится {when}."
+
+msgid "Review comment cannot be empty."
+msgstr "Комментарий отзыва не может быть пустым."
+
+msgid "Scheduled"
+msgstr "Запланировано"
+
+msgid "Skill name cannot be empty."
+msgstr "Название навыка не может быть пустым."
+
+msgid "Skill with this name already exists."
+msgstr "Навык с таким названием уже существует."
+
+msgid "The company of an existing vacancy cannot be changed."
+msgstr "Нельзя изменить компанию существующей вакансии."
+
+#, python-brace-format
+msgid "The interview planned for {when} was cancelled."
+msgstr "Собеседование, запланированное на {when}, отменено."
+
+#, python-brace-format
+msgid "The interview was moved from {old} to {when}."
+msgstr "Собеседование перенесено с {old} на {when}."
+
+msgid "The translation language must differ from the resume language."
+msgstr "Язык перевода должен отличаться от языка резюме."
+
+msgid "This candidate already has an interview at that time."
+msgstr "У этого кандидата уже назначено собеседование на это время."
+
+msgid "This resume already has a translation into this language."
+msgstr "У резюме уже есть перевод на этот язык."
+
+msgid "This skill is already added to the resume."
+msgstr "Этот навык уже добавлен в резюме."
+
+msgid "This vacancy is no longer active."
+msgstr "Эта вакансия больше не активна."
+
+msgid "Title cannot be empty."
+msgstr "Название не может быть пустым."
+
+msgid "Too many requests. Try again later"
+msgstr "Слишком много запросов. Попробуйте позже"
+
+msgid "Too many requests. Try again later."
+msgstr "Слишком много запросов. Попробуйте позже."
+
+msgid "Unknown status."
+msgstr "Неизвестный статус."
+
+msgid "Vacancy description cannot be empty."
+msgstr "Описание вакансии не может быть пустым."
+
+msgid "Vacancy id must be a number."
+msgstr "id вакансии должен быть числом."
+
+msgid "Vacancy title must be at least 2 characters long."
+msgstr "Название вакансии должно содержать минимум 2 символа."
+
+#, python-brace-format
+msgid "Vacancy {status}"
+msgstr "Вакансия: {status}"
+
+msgid "Viewed"
+msgstr "Просмотрена"
+
+msgid "Welcome to JumysTap!"
+msgstr "Добро пожаловать в JumysTap!"
+
+msgid "You are not a participant of this interview."
+msgstr "Вы не являетесь участником этого собеседования."
+
+msgid "You can apply only with your own resume."
+msgstr "Откликаться можно только со своим резюме."
+
+msgid "You can edit the application only before it is viewed."
+msgstr "Изменить заявку можно только до того, как её просмотрели."
+
+msgid "You can manage only your own resume data."
+msgstr "Можно менять только данные своих резюме."
+
+#: apps/users/permissions.py:18
+msgid "You can only access your own resources."
+msgstr "Вы можете получать доступ только к собственным ресурсам."
+
+msgid "You can only add feedback to your own interviews."
+msgstr "Добавлять отзыв можно только к своим собеседованиям."
+
+msgid "You can only record results for your own interviews."
+msgstr "Записывать результаты можно только для своих собеседований."
+
+msgid "You can only schedule interviews for your own vacancies."
+msgstr "Назначать собеседования можно только по своим вакансиям."
+
+msgid "You can only use your own company."
+msgstr "Вы можете использовать только свою компанию."
+
+msgid "You cannot move this record to another resume."
+msgstr "Эту запись нельзя перенести в другое резюме."
+
+msgid "You cannot withdraw an application after an interview or a final decision."
+msgstr "Нельзя отозвать заявку после интервью или окончательного решения."
+
+msgid "You do not have access to this application."
+msgstr "У вас нет доступа к этой заявке."
+
+msgid "You have already applied for this vacancy."
+msgstr "Вы уже откликнулись на эту вакансию."
+
+msgid "You have already reviewed this company."
+msgstr "Вы уже оставили отзыв об этой компании."
+
+#, python-brace-format
+msgid "Your application for \"{vacancy}\": {status}"
+msgstr "Ваша заявка на «{vacancy}»: {status}"
+
+msgid "Your vacancy has been published"
+msgstr "Ваша вакансия опубликована"
+
+msgid "Your vacancy has expired"
+msgstr "Срок действия вакансии истёк"
+
+msgid "activated"
+msgstr "активирована"
+
+msgid "approved"
+msgstr "одобрена"
+
+msgid "bio"
+msgstr "информация о себе"
+
+msgid "deactivated"
+msgstr "деактивирована"
+
+msgid "location"
+msgstr "местоположение"
+
+msgid "none"
+msgstr "нельзя"
+
+msgid "phone number"
+msgstr "номер телефона"
+
+msgid "rejected"
+msgstr "отклонена"
+
+#, python-brace-format
+msgid "{count} application(s) are waiting for your review"
+msgstr "Заявок, ожидающих рассмотрения: {count}"
+
+#, python-brace-format
+msgid "{count} company verification request(s) are pending."
+msgstr "Ожидают проверки заявок: {count}."
