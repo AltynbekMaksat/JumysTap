@@ -15,6 +15,7 @@ from .models import (
     ResumeTranslation,
     Skill,
 )
+from .language import t
 from .permissions import ResumeItemPermission, ResumePermission
 from .resume_serializers import (
     EducationSerializer,
@@ -82,7 +83,7 @@ class ResumeChildViewSet(viewsets.ModelViewSet):
             try:
                 queryset = queryset.filter(resume_id=resume_id)
             except DjangoValidationError:
-                raise ValidationError({"resume": "Invalid resume id"})
+                raise ValidationError({"resume": t("invalid_resume_id")})
         return queryset
 
 

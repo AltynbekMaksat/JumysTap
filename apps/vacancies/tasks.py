@@ -2,7 +2,10 @@ from celery import shared_task
 from django.conf import settings
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext as _
+
+from base.i18n import user_language
 
 from .cache_utils import invalidate_vacancy_cache
 from .models import Vacancy, VacancyNotificationLog
@@ -50,17 +53,22 @@ def notify_owner_vacancy_published(vacancy_id: int) -> str:
         return "inactive"
 
     company = vacancy.company
+    with translation.override(user_language(company.owner)):
+        subject = _("Your vacancy has been published")
+        message = _(
+            "Company: %(company)s\nVacancy: %(vacancy)s\nCategory: %(category)s"
+        ) % {
+            "company": company.name,
+            "vacancy": vacancy.title,
+            "category": vacancy.category.name,
+        }
+
     return send_once(
         key=f"vacancy-published:{vacancy.pk}",
         email=company.owner.email,
-        subject="Your vacancy has been published",
-        message=(
-            f"Company: {company.name}\n"
-            f"Vacancy: {vacancy.title}\n"
-            f"Category: {vacancy.category.name}"
-        ),
+        subject=subject,
+        message=message,
     )
-
 
 @shared_task
 def notify_owner_vacancy_status_changed(
@@ -80,18 +88,24 @@ def notify_owner_vacancy_status_changed(
 
     status_label = "activated" if vacancy.is_active else "deactivated"
     company = vacancy.company
+    with translation.override(user_language(company.owner)):
+        if vacancy.is_active:
+            subject = _("Vacancy activated")
+            state = _("Your vacancy is now active.")
+        else:
+            subject = _("Vacancy deactivated")
+            state = _("Your vacancy has been deactivated.")
+        message = _("Company: %(company)s\nVacancy: %(vacancy)s") % {
+            "company": company.name,
+            "vacancy": vacancy.title,
+        }
 
     return send_once(
         key=f"vacancy-status:{vacancy.pk}:{status_label}:{int(vacancy.updated_at.timestamp())}",
         email=company.owner.email,
-        subject=f"Vacancy {status_label}",
-        message=(
-            f"Company: {company.name}\n"
-            f"Vacancy: {vacancy.title}\n"
-            f"Status: {status_label}"
-        ),
+        subject=subject,
+        message=f"{message}\n{state}",
     )
-
 
 @shared_task
 def deactivate_expired_vacancies() -> int:
@@ -110,14 +124,18 @@ def deactivate_expired_vacancies() -> int:
 
     for vacancy in expired_vacancies:
         invalidate_vacancy_cache(vacancy.pk)
+        owner = vacancy.company.owner
+        with translation.override(user_language(owner)):
+            subject = _("Your vacancy has expired")
+            message = _(
+                "Company: %(company)s\n"
+                "Vacancy '%(vacancy)s' has expired and was deactivated."
+            ) % {"company": vacancy.company.name, "vacancy": vacancy.title}
         send_once(
             key=f"vacancy-expired:{vacancy.pk}",
-            email=vacancy.company.owner.email,
-            subject="Your vacancy has expired",
-            message=(
-                f"Company: {vacancy.company.name}\n"
-                f"Vacancy '{vacancy.title}' has expired and was deactivated."
-            ),
+            email=owner.email,
+            subject=subject,
+            message=message,
         )
 
     return len(expired_vacancies)

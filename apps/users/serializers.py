@@ -2,6 +2,7 @@
 import re
 
 from django.contrib.auth.password_validation import validate_password
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from .models import JobSeekerProfile, User
@@ -38,7 +39,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError(
-                "A user with this email already exists."
+                _("A user with this email already exists.")
             )
 
         return value
@@ -48,7 +49,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {
                     "password_confirmation": (
-                        "Passwords do not match."
+                        _("Passwords do not match.")
                     )
                 }
             )
@@ -97,7 +98,7 @@ class UserSerializer(serializers.ModelSerializer):
 
         if queryset.exists():
             raise serializers.ValidationError(
-                "A user with this email already exists."
+                _("A user with this email already exists.")
             )
 
         return value
@@ -127,7 +128,7 @@ class JobSeekerProfileSerializer(serializers.ModelSerializer):
 
         if not re.fullmatch(r"\+7\d{10}", value):
             raise serializers.ValidationError(
-                "Enter a valid phone number in format +7XXXXXXXXXX."
+                _("Enter a valid phone number in format +7XXXXXXXXXX.")
             )
 
         return value

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JumysTap\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 19:30+0000\n"
+"POT-Creation-Date: 2026-12-16 19:59+0000\n"
 "Language: kk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -11,8 +11,6 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: apps/applications/apps.py:8 apps/applications/models.py:348
-#| msgctxt "apps.applications.language.MESSAGES.application_submitted"
-#| msgid "Application submitted."
 msgid "Applications"
 msgstr "Өтініштер"
 
@@ -287,26 +285,18 @@ msgid "Expert"
 msgstr "Сарапшы"
 
 #: apps/applications/models.py:30
-#| msgctxt "apps.applications.language.LEVEL_LABELS.beginner"
-#| msgid "Beginner"
 msgid "Beginner"
 msgstr "Бастапқы"
 
 #: apps/applications/models.py:31
-#| msgctxt "apps.applications.language.LEVEL_LABELS.intermediate"
-#| msgid "Intermediate"
 msgid "Intermediate"
 msgstr "Орташа"
 
 #: apps/applications/models.py:32
-#| msgctxt "apps.applications.language.LEVEL_LABELS.advanced"
-#| msgid "Advanced"
 msgid "Advanced"
 msgstr "Жоғары"
 
 #: apps/applications/models.py:33
-#| msgctxt "apps.applications.language.LEVEL_LABELS.expert"
-#| msgid "Expert"
 msgid "Expert"
 msgstr "Сарапшы"
 
@@ -414,8 +404,6 @@ msgid "Position"
 msgstr "Лауазымы"
 
 #: apps/applications/models.py:210
-#| msgctxt "apps.applications.language.LEVEL_LABELS.expert"
-#| msgid "Expert"
 msgid "Experience"
 msgstr "Жұмыс тәжірибесі"
 
@@ -450,33 +438,23 @@ msgid "Resume skills"
 msgstr "Түйіндемедегі дағдылар"
 
 #: apps/applications/models.py:277
-#| msgctxt "apps.applications.language.STATUS_LABELS.applied"
-#| msgid "Applied"
 msgid "Applied"
 msgstr "Жіберілді"
 
 #: apps/applications/models.py:278
-#| msgctxt "apps.applications.language.STATUS_LABELS.viewed"
-#| msgid "Viewed"
 msgid "Viewed"
 msgstr "Қаралды"
 
 #: apps/applications/models.py:279 apps/interviews/models.py:67
-#: apps/interviews/models.py:93 apps/interviews/models.py:111
-#| msgctxt "apps.applications.language.STATUS_LABELS.interview"
-#| msgid "Interview"
+#: apps/interviews/models.py:111
 msgid "Interview"
 msgstr "Сұхбат"
 
 #: apps/applications/models.py:280
-#| msgctxt "apps.applications.language.STATUS_LABELS.accepted"
-#| msgid "Accepted"
 msgid "Accepted"
 msgstr "Қабылданды"
 
 #: apps/applications/models.py:281 apps/companies/models.py:110
-#| msgctxt "apps.applications.language.STATUS_LABELS.rejected"
-#| msgid "Rejected"
 msgid "Rejected"
 msgstr "Қабылданбады"
 
@@ -496,8 +474,6 @@ msgstr "Ілеспе хат"
 
 #: apps/applications/models.py:347 apps/applications/models.py:374
 #: apps/interviews/models.py:38
-#| msgctxt "apps.applications.language.MESSAGES.application_submitted"
-#| msgid "Application submitted."
 msgid "Application"
 msgstr "Өтініш"
 
@@ -514,14 +490,10 @@ msgid "Comment"
 msgstr "Түсініктеме"
 
 #: apps/applications/models.py:398
-#| msgctxt "apps.applications.language.MESSAGES.application_submitted"
-#| msgid "Application submitted."
 msgid "Application status history entry"
 msgstr "Өтініш мәртебесі тарихының жазбасы"
 
 #: apps/applications/models.py:399
-#| msgctxt "apps.applications.language.MESSAGES.application_submitted"
-#| msgid "Application submitted."
 msgid "Application status history"
 msgstr "Өтініш мәртебесінің тарихы"
 
@@ -606,14 +578,10 @@ msgid "Rating"
 msgstr "Бағасы"
 
 #: apps/companies/models.py:58
-#| msgctxt "apps.applications.language.STATUS_LABELS.interview"
-#| msgid "Interview"
 msgid "Review"
 msgstr "Пікір"
 
 #: apps/companies/models.py:59
-#| msgctxt "apps.applications.language.STATUS_LABELS.interview"
-#| msgid "Interview"
 msgid "Reviews"
 msgstr "Пікірлер"
 
@@ -665,8 +633,6 @@ msgid "Company notification logs"
 msgstr "Компания хабарламаларының журналы"
 
 #: apps/interviews/apps.py:8 apps/interviews/models.py:68
-#| msgctxt "apps.applications.language.STATUS_LABELS.interview"
-#| msgid "Interview"
 msgid "Interviews"
 msgstr "Сұхбаттар"
 
@@ -845,38 +811,26 @@ msgid "Reminder: your interview starts at {when}."
 msgstr "Еске салу: сұхбат {when} уақытында өтеді."
 
 #: apps/interviews/models.py:17
-#| msgctxt "apps.interviews.messages.MESSAGES.type_online"
-#| msgid "Online"
 msgid "Online"
 msgstr "Онлайн"
 
 #: apps/interviews/models.py:18
-#| msgctxt "apps.interviews.messages.MESSAGES.type_offline"
-#| msgid "Offline"
 msgid "Offline"
 msgstr "Офлайн"
 
 #: apps/interviews/models.py:19 apps/users/models.py:49
-#| msgctxt "apps.interviews.messages.MESSAGES.type_phone"
-#| msgid "Phone"
 msgid "Phone"
 msgstr "Телефон"
 
 #: apps/interviews/models.py:22
-#| msgctxt "apps.interviews.messages.MESSAGES.status_scheduled"
-#| msgid "Scheduled"
 msgid "Scheduled"
 msgstr "Жоспарланған"
 
 #: apps/interviews/models.py:23
-#| msgctxt "apps.interviews.messages.MESSAGES.status_completed"
-#| msgid "Completed"
 msgid "Completed"
 msgstr "Аяқталған"
 
 #: apps/interviews/models.py:24
-#| msgctxt "apps.interviews.messages.MESSAGES.status_cancelled"
-#| msgid "Cancelled"
 msgid "Cancelled"
 msgstr "Бас тартылған"
 
@@ -932,15 +886,11 @@ msgstr "Ұсыныс"
 msgid "Created by"
 msgstr "Кім құрды"
 
-#: apps/interviews/models.py:136 apps/interviews/models.py:141
-#| msgctxt "apps.interviews.messages.MESSAGES.notify_cancelled_subject"
-#| msgid "Interview cancelled"
+#: apps/interviews/models.py:136
 msgid "Interview feedback"
 msgstr "Сұхбат бойынша пікір"
 
 #: apps/interviews/models.py:137
-#| msgctxt "apps.interviews.messages.MESSAGES.notify_cancelled_subject"
-#| msgid "Interview cancelled"
 msgid "Interviews feedback"
 msgstr "Сұхбаттар бойынша пікірлер"
 
@@ -973,18 +923,12 @@ msgid "Bio"
 msgstr "Өзі туралы"
 
 #: apps/users/models.py:57
-#| msgid "Job seeker profile does not exist."
 msgid "Job seeker profile"
 msgstr "Жұмыс іздеушінің профилі"
 
 #: apps/users/models.py:58
-#| msgid "Job seeker profile does not exist."
 msgid "Job seeker profiles"
 msgstr "Жұмыс іздеушілердің профильдері"
-
-#: apps/users/models.py:61
-msgid "Profile"
-msgstr "Профиль"
 
 #: apps/users/permissions.py:8
 msgid "Only job seekers can access this resource."
@@ -993,6 +937,66 @@ msgstr "Бұл ресурсқа тек жұмыс іздеушілер қол ж
 #: apps/users/permissions.py:18
 msgid "You can only access your own resources."
 msgstr "Сіз тек өз ресурстарыңызға қол жеткізе аласыз."
+
+#: apps/users/serializers.py:42 apps/users/serializers.py:101
+msgid "A user with this email already exists."
+msgstr "Мұндай электрондық поштасы бар пайдаланушы бар."
+
+#: apps/users/serializers.py:52
+msgid "Passwords do not match."
+msgstr "Құпиясөздер сәйкес келмейді."
+
+#: apps/users/serializers.py:131
+msgid "Enter a valid phone number in format +7XXXXXXXXXX."
+msgstr "Телефон нөмірін +7XXXXXXXXXX форматында енгізіңіз."
+
+#: apps/users/tasks.py:37
+msgid "Welcome to JumysTap!"
+msgstr "JumysTap-қа қош келдіңіз!"
+
+#: apps/users/tasks.py:39
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"Welcome to JumysTap!\n"
+"We are glad to have you with us."
+msgstr ""
+"Сәлеметсіз бе, %(name)s!\n"
+"\n"
+"JumysTap-қа қош келдіңіз!\n"
+"Сізді көргенімізге қуаныштымыз."
+
+#: apps/users/tasks.py:66
+msgid "phone number"
+msgstr "телефон нөмірі"
+
+#: apps/users/tasks.py:69
+msgid "location"
+msgstr "орналасқан жері"
+
+#: apps/users/tasks.py:72
+msgid "bio"
+msgstr "өзіңіз туралы"
+
+#: apps/users/tasks.py:77
+msgid "Complete your JumysTap profile"
+msgstr "JumysTap профиліңізді толтырыңыз"
+
+#: apps/users/tasks.py:79
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"Your job seeker profile is not complete yet.\n"
+"Please add: %(fields)s.\n"
+"A complete profile helps employers learn more about you."
+msgstr ""
+"Сәлеметсіз бе, %(name)s!\n"
+"\n"
+"Сіздің профиліңіз толық толтырылмаған.\n"
+"Мыналарды қосыңыз: %(fields)s.\n"
+"Толық профиль жұмыс берушілерге сіз туралы көбірек білуге көмектеседі."
 
 #: apps/users/views.py:45
 msgid "Job seeker profile does not exist."
@@ -1076,8 +1080,6 @@ msgid "Remote"
 msgstr "Қашықтан"
 
 #: apps/vacancies/models.py:28
-#| msgctxt "apps.applications.language.STATUS_LABELS.interview"
-#| msgid "Interview"
 msgid "Internship"
 msgstr "Тағылымдама"
 
@@ -1148,3 +1150,60 @@ msgstr "Бос орын хабарламасы журналының жазбас
 #: apps/vacancies/models.py:166
 msgid "Vacancy notification logs"
 msgstr "Бос орын хабарламаларының журналы"
+
+#: apps/vacancies/tasks.py:57
+msgid "Your vacancy has been published"
+msgstr "Сіздің бос орныңыз жарияланды"
+
+#: apps/vacancies/tasks.py:59
+#, python-format
+msgid ""
+"Company: %(company)s\n"
+"Vacancy: %(vacancy)s\n"
+"Category: %(category)s"
+msgstr ""
+"Компания: %(company)s\n"
+"Бос орын: %(vacancy)s\n"
+"Санат: %(category)s"
+
+#: apps/vacancies/tasks.py:93
+msgid "Vacancy activated"
+msgstr "Бос орын белсендірілді"
+
+#: apps/vacancies/tasks.py:94
+msgid "Your vacancy is now active."
+msgstr "Сіздің бос орныңыз енді белсенді."
+
+#: apps/vacancies/tasks.py:96
+msgid "Vacancy deactivated"
+msgstr "Бос орын өшірілді"
+
+#: apps/vacancies/tasks.py:97
+msgid "Your vacancy has been deactivated."
+msgstr "Сіздің бос орныңыз өшірілді."
+
+#: apps/vacancies/tasks.py:98
+#, python-format
+msgid ""
+"Company: %(company)s\n"
+"Vacancy: %(vacancy)s"
+msgstr ""
+"Компания: %(company)s\n"
+"Бос орын: %(vacancy)s"
+
+#: apps/vacancies/tasks.py:129
+msgid "Your vacancy has expired"
+msgstr "Бос орныңыздың мерзімі аяқталды"
+
+#: apps/vacancies/tasks.py:131
+#, python-format
+msgid ""
+"Company: %(company)s\n"
+"Vacancy '%(vacancy)s' has expired and was deactivated."
+msgstr ""
+"Компания: %(company)s\n"
+"«%(vacancy)s» бос орнының мерзімі аяқталып, ол өшірілді."
+
+#: settings/rate_limit.py:73
+msgid "Too many requests. Try again later."
+msgstr "Сұраулар тым көп. Кейінірек қайталап көріңіз."
