@@ -1,11 +1,16 @@
-from typing import ClassVar
+from typing import ClassVar, Any, Callable
+
+from django.db.models import QuerySet
 
 from django.conf import settings
 from django.core.cache import cache
 from django.shortcuts import get_object_or_404
+
 from rest_framework import generics, viewsets
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
+from rest_framework.request import Request
+from rest_framework.serializers import BaseSerializer
 
 from settings.rate_limit import rate_limit
 
@@ -17,11 +22,11 @@ from .permissions import (
     IsEmployerOrReadOnly,
     IsReviewAuthorOrReadOnly,
 )
-from .serializers import CompanySerializer, ReviewSerializer
+from .serializers import CompanyReadSerializer, CompanyWriteSerializer, ReviewReadSerializer, ReviewWriteSerializer
 
 
 class CompanyCacheMixin:
-    def cache_response(self, request, key, timeout, callback):
+    def cache_response(self, request: Request, key: str, timeout: int, callback: Callable[[Request], Response]) -> Response:
         cache_data = cache.get(key)
 
         if cache_data is not None:
@@ -34,7 +39,7 @@ class CompanyCacheMixin:
 
         return response
 
-    def request_cache_parts(self, request):
+    def request_cache_parts(self, request: Request) -> tuple[str, object, str]:
         user = request.user
         user_id = user.pk if user.is_authenticated else "anonymous"
 
@@ -47,17 +52,29 @@ class CompanyCacheMixin:
 
 class CompanyViewSet(CompanyCacheMixin, viewsets.ModelViewSet):
     queryset = Company.objects.select_related("owner").all()
-    serializer_class = CompanySerializer
+    serializer_class = CompanyReadSerializer
     permission_classes: ClassVar[list] = [
         IsEmployerOrReadOnly,
         IsCompanyOwnerOrReadOnly,
     ]
 
-    def perform_create(self, serializer):
+    def get_serializer_class(self) -> type[BaseSerializer]:
+        if self.action in ("list", "retrieve"):
+            return CompanyReadSerializer
+        return CompanyWriteSerializer
+
+    def get_queryset(self) -> QuerySet[Company]:
+        queryset = super().get_queryset()
+
+        if self.action in ("list", "retrieve"):
+            return queryset.prefetch_related("translations")
+        return queryset
+
+    def perform_create(self, serializer: BaseSerializer) -> None:
         serializer.save(owner=self.request.user)
 
     @rate_limit(limit=100, period=3600, scope="companies-list")
-    def list(self, request, *args, **kwargs):
+    def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         version = cache.get("companies:list:version", 1)
 
         key = make_cache_key(
@@ -74,7 +91,7 @@ class CompanyViewSet(CompanyCacheMixin, viewsets.ModelViewSet):
         )
 
     @rate_limit(limit=100, period=3600, scope="companies-detail")
-    def retrieve(self, request, *args, **kwargs):
+    def retrieve(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         company_id = self.kwargs["pk"]
         version = get_cache_version(company_id)
 
@@ -93,41 +110,46 @@ class CompanyViewSet(CompanyCacheMixin, viewsets.ModelViewSet):
         )
 
     @rate_limit(limit=30, period=3600, scope="companies-create")
-    def create(self, request, *args, **kwargs):
+    def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         return super().create(request, *args, **kwargs)
 
     @rate_limit(limit=30, period=3600, scope="companies-update")
-    def update(self, request, *args, **kwargs):
+    def update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         return super().update(request, *args, **kwargs)
 
     @rate_limit(limit=30, period=3600, scope="companies-delete")
-    def destroy(self, request, *args, **kwargs):
+    def destroy(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         return super().destroy(request, *args, **kwargs)
 
 
 class CompanyReviewListCreateView(CompanyCacheMixin, generics.ListCreateAPIView):
-    serializer_class = ReviewSerializer
+    serializer_class = ReviewReadSerializer
     permission_classes: ClassVar[list] = [IsAuthenticatedOrReadOnly]
 
-    def get_company(self):
+    def get_serializer_class(self) -> type[BaseSerializer]:
+        if self.request.method == "GET":
+            return ReviewReadSerializer
+        return ReviewWriteSerializer
+
+    def get_company(self) -> Company:
         return get_object_or_404(
             Company,
             pk=self.kwargs["company_id"],
         )
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Review]:
         return Review.objects.filter(
             company=self.get_company(),
         ).select_related("user", "company")
 
-    def perform_create(self, serializer):
+    def perform_create(self, serializer: BaseSerializer) -> None:
         serializer.save(
             company=self.get_company(),
             user=self.request.user,
         )
 
     @rate_limit(limit=30, period=3600, scope="reviews-list")
-    def list(self, request, *args, **kwargs):
+    def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         company_id = self.kwargs["company_id"]
         version = get_cache_version(company_id)
 
@@ -149,32 +171,37 @@ class CompanyReviewListCreateView(CompanyCacheMixin, generics.ListCreateAPIView)
         )
 
     @rate_limit(limit=10, period=3600, scope="reviews-create")
-    def create(self, request, *args, **kwargs):
+    def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         return super().create(request, *args, **kwargs)
 
 
 class CompanyReviewDetailView(generics.RetrieveUpdateDestroyAPIView):
-    serializer_class = ReviewSerializer
+    serializer_class = ReviewReadSerializer
     permission_classes: ClassVar[list] = [
         IsAuthenticatedOrReadOnly,
         IsReviewAuthorOrReadOnly,
     ]
 
+    def get_serializer_class(self) -> type[BaseSerializer]:
+        if self.request.method in ("GET", "HEAD", "OPTIONS"):
+            return ReviewReadSerializer
+        return ReviewWriteSerializer
+
     lookup_url_kwarg = "review_id"
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Review]:
         return Review.objects.filter(
             company_id=self.kwargs["company_id"],
         ).select_related("user", "company")
 
     @rate_limit(limit=30, period=3600, scope="reviews-detail")
-    def retrieve(self, request, *args, **kwargs):
+    def retrieve(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         return super().retrieve(request, *args, **kwargs)
 
     @rate_limit(limit=20, period=3600, scope="reviews-update")
-    def update(self, request, *args, **kwargs):
+    def update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         return super().update(request, *args, **kwargs)
 
     @rate_limit(limit=20, period=3600, scope="reviews-delete")
-    def destroy(self, request, *args, **kwargs):
+    def destroy(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         return super().destroy(request, *args, **kwargs)

@@ -1,4 +1,4 @@
-from typing import ClassVar
+from typing import ClassVar, Any
 
 from rest_framework import serializers
 
@@ -53,15 +53,20 @@ class CompanySerializer(serializers.ModelSerializer):
 
         return value
 
-    def to_representation(self, instance: Company) -> dict:
+    def to_representation(self, instance: Company) -> dict[str, Any]:
         data = super().to_representation(instance)
 
         request = self.context.get("request")
         language = get_requested_language(request)
 
-        translation = instance.translations.filter(
-            language=language,
-        ).first()
+        translation = next(
+            (
+                item
+                for item in instance.translations.all()
+                if item.language == language
+            ),
+            None,
+        )
 
         if translation is not None:
             data["name"] = translation.name
@@ -115,3 +120,22 @@ class ReviewSerializer(serializers.ModelSerializer):
             )
 
         return value
+
+class CompanyReadSerializer(CompanySerializer):
+    industry = serializers.CharField(read_only=True)
+
+    class Meta(CompanySerializer.Meta):
+        read_only_fields = tuple(CompanySerializer.Meta.fields)
+
+class CompanyWriteSerializer(CompanySerializer):
+    """Handles company cration and updates."""
+
+class ReviewReadSerializer(ReviewSerializer):
+    rating = serializers.IntegerField(read_only=True)
+    comment = serializers.CharField(read_only=True)
+
+    class Meta(ReviewSerializer.Meta):
+        read_only_fields = tuple(ReviewSerializer.Meta.fields)
+
+class ReviewWriteSerializer(ReviewSerializer):
+    """Handles review cration and updates."""
