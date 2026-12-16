@@ -23,7 +23,7 @@ class Company(models.Model):
         verbose_name = "Company"
         verbose_name_plural = "Companies"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.name
 
 
@@ -59,7 +59,7 @@ class Review(models.Model):
             ),
         ]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.company.name} - {self.rating}/5"
 
 
@@ -113,7 +113,7 @@ class CompanyVerification(models.Model):
     )
     updated_at = models.DateTimeField(auto_now=True)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.company.name}: {self.status}"
     
 
@@ -129,5 +129,5 @@ class CompanyNotificationLog(models.Model):
         auto_now_add=True,
     )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.event_key
