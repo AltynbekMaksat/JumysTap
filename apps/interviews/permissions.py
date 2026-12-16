@@ -12,9 +12,9 @@ class TranslatedDenyMixin:
         self.message = translate(request, key)
         return False
 
-    
+
 def get_interview(obj):
-    """Accept an Interview or anything with an '.interview'. """
+    """Accept an Interview or anything with an '.interview'."""
     return getattr(obj, "interview", None) or obj
 
 
@@ -28,9 +28,10 @@ def is_interview_job_seeker(user, obj) -> bool:
     return interview.application.user_id == user.pk
 
 
-class IsEmployer(TranslatedDenyMixin, BasePermission): 
-    """Role check only the user is an authenticated employer. """
-    message="Only employers are able to access this resource"
+class IsEmployer(TranslatedDenyMixin, BasePermission):
+    """Role check only the user is an authenticated employer."""
+
+    message = "Only employers are able to access this resource"
 
     def has_permission(self, request, view) -> bool:
         user = request.user
@@ -53,7 +54,7 @@ class IsInterviewEmployer(IsEmployer):
 class IsInterviewJobSeeker(TranslatedDenyMixin, BasePermission):
     """Job Seeker who is the applicant of this interview."""
 
-    message="Only the invited job seeker can do this."
+    message = "Only the invited job seeker can do this."
 
     def has_permission(self, request, view):
         user = request.user
@@ -67,7 +68,7 @@ class IsInterviewJobSeeker(TranslatedDenyMixin, BasePermission):
         return self.deny(request, "perm_seeker_only")
 
 
-class IsInterviewParticipant(TranslatedDenyMixin,BasePermission):
+class IsInterviewParticipant(TranslatedDenyMixin, BasePermission):
     """Owning employer or invited job seeker. Staff may read but never modify."""
 
     message = "You are not a participant of this interview."

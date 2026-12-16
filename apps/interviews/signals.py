@@ -27,8 +27,8 @@ def invalidate_on_interview_change(sender, instance, **kwargs):
 
 @receiver([post_save, post_delete], sender=InterviewFeedBack)
 def invalidate_on_feedback_change(sender, instance, **kwargs):
-    try: 
-        interview = instance.interview 
+    try:
+        interview = instance.interview
     except ObjectDoesNotExist:
         _invalidate_after_commit(set())
         return

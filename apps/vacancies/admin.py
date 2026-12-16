@@ -60,7 +60,7 @@ class VacancyAdmin(admin.ModelAdmin):
     readonly_fields = ("created_at", "updated_at")
     ordering = ("-created_at",)
     date_hierarchy = "created_at"
-    inlines = ClassVar[list] = [VacancyTranslationInLine]
+    inlines: ClassVar[list] = [VacancyTranslationInLine]
     fieldsets = (
         (
             "Main Info",

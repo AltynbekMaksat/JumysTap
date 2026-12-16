@@ -24,7 +24,9 @@ from .tasks import (
 
 # Notifications use User.preferred_language. Until Developer 1 adds that field,
 # the tests that need it are skipped and everything is sent in English.
-HAS_LANGUAGE_FIELD = any(f.name == "preferred_language" for f in User._meta.get_fields())
+HAS_LANGUAGE_FIELD = any(
+    f.name == "preferred_language" for f in User._meta.get_fields()
+)
 needs_language_field = __import__("unittest").skipUnless(
     HAS_LANGUAGE_FIELD, "User.preferred_language does not exist yet"
 )
@@ -111,13 +113,22 @@ class ApiTranslationTests(TranslationTestBase):
             "start_time": "10:00", "end_time": "11:00",
             "type": "online", "meeting_link": "https://meet.example.com/abc",
         }
-        return self.client.post(reverse("interview-list"), body, format="json", **headers)
+        return self.client.post(
+            reverse("interview-list"), body, format="json", **headers
+        )
 
     def test_validation_error_in_each_language(self):
-        for code, header in (("en", "en"), ("ru", "ru"), ("kk", "kk"), ("ru", "ru-RU,ru;q=0.9")):
+        for code, header in (
+            ("en", "en"),
+            ("ru", "ru"),
+            ("kk", "kk"),
+            ("ru", "ru-RU,ru;q=0.9"),
+        ):
             response = self.create_with_past_date(HTTP_ACCEPT_LANGUAGE=header)
             self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-            self.assertEqual(response.data["date"][0], render(code, "must_be_future"), header)
+            self.assertEqual(
+                response.data["date"][0], render(code, "must_be_future"), header
+            )
 
     def test_default_and_unsupported_language_use_english(self):
         for headers in ({}, {"HTTP_ACCEPT_LANGUAGE": "fr"}):
@@ -147,7 +158,10 @@ class ApiTranslationTests(TranslationTestBase):
         url = reverse("interview-confirm", kwargs={"pk": interview.pk})
         response = self.client.post(url, HTTP_ACCEPT_LANGUAGE="kk")
         # hidden by the queryset (404) or denied by the permission (403)
-        self.assertIn(response.status_code, (status.HTTP_403_FORBIDDEN, status.HTTP_404_NOT_FOUND))
+        self.assertIn(
+            response.status_code,
+            (status.HTTP_403_FORBIDDEN, status.HTTP_404_NOT_FOUND),
+        )
         self.assertIsNotNone(other)
 
     def test_status_message_is_translated(self):
@@ -201,8 +215,12 @@ class NotificationTranslationTests(TranslationTestBase):
         interview = self.make_interview()
         notify_interview_scheduled(interview.pk)
         subjects = self.subjects()
-        self.assertEqual(subjects[self.seeker.email], render("kk", "notify_scheduled_subject"))
-        self.assertEqual(subjects[self.employer.email], render("ru", "notify_scheduled_subject"))
+        self.assertEqual(
+            subjects[self.seeker.email], render("kk", "notify_scheduled_subject")
+        )
+        self.assertEqual(
+            subjects[self.employer.email], render("ru", "notify_scheduled_subject")
+        )
 
     @needs_language_field
     def test_unsupported_preferred_language_falls_back_to_english(self):
@@ -226,7 +244,10 @@ class NotificationTranslationTests(TranslationTestBase):
         set_language(self.employer, "kk")
         interview = self.make_interview(status=Interview.Status.CANCELLED)
         notify_interview_cancelled(interview.pk)
-        self.assertEqual(self.subjects()[self.employer.email], render("kk", "notify_cancelled_subject"))
+        self.assertEqual(
+            self.subjects()[self.employer.email],
+            render("kk", "notify_cancelled_subject"),
+        )
 
     @needs_language_field
     def test_reminder_translated(self):
@@ -236,7 +257,10 @@ class NotificationTranslationTests(TranslationTestBase):
         with mock.patch("django.utils.timezone.now", return_value=fake_now):
             sent = send_interview_reminder()
         self.assertEqual(sent, 1)
-        self.assertEqual(self.subjects()[self.seeker.email], render("ru", "notify_reminder_subject"))
+        self.assertEqual(
+            self.subjects()[self.seeker.email],
+            render("ru", "notify_reminder_subject"),
+        )
         self.assertEqual(self.subjects()[self.employer.email], "Interview reminder")
 
     def test_reminder_not_sent_for_cancelled_interview(self):
