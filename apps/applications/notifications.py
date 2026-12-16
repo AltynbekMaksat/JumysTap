@@ -70,8 +70,8 @@ def _enqueue(task, *args):
     def send():
         try:
             task.delay(*args)
-        except Exception: 
-            logger.exception("Could not enqueue %s%s", task.name, args)
+        except Exception:
+            logger.exception("Could not enqueue %s %s", task.name, args)
 
     transaction.on_commit(send)
 

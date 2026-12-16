@@ -92,6 +92,7 @@ def notify_employer_new_application(application_id):
         message=body,
     )
 
+
 @shared_task
 def remind_employers_pending_applications():
     border = timezone.now() - timedelta(hours=REMINDER_HOURS)
