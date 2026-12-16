@@ -26,10 +26,9 @@ from .resume_serializers import (
     SkillSerializer,
 )
 
-from settings.language import UserLanguageMixin
 
 
-class ResumeViewSet(UserLanguageMixin, viewsets.ModelViewSet):
+class ResumeViewSet(viewsets.ModelViewSet):
     permission_classes: ClassVar[list] = [ResumePermission]
 
     def get_serializer_class(self):
@@ -69,7 +68,7 @@ class ResumeViewSet(UserLanguageMixin, viewsets.ModelViewSet):
         )
 
 
-class ResumeChildViewSet(UserLanguageMixin, viewsets.ModelViewSet):
+class ResumeChildViewSet(viewsets.ModelViewSet):
     permission_classes: ClassVar[list] = [ResumeItemPermission]
     model = None
 
@@ -97,7 +96,7 @@ class ExperienceViewSet(ResumeChildViewSet):
     serializer_class = ExperienceSerializer
 
 
-class SkillViewSet(UserLanguageMixin, viewsets.ModelViewSet):
+class SkillViewSet(viewsets.ModelViewSet):
     queryset = Skill.objects.all()
     serializer_class = SkillSerializer
     filter_backends: ClassVar[list] = [filters.SearchFilter]

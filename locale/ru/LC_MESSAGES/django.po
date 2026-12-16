@@ -2,12 +2,987 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: JumysTap\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 19:30+0000\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : "
-"n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+#: apps/applications/apps.py:8 apps/applications/models.py:348
+#| msgctxt "apps.applications.language.MESSAGES.application_submitted"
+#| msgid "Application submitted."
+msgid "Applications"
+msgstr "Отклики"
+
+#: apps/applications/language.py:6
+msgctxt "apps.applications.language.MESSAGES.end_before_start"
+msgid "End date cannot be earlier than start date."
+msgstr "Дата окончания не может быть раньше даты начала."
+
+#: apps/applications/language.py:7
+msgctxt "apps.applications.language.MESSAGES.cannot_move_record"
+msgid "You cannot move this record to another resume."
+msgstr "Эту запись нельзя перенести в другое резюме."
+
+#: apps/applications/language.py:8
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.mail_reminder_subject"
+msgid "{count} application(s) are waiting for your review"
+msgstr "Заявок, ожидающих рассмотрения: {count}"
+
+#: apps/applications/language.py:9
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.mail_reminder_body"
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"These applications have been waiting for more than {hours} h:\n"
+"{lines}\n"
+"\n"
+"JumysTap"
+msgstr ""
+"Здравствуйте, {name}!\n"
+"\n"
+"Эти заявки ждут рассмотрения больше чем {hours} ч:\n"
+"{lines}\n"
+"\n"
+"JumysTap"
+
+#: apps/applications/language.py:10
+msgctxt "apps.applications.language.MESSAGES.skill_name_empty"
+msgid "Skill name cannot be empty."
+msgstr "Название навыка не может быть пустым."
+
+#: apps/applications/language.py:11
+msgctxt "apps.applications.language.MESSAGES.skill_exists"
+msgid "Skill with this name already exists."
+msgstr "Навык с таким названием уже существует."
+
+#: apps/applications/language.py:12
+msgctxt "apps.applications.language.MESSAGES.skill_already_added"
+msgid "This skill is already added to the resume."
+msgstr "Этот навык уже добавлен в резюме."
+
+#: apps/applications/language.py:13
+msgctxt "apps.applications.language.MESSAGES.title_empty"
+msgid "Title cannot be empty."
+msgstr "Название не может быть пустым."
+
+#: apps/applications/language.py:14
+msgctxt "apps.applications.language.MESSAGES.too_many_requests"
+msgid "Too many requests. Try again later"
+msgstr "Слишком много запросов. Попробуйте позже"
+
+#: apps/applications/language.py:15
+msgctxt "apps.applications.language.MESSAGES.invalid_resume_id"
+msgid "Invalid resume id."
+msgstr "Неверный id резюме."
+
+#: apps/applications/language.py:16
+msgctxt "apps.applications.language.MESSAGES.translation_exists"
+msgid "This resume already has a translation into this language."
+msgstr "У резюме уже есть перевод на этот язык."
+
+#: apps/applications/language.py:17
+msgctxt "apps.applications.language.MESSAGES.translation_same_language"
+msgid "The translation language must differ from the resume language."
+msgstr "Язык перевода должен отличаться от языка резюме."
+
+#: apps/applications/language.py:18
+msgctxt "apps.applications.language.MESSAGES.resume_seekers_only"
+msgid "Only job seekers can manage resumes."
+msgstr "Управлять резюме могут только соискатели."
+
+#: apps/applications/language.py:19
+msgctxt "apps.applications.language.MESSAGES.resume_own_data_only"
+msgid "You can manage only your own resume data."
+msgstr "Можно менять только данные своих резюме."
+
+#: apps/applications/language.py:20
+msgctxt "apps.applications.language.MESSAGES.apply_seekers_only"
+msgid "Only job seekers can apply for vacancies."
+msgstr "Откликаться на вакансии могут только соискатели."
+
+#: apps/applications/language.py:21
+msgctxt "apps.applications.language.MESSAGES.vacancy_inactive"
+msgid "This vacancy is no longer active."
+msgstr "Эта вакансия больше не активна."
+
+#: apps/applications/language.py:22
+msgctxt "apps.applications.language.MESSAGES.own_resume_only"
+msgid "You can apply only with your own resume."
+msgstr "Откликаться можно только со своим резюме."
+
+#: apps/applications/language.py:23
+msgctxt "apps.applications.language.MESSAGES.already_applied"
+msgid "You have already applied for this vacancy."
+msgstr "Вы уже откликнулись на эту вакансию."
+
+#: apps/applications/language.py:24
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.status_same"
+msgid "Application already has status '{status}'."
+msgstr "У заявки уже статус «{status}»."
+
+#: apps/applications/language.py:25
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.status_transition"
+msgid "Cannot change status from '{current}' to '{new}'. Allowed: {allowed}."
+msgstr "Нельзя сменить статус с «{current}» на «{new}». Можно: {allowed}."
+
+#: apps/applications/language.py:26
+msgctxt "apps.applications.language.MESSAGES.status_none"
+msgid "none"
+msgstr "нельзя"
+
+#: apps/applications/language.py:27
+msgctxt "apps.applications.language.MESSAGES.unknown_status"
+msgid "Unknown status."
+msgstr "Неизвестный статус."
+
+#: apps/applications/language.py:28
+msgctxt "apps.applications.language.MESSAGES.vacancy_id_number"
+msgid "Vacancy id must be a number."
+msgstr "id вакансии должен быть числом."
+
+#: apps/applications/language.py:29
+msgctxt "apps.applications.language.MESSAGES.company_id_number"
+msgid "Company id must be a number."
+msgstr "id компании должен быть числом."
+
+#: apps/applications/language.py:30
+msgctxt "apps.applications.language.MESSAGES.no_access_application"
+msgid "You do not have access to this application."
+msgstr "У вас нет доступа к этой заявке."
+
+#: apps/applications/language.py:31
+msgctxt "apps.applications.language.MESSAGES.applicant_only"
+msgid "Only the applicant can change this application."
+msgstr "Изменять заявку может только её автор."
+
+#: apps/applications/language.py:32
+msgctxt "apps.applications.language.MESSAGES.cannot_withdraw"
+msgid ""
+"You cannot withdraw an application after an interview or a final decision."
+msgstr "Нельзя отозвать заявку после интервью или окончательного решения."
+
+#: apps/applications/language.py:33
+msgctxt "apps.applications.language.MESSAGES.edit_before_viewed"
+msgid "You can edit the application only before it is viewed."
+msgstr "Изменить заявку можно только до того, как её просмотрели."
+
+#: apps/applications/language.py:34
+msgctxt "apps.applications.language.MESSAGES.status_employers_only"
+msgid "Only employers can change application status."
+msgstr "Менять статус заявки могут только работодатели."
+
+#: apps/applications/language.py:35
+msgctxt "apps.applications.language.MESSAGES.status_vacancy_owner_only"
+msgid "Only the vacancy owner can change the application status."
+msgstr "Менять статус заявки может только владелец вакансии."
+
+#: apps/applications/language.py:36
+msgctxt "apps.applications.language.MESSAGES.application_submitted"
+msgid "Application submitted."
+msgstr "Заявка отправлена."
+
+#: apps/applications/language.py:37
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.mail_status_subject"
+msgid "Your application for \"{vacancy}\": {status}"
+msgstr "Ваша заявка на «{vacancy}»: {status}"
+
+#: apps/applications/language.py:38
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.mail_status_body"
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"The status of your application for \"{vacancy}\" at {company} has changed to: {status}.\n"
+"{comment}\n"
+"Jumys Tap"
+msgstr ""
+"Здравствуйте, {name}!\n"
+"\n"
+"Статус вашей заявки на «{vacancy}» в компании {company} изменился: {status}.\n"
+"{comment}\n"
+"Jumys Tap"
+
+#: apps/applications/language.py:39
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.mail_comment"
+msgid "Comment: {comment}\n"
+msgstr "Комментарий: {comment}\n"
+
+#: apps/applications/language.py:40
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.mail_new_subject"
+msgid "New application for \"{vacancy}\""
+msgstr "Новая заявка на «{vacancy}»"
+
+#: apps/applications/language.py:41
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.mail_new_body"
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"{applicant} applied for \"{vacancy}\" with the resume \"{resume}\".\n"
+"\n"
+"Jumys Tap"
+msgstr ""
+"Здравствуйте, {name}!\n"
+"\n"
+"Новый отклик на «{vacancy}» от {applicant} с резюме «{resume}».\n"
+"\n"
+"Jumys Tap"
+
+#: apps/applications/language.py:44
+msgctxt "apps.applications.language.STATUS_LABELS.applied"
+msgid "Applied"
+msgstr "Отправлена"
+
+#: apps/applications/language.py:45
+msgctxt "apps.applications.language.STATUS_LABELS.viewed"
+msgid "Viewed"
+msgstr "Просмотрена"
+
+#: apps/applications/language.py:46
+msgctxt "apps.applications.language.STATUS_LABELS.interview"
+msgid "Interview"
+msgstr "Интервью"
+
+#: apps/applications/language.py:47
+msgctxt "apps.applications.language.STATUS_LABELS.accepted"
+msgid "Accepted"
+msgstr "Принята"
+
+#: apps/applications/language.py:48
+msgctxt "apps.applications.language.STATUS_LABELS.rejected"
+msgid "Rejected"
+msgstr "Отклонена"
+
+#: apps/applications/language.py:51
+msgctxt "apps.applications.language.LEVEL_LABELS.beginner"
+msgid "Beginner"
+msgstr "Начальный"
+
+#: apps/applications/language.py:52
+msgctxt "apps.applications.language.LEVEL_LABELS.intermediate"
+msgid "Intermediate"
+msgstr "Средний"
+
+#: apps/applications/language.py:53
+msgctxt "apps.applications.language.LEVEL_LABELS.advanced"
+msgid "Advanced"
+msgstr "Продвинутый"
+
+#: apps/applications/language.py:54
+msgctxt "apps.applications.language.LEVEL_LABELS.expert"
+msgid "Expert"
+msgstr "Эксперт"
+
+#: apps/applications/models.py:30
+#| msgctxt "apps.applications.language.LEVEL_LABELS.beginner"
+#| msgid "Beginner"
+msgid "Beginner"
+msgstr "Начальный"
+
+#: apps/applications/models.py:31
+#| msgctxt "apps.applications.language.LEVEL_LABELS.intermediate"
+#| msgid "Intermediate"
+msgid "Intermediate"
+msgstr "Средний"
+
+#: apps/applications/models.py:32
+#| msgctxt "apps.applications.language.LEVEL_LABELS.advanced"
+#| msgid "Advanced"
+msgid "Advanced"
+msgstr "Продвинутый"
+
+#: apps/applications/models.py:33
+#| msgctxt "apps.applications.language.LEVEL_LABELS.expert"
+#| msgid "Expert"
+msgid "Expert"
+msgstr "Эксперт"
+
+#: apps/applications/models.py:46 apps/applications/models.py:314
+#: apps/companies/models.py:43 apps/users/models.py:46
+msgid "User"
+msgstr "Пользователь"
+
+#: apps/applications/models.py:49 apps/applications/models.py:102
+#: apps/vacancies/models.py:48 apps/vacancies/models.py:141
+msgid "Title"
+msgstr "Название"
+
+#: apps/applications/models.py:53 apps/applications/models.py:106
+msgid "Summary"
+msgstr "О себе"
+
+#: apps/applications/models.py:57
+msgid "Default"
+msgstr "По умолчанию"
+
+#: apps/applications/models.py:61 apps/applications/models.py:97
+#: apps/companies/models.py:85 apps/vacancies/models.py:106
+#: apps/vacancies/models.py:139
+msgid "Language"
+msgstr "Язык"
+
+#: apps/applications/models.py:67 apps/applications/models.py:338
+#: apps/applications/models.py:415 apps/companies/models.py:20
+#: apps/companies/models.py:53 apps/companies/models.py:138
+#: apps/interviews/models.py:59 apps/interviews/models.py:132
+#: apps/users/models.py:34 apps/users/models.py:53 apps/vacancies/models.py:10
+#: apps/vacancies/models.py:80 apps/vacancies/models.py:162
+msgid "Created at"
+msgstr "Дата создания"
+
+#: apps/applications/models.py:71 apps/applications/models.py:342
+#: apps/companies/models.py:21 apps/companies/models.py:54
+#: apps/companies/models.py:125 apps/interviews/models.py:60
+#: apps/interviews/models.py:133 apps/users/models.py:35
+#: apps/users/models.py:54 apps/vacancies/models.py:11
+#: apps/vacancies/models.py:81
+msgid "Updated at"
+msgstr "Дата обновления"
+
+#: apps/applications/models.py:77 apps/applications/models.py:94
+#: apps/applications/models.py:135 apps/applications/models.py:183
+#: apps/applications/models.py:248 apps/applications/models.py:325
+msgid "Resume"
+msgstr "Резюме"
+
+#: apps/applications/models.py:78
+msgid "Resumes"
+msgstr "Резюме"
+
+#: apps/applications/models.py:112
+msgid "Resume translation"
+msgstr "Перевод резюме"
+
+#: apps/applications/models.py:113
+msgid "Resume translations"
+msgstr "Переводы резюме"
+
+#: apps/applications/models.py:138
+msgid "Institution"
+msgstr "Учебное заведение"
+
+#: apps/applications/models.py:142
+msgid "Degree"
+msgstr "Степень"
+
+#: apps/applications/models.py:146
+msgid "Field of study"
+msgstr "Специальность"
+
+#: apps/applications/models.py:150 apps/applications/models.py:194
+msgid "Start date"
+msgstr "Дата начала"
+
+#: apps/applications/models.py:155 apps/applications/models.py:199
+msgid "End date"
+msgstr "Дата окончания"
+
+#: apps/applications/models.py:160 apps/applications/models.py:204
+#: apps/companies/models.py:17 apps/companies/models.py:90
+#: apps/vacancies/models.py:9 apps/vacancies/models.py:49
+#: apps/vacancies/models.py:109 apps/vacancies/models.py:142
+msgid "Description"
+msgstr "Описание"
+
+#: apps/applications/models.py:166
+msgid "Education"
+msgstr "Образование"
+
+#: apps/applications/models.py:167
+msgid "Educations"
+msgstr "Образование"
+
+#: apps/applications/models.py:186
+msgid "Company name"
+msgstr "Название компании"
+
+#: apps/applications/models.py:190
+msgid "Position"
+msgstr "Должность"
+
+#: apps/applications/models.py:210
+#| msgctxt "apps.applications.language.LEVEL_LABELS.expert"
+#| msgid "Expert"
+msgid "Experience"
+msgstr "Опыт работы"
+
+#: apps/applications/models.py:211
+msgid "Experiences"
+msgstr "Опыт работы"
+
+#: apps/applications/models.py:224 apps/companies/models.py:16
+#: apps/companies/models.py:89 apps/vacancies/models.py:8
+#: apps/vacancies/models.py:108
+msgid "Name"
+msgstr "Название"
+
+#: apps/applications/models.py:231 apps/applications/models.py:253
+msgid "Skill"
+msgstr "Навык"
+
+#: apps/applications/models.py:232
+msgid "Skills"
+msgstr "Навыки"
+
+#: apps/applications/models.py:256
+msgid "Level"
+msgstr "Уровень"
+
+#: apps/applications/models.py:263
+msgid "Resume skill"
+msgstr "Навык в резюме"
+
+#: apps/applications/models.py:264
+msgid "Resume skills"
+msgstr "Навыки в резюме"
+
+#: apps/applications/models.py:277
+#| msgctxt "apps.applications.language.STATUS_LABELS.applied"
+#| msgid "Applied"
+msgid "Applied"
+msgstr "Отправлен"
+
+#: apps/applications/models.py:278
+#| msgctxt "apps.applications.language.STATUS_LABELS.viewed"
+#| msgid "Viewed"
+msgid "Viewed"
+msgstr "Просмотрен"
+
+#: apps/applications/models.py:279 apps/interviews/models.py:67
+#: apps/interviews/models.py:93 apps/interviews/models.py:111
+#| msgctxt "apps.applications.language.STATUS_LABELS.interview"
+#| msgid "Interview"
+msgid "Interview"
+msgstr "Собеседование"
+
+#: apps/applications/models.py:280
+#| msgctxt "apps.applications.language.STATUS_LABELS.accepted"
+#| msgid "Accepted"
+msgid "Accepted"
+msgstr "Принят"
+
+#: apps/applications/models.py:281 apps/companies/models.py:110
+#| msgctxt "apps.applications.language.STATUS_LABELS.rejected"
+#| msgid "Rejected"
+msgid "Rejected"
+msgstr "Отклонено"
+
+#: apps/applications/models.py:319 apps/vacancies/models.py:85
+#: apps/vacancies/models.py:136
+msgid "Vacancy"
+msgstr "Вакансия"
+
+#: apps/applications/models.py:328 apps/applications/models.py:377
+#: apps/companies/models.py:120 apps/interviews/models.py:52
+msgid "Status"
+msgstr "Статус"
+
+#: apps/applications/models.py:334
+msgid "Cover letter"
+msgstr "Сопроводительное письмо"
+
+#: apps/applications/models.py:347 apps/applications/models.py:374
+#: apps/interviews/models.py:38
+#| msgctxt "apps.applications.language.MESSAGES.application_submitted"
+#| msgid "Application submitted."
+msgid "Application"
+msgstr "Отклик"
+
+#: apps/applications/models.py:383
+msgid "Changed at"
+msgstr "Дата изменения"
+
+#: apps/applications/models.py:389
+msgid "Changed by"
+msgstr "Кем изменено"
+
+#: apps/applications/models.py:392 apps/companies/models.py:52
+msgid "Comment"
+msgstr "Комментарий"
+
+#: apps/applications/models.py:398
+#| msgctxt "apps.applications.language.MESSAGES.application_submitted"
+#| msgid "Application submitted."
+msgid "Application status history entry"
+msgstr "Запись истории статусов отклика"
+
+#: apps/applications/models.py:399
+#| msgctxt "apps.applications.language.MESSAGES.application_submitted"
+#| msgid "Application submitted."
+msgid "Application status history"
+msgstr "История статусов отклика"
+
+#: apps/applications/models.py:407 apps/companies/models.py:136
+#: apps/vacancies/models.py:160
+msgid "Event key"
+msgstr "Ключ события"
+
+#: apps/applications/models.py:412 apps/companies/models.py:137
+#: apps/vacancies/models.py:161
+msgid "Recipient"
+msgstr "Получатель"
+
+#: apps/applications/models.py:421
+msgid "Application notification log"
+msgstr "Запись журнала уведомлений об откликах"
+
+#: apps/applications/models.py:422
+msgid "Application notification logs"
+msgstr "Журнал уведомлений об откликах"
+
+#: apps/companies/apps.py:8 apps/companies/models.py:26
+msgid "Companies"
+msgstr "Компании"
+
+#: apps/companies/language.py:9
+msgctxt "apps.companies.language.MESSAGES.company_name_short"
+msgid "Company name must contain at least 2 characters."
+msgstr "Название компании должно содержать минимум 2 символа."
+
+#: apps/companies/language.py:10
+msgctxt "apps.companies.language.MESSAGES.company_industry_required"
+msgid "Industry cannot be empty."
+msgstr "Отрасль компании не может быть пустой."
+
+#: apps/companies/language.py:11
+msgctxt "apps.companies.language.MESSAGES.review_comment_required"
+msgid "Review comment cannot be empty."
+msgstr "Комментарий отзыва не может быть пустым."
+
+#: apps/companies/language.py:12
+msgctxt "apps.companies.language.MESSAGES.review_rating_invalid"
+msgid "Rating must be between 1 and 5."
+msgstr "Оценка должна быть от 1 до 5."
+
+#: apps/companies/language.py:13
+msgctxt "apps.companies.language.MESSAGES.company_employer_only"
+msgid "Only employers or administrators can modify companies."
+msgstr "Изменять компании могут только работодатели или администраторы."
+
+#: apps/companies/language.py:14
+msgctxt "apps.companies.language.MESSAGES.company_owner_only"
+msgid "Only the company owner or an administrator can modify this company."
+msgstr "Изменять компанию может только владелец или администратор."
+
+#: apps/companies/language.py:15
+msgctxt "apps.companies.language.MESSAGES.review_author_only"
+msgid "Only the author or an administrator can modify this review."
+msgstr "Изменять отзыв может только автор или администратор."
+
+#: apps/companies/models.py:14
+msgid "Owner"
+msgstr "Владелец"
+
+#: apps/companies/models.py:18 apps/interviews/models.py:47
+#: apps/users/models.py:50 apps/vacancies/models.py:63
+msgid "Location"
+msgstr "Местоположение"
+
+#: apps/companies/models.py:19
+msgid "Industry"
+msgstr "Отрасль"
+
+#: apps/companies/models.py:25 apps/companies/models.py:37
+#: apps/companies/models.py:82 apps/companies/models.py:117
+#: apps/vacancies/models.py:40
+msgid "Company"
+msgstr "Компания"
+
+#: apps/companies/models.py:46 apps/interviews/models.py:115
+msgid "Rating"
+msgstr "Оценка"
+
+#: apps/companies/models.py:58
+#| msgctxt "apps.applications.language.STATUS_LABELS.interview"
+#| msgid "Interview"
+msgid "Review"
+msgstr "Отзыв"
+
+#: apps/companies/models.py:59
+#| msgctxt "apps.applications.language.STATUS_LABELS.interview"
+#| msgid "Interview"
+msgid "Reviews"
+msgstr "Отзывы"
+
+#: apps/companies/models.py:73 apps/users/models.py:12
+#: apps/vacancies/models.py:94 apps/vacancies/models.py:127
+msgid "English"
+msgstr "Английский"
+
+#: apps/companies/models.py:74 apps/users/models.py:13
+#: apps/vacancies/models.py:95 apps/vacancies/models.py:128
+msgid "Russian"
+msgstr "Русский"
+
+#: apps/companies/models.py:75 apps/users/models.py:14
+#: apps/vacancies/models.py:96 apps/vacancies/models.py:129
+msgid "Kazakh"
+msgstr "Казахский"
+
+#: apps/companies/models.py:93
+msgid "Company translation"
+msgstr "Перевод компании"
+
+#: apps/companies/models.py:94
+msgid "Company translations"
+msgstr "Переводы компаний"
+
+#: apps/companies/models.py:108
+msgid "Pending"
+msgstr "На рассмотрении"
+
+#: apps/companies/models.py:109
+msgid "Approved"
+msgstr "Одобрено"
+
+#: apps/companies/models.py:128
+msgid "Company verification"
+msgstr "Проверка компании"
+
+#: apps/companies/models.py:129
+msgid "Company verifications"
+msgstr "Проверки компаний"
+
+#: apps/companies/models.py:141
+msgid "Company notification log"
+msgstr "Запись журнала уведомлений компаний"
+
+#: apps/companies/models.py:142
+msgid "Company notification logs"
+msgstr "Журнал уведомлений компаний"
+
+#: apps/interviews/apps.py:8 apps/interviews/models.py:68
+#| msgctxt "apps.applications.language.STATUS_LABELS.interview"
+#| msgid "Interview"
+msgid "Interviews"
+msgstr "Собеседования"
+
+#: apps/interviews/messages.py:12
+msgctxt "apps.interviews.messages.MESSAGES.must_be_future"
+msgid "Interview must be in the future."
+msgstr "Собеседование должно быть назначено на будущее время."
+
+#: apps/interviews/messages.py:13
+msgctxt "apps.interviews.messages.MESSAGES.end_after_start"
+msgid "End time must be after start time."
+msgstr "Время окончания должно быть позже времени начала."
+
+#: apps/interviews/messages.py:14
+msgctxt "apps.interviews.messages.MESSAGES.overlap"
+msgid "This candidate already has an interview at that time."
+msgstr "У этого кандидата уже назначено собеседование на это время."
+
+#: apps/interviews/messages.py:15
+msgctxt "apps.interviews.messages.MESSAGES.link_required"
+msgid "Meeting link is required for online interviews."
+msgstr "Для онлайн-собеседования необходимо указать ссылку на встречу."
+
+#: apps/interviews/messages.py:16
+msgctxt "apps.interviews.messages.MESSAGES.location_required"
+msgid "Location is required for offline interviews."
+msgstr "Для очного собеседования необходимо указать место проведения."
+
+#: apps/interviews/messages.py:17
+msgctxt "apps.interviews.messages.MESSAGES.only_scheduled_editable"
+msgid "Only scheduled interviews can be changed."
+msgstr "Изменять можно только запланированные собеседования."
+
+#: apps/interviews/messages.py:18
+msgctxt "apps.interviews.messages.MESSAGES.schedule_own_only"
+msgid "You can only schedule interviews for your own vacancies."
+msgstr "Назначать собеседования можно только по своим вакансиям."
+
+#: apps/interviews/messages.py:19
+msgctxt "apps.interviews.messages.MESSAGES.vacancy_inactive"
+msgid "This vacancy is no longer active."
+msgstr "Эта вакансия больше не активна."
+
+#: apps/interviews/messages.py:20
+msgctxt "apps.interviews.messages.MESSAGES.not_shortlisted"
+msgid "Only shortlisted candidates can be invited to an interview."
+msgstr "На собеседование можно приглашать только отобранных кандидатов."
+
+#: apps/interviews/messages.py:21
+msgctxt "apps.interviews.messages.MESSAGES.feedback_own_only"
+msgid "You can only record results for your own interviews."
+msgstr "Записывать результаты можно только для своих собеседований."
+
+#: apps/interviews/messages.py:22
+msgctxt "apps.interviews.messages.MESSAGES.feedback_add_own_only"
+msgid "You can only add feedback to your own interviews."
+msgstr "Добавлять отзыв можно только к своим собеседованиям."
+
+#: apps/interviews/messages.py:23
+msgctxt "apps.interviews.messages.MESSAGES.feedback_completed_only"
+msgid "Feedback can only be added to completed interviews."
+msgstr "Отзыв можно добавить только к завершённым собеседованиям."
+
+#: apps/interviews/messages.py:24
+msgctxt "apps.interviews.messages.MESSAGES.feedback_exists"
+msgid "Feedback already exists for this interview."
+msgstr "Для этого собеседования отзыв уже существует."
+
+#: apps/interviews/messages.py:25
+msgctxt "apps.interviews.messages.MESSAGES.not_scheduled"
+msgid "Interview is not in scheduled status."
+msgstr "Собеседование не находится в статусе «запланировано»."
+
+#: apps/interviews/messages.py:26
+msgctxt "apps.interviews.messages.MESSAGES.not_started"
+msgid "Interview has not started yet."
+msgstr "Собеседование ещё не началось."
+
+#: apps/interviews/messages.py:27
+msgctxt "apps.interviews.messages.MESSAGES.cannot_delete_completed"
+msgid "Completed interviews cannot be deleted."
+msgstr "Завершённые собеседования нельзя удалять."
+
+#: apps/interviews/messages.py:28
+msgctxt "apps.interviews.messages.MESSAGES.perm_employer_only"
+msgid "Only employers are able to access this resource."
+msgstr "Этот ресурс доступен только работодателям."
+
+#: apps/interviews/messages.py:29
+msgctxt "apps.interviews.messages.MESSAGES.perm_owner_only"
+msgid "Only the employer who owns this vacancy can do this."
+msgstr ""
+"Это действие доступно только работодателю, которому принадлежит вакансия."
+
+#: apps/interviews/messages.py:30
+msgctxt "apps.interviews.messages.MESSAGES.perm_seeker_only"
+msgid "Only the invited job seeker can do this."
+msgstr "Это действие доступно только приглашённому соискателю."
+
+#: apps/interviews/messages.py:31
+msgctxt "apps.interviews.messages.MESSAGES.perm_not_participant"
+msgid "You are not a participant of this interview."
+msgstr "Вы не являетесь участником этого собеседования."
+
+#: apps/interviews/messages.py:32
+msgctxt "apps.interviews.messages.MESSAGES.status_scheduled"
+msgid "Scheduled"
+msgstr "Запланировано"
+
+#: apps/interviews/messages.py:33
+msgctxt "apps.interviews.messages.MESSAGES.status_completed"
+msgid "Completed"
+msgstr "Завершено"
+
+#: apps/interviews/messages.py:34
+msgctxt "apps.interviews.messages.MESSAGES.status_cancelled"
+msgid "Cancelled"
+msgstr "Отменено"
+
+#: apps/interviews/messages.py:35
+msgctxt "apps.interviews.messages.MESSAGES.type_online"
+msgid "Online"
+msgstr "Онлайн"
+
+#: apps/interviews/messages.py:36
+msgctxt "apps.interviews.messages.MESSAGES.type_offline"
+msgid "Offline"
+msgstr "Офлайн"
+
+#: apps/interviews/messages.py:37
+msgctxt "apps.interviews.messages.MESSAGES.type_phone"
+msgid "Phone"
+msgstr "По телефону"
+
+#: apps/interviews/messages.py:38
+msgctxt "apps.interviews.messages.MESSAGES.notify_scheduled_subject"
+msgid "Interview invitation"
+msgstr "Приглашение на собеседование"
+
+#: apps/interviews/messages.py:39
+#, python-brace-format
+msgctxt "apps.interviews.messages.MESSAGES.notify_scheduled_body"
+msgid "An interview is scheduled for {when}."
+msgstr "Собеседование назначено на {when}."
+
+#: apps/interviews/messages.py:40
+msgctxt "apps.interviews.messages.MESSAGES.notify_rescheduled_subject"
+msgid "Interview rescheduled"
+msgstr "Собеседование перенесено"
+
+#: apps/interviews/messages.py:41
+#, python-brace-format
+msgctxt "apps.interviews.messages.MESSAGES.notify_rescheduled_body"
+msgid "The interview was moved from {old} to {when}."
+msgstr "Собеседование перенесено с {old} на {when}."
+
+#: apps/interviews/messages.py:42
+msgctxt "apps.interviews.messages.MESSAGES.notify_cancelled_subject"
+msgid "Interview cancelled"
+msgstr "Собеседование отменено"
+
+#: apps/interviews/messages.py:43
+#, python-brace-format
+msgctxt "apps.interviews.messages.MESSAGES.notify_cancelled_body"
+msgid "The interview planned for {when} was cancelled."
+msgstr "Собеседование, запланированное на {when}, отменено."
+
+#: apps/interviews/messages.py:44
+msgctxt "apps.interviews.messages.MESSAGES.notify_reminder_subject"
+msgid "Interview reminder"
+msgstr "Напоминание о собеседовании"
+
+#: apps/interviews/messages.py:45
+#, python-brace-format
+msgctxt "apps.interviews.messages.MESSAGES.notify_reminder_body"
+msgid "Reminder: your interview starts at {when}."
+msgstr "Напоминание: собеседование состоится {when}."
+
+#: apps/interviews/models.py:17
+#| msgctxt "apps.interviews.messages.MESSAGES.type_online"
+#| msgid "Online"
+msgid "Online"
+msgstr "Онлайн"
+
+#: apps/interviews/models.py:18
+#| msgctxt "apps.interviews.messages.MESSAGES.type_offline"
+#| msgid "Offline"
+msgid "Offline"
+msgstr "Офлайн"
+
+#: apps/interviews/models.py:19 apps/users/models.py:49
+#| msgctxt "apps.interviews.messages.MESSAGES.type_phone"
+#| msgid "Phone"
+msgid "Phone"
+msgstr "Телефон"
+
+#: apps/interviews/models.py:22
+#| msgctxt "apps.interviews.messages.MESSAGES.status_scheduled"
+#| msgid "Scheduled"
+msgid "Scheduled"
+msgstr "Запланировано"
+
+#: apps/interviews/models.py:23
+#| msgctxt "apps.interviews.messages.MESSAGES.status_completed"
+#| msgid "Completed"
+msgid "Completed"
+msgstr "Завершено"
+
+#: apps/interviews/models.py:24
+#| msgctxt "apps.interviews.messages.MESSAGES.status_cancelled"
+#| msgid "Cancelled"
+msgid "Cancelled"
+msgstr "Отменено"
+
+#: apps/interviews/models.py:41
+msgid "Date"
+msgstr "Дата"
+
+#: apps/interviews/models.py:42
+msgid "Start time"
+msgstr "Время начала"
+
+#: apps/interviews/models.py:43
+msgid "End time"
+msgstr "Время окончания"
+
+#: apps/interviews/models.py:45
+msgid "Type"
+msgstr "Тип"
+
+#: apps/interviews/models.py:49
+msgid "Meeting link"
+msgstr "Ссылка на встречу"
+
+#: apps/interviews/models.py:58
+msgid "Confirmed at"
+msgstr "Дата подтверждения"
+
+#: apps/interviews/models.py:62
+msgid "Reminder sent at"
+msgstr "Дата отправки напоминания"
+
+#: apps/interviews/models.py:100
+msgid "Hire"
+msgstr "Нанять"
+
+#: apps/interviews/models.py:101
+msgid "Maybe"
+msgstr "Под вопросом"
+
+#: apps/interviews/models.py:102
+msgid "Do not hire"
+msgstr "Не нанимать"
+
+#: apps/interviews/models.py:119
+msgid "Notes"
+msgstr "Заметки"
+
+#: apps/interviews/models.py:121
+msgid "Recommendation"
+msgstr "Рекомендация"
+
+#: apps/interviews/models.py:129
+msgid "Created by"
+msgstr "Кем создано"
+
+#: apps/interviews/models.py:136 apps/interviews/models.py:141
+#| msgctxt "apps.interviews.messages.MESSAGES.notify_cancelled_subject"
+#| msgid "Interview cancelled"
+msgid "Interview feedback"
+msgstr "Отзыв о собеседовании"
+
+#: apps/interviews/models.py:137
+#| msgctxt "apps.interviews.messages.MESSAGES.notify_cancelled_subject"
+#| msgid "Interview cancelled"
+msgid "Interviews feedback"
+msgstr "Отзывы о собеседованиях"
+
+#: apps/users/apps.py:8
+msgid "Users"
+msgstr "Пользователи"
+
+#: apps/users/models.py:7
+msgid "Job Seeker"
+msgstr "Соискатель"
+
+#: apps/users/models.py:8
+msgid "Employer"
+msgstr "Работодатель"
+
+#: apps/users/models.py:18
+msgid "email address"
+msgstr "Адрес электронной почты"
+
+#: apps/users/models.py:21
+msgid "Role"
+msgstr "Роль"
+
+#: apps/users/models.py:28
+msgid "Preferred language"
+msgstr "Предпочитаемый язык"
+
+#: apps/users/models.py:51
+msgid "Bio"
+msgstr "О себе"
+
+#: apps/users/models.py:57
+#| msgid "Job seeker profile does not exist."
+msgid "Job seeker profile"
+msgstr "Профиль соискателя"
+
+#: apps/users/models.py:58
+#| msgid "Job seeker profile does not exist."
+msgid "Job seeker profiles"
+msgstr "Профили соискателей"
+
+#: apps/users/models.py:61
+msgid "Profile"
+msgstr "Профиль"
 
 #: apps/users/permissions.py:8
 msgid "Only job seekers can access this resource."
@@ -17,22 +992,6 @@ msgstr "Только соискатели могут получить досту
 msgid "You can only access your own resources."
 msgstr "Вы можете получать доступ только к собственным ресурсам."
 
-#: apps/users/serializers.py:42 apps/users/serializers.py:98
-msgid "A user with this email already exists."
-msgstr "Пользователь с таким адресом электронной почты уже существует."
-
-#: apps/users/serializers.py:52
-msgid "Passwords do not match."
-msgstr "Пароли не совпадают."
-
-#: apps/users/serializers.py:128
-msgid "Enter a valid phone number."
-msgstr "Введите корректный номер телефона."
-
-#: apps/users/serializers.py:138
-msgid "Location cannot exceed 255 characters."
-msgstr "Местоположение не может содержать более 255 символов."
-
 #: apps/users/views.py:45
 msgid "Job seeker profile does not exist."
 msgstr "Профиль соискателя не существует."
@@ -40,3 +999,150 @@ msgstr "Профиль соискателя не существует."
 #: apps/users/views.py:62
 msgid "Profile already exists."
 msgstr "Профиль уже существует."
+
+#: apps/vacancies/apps.py:8 apps/vacancies/models.py:86
+msgid "Vacancies"
+msgstr "Вакансии"
+
+#: apps/vacancies/language.py:9
+msgctxt "apps.vacancies.language.MESSAGES.category_name_short"
+msgid "Category name must be at least 2 characters long."
+msgstr "Название категории должно содержать минимум 2 символа."
+
+#: apps/vacancies/language.py:10
+msgctxt "apps.vacancies.language.MESSAGES.vacancy_title_short"
+msgid "Vacancy title must be at least 2 characters long."
+msgstr "Название вакансии должно содержать минимум 2 символа."
+
+#: apps/vacancies/language.py:11
+msgctxt "apps.vacancies.language.MESSAGES.vacancy_description_empty"
+msgid "Vacancy description cannot be empty."
+msgstr "Описание вакансии не может быть пустым."
+
+#: apps/vacancies/language.py:12
+msgctxt "apps.vacancies.language.MESSAGES.salary_min_negative"
+msgid "Minimum salary cannot be negative."
+msgstr "Минимальная зарплата не может быть отрицательной."
+
+#: apps/vacancies/language.py:13
+msgctxt "apps.vacancies.language.MESSAGES.salary_max_negative"
+msgid "Maximum salary cannot be negative."
+msgstr "Максимальная зарплата не может быть отрицательной."
+
+#: apps/vacancies/language.py:14
+msgctxt "apps.vacancies.language.MESSAGES.salary_range_invalid"
+msgid "Maximum salary must be greater than or equal to minimum salary."
+msgstr "Максимальная зарплата должна быть больше или равна минимальной."
+
+#: apps/vacancies/language.py:15
+msgctxt "apps.vacancies.language.MESSAGES.vacancy_employer_only"
+msgid "Only employers or administrators can create vacancies."
+msgstr "Создавать вакансии могут только работодатели или администраторы."
+
+#: apps/vacancies/language.py:16
+msgctxt "apps.vacancies.language.MESSAGES.vacancy_owner_only"
+msgid "Only the company owner or an administrator can modify this vacancy."
+msgstr "Изменять вакансию может только владелец компании или администратор."
+
+#: apps/vacancies/language.py:17
+msgctxt "apps.vacancies.language.MESSAGES.category_admin_only"
+msgid "Only administrators can create, update, or delete job categories."
+msgstr "Управлять категориями вакансий могут только администраторы."
+
+#: apps/vacancies/models.py:15
+msgid "Job Category"
+msgstr "Категория вакансий"
+
+#: apps/vacancies/models.py:16
+msgid "Job Categories"
+msgstr "Категории вакансий"
+
+#: apps/vacancies/models.py:24
+msgid "Full-time"
+msgstr "Полная занятость"
+
+#: apps/vacancies/models.py:25
+msgid "Part-time"
+msgstr "Частичная занятость"
+
+#: apps/vacancies/models.py:26
+msgid "Contract"
+msgstr "Контракт"
+
+#: apps/vacancies/models.py:27 apps/vacancies/models.py:33
+msgid "Remote"
+msgstr "Удалённо"
+
+#: apps/vacancies/models.py:28
+#| msgctxt "apps.applications.language.STATUS_LABELS.interview"
+#| msgid "Interview"
+msgid "Internship"
+msgstr "Стажировка"
+
+#: apps/vacancies/models.py:29
+msgid "Freelance"
+msgstr "Фриланс"
+
+#: apps/vacancies/models.py:32
+msgid "On-site"
+msgstr "В офисе"
+
+#: apps/vacancies/models.py:34
+msgid "Hybrid"
+msgstr "Гибридный формат"
+
+#: apps/vacancies/models.py:46 apps/vacancies/models.py:103
+msgid "Category"
+msgstr "Категория"
+
+#: apps/vacancies/models.py:50 apps/vacancies/models.py:143
+msgid "Requirements"
+msgstr "Требования"
+
+#: apps/vacancies/models.py:52
+msgid "Employment type"
+msgstr "Тип занятости"
+
+#: apps/vacancies/models.py:58
+msgid "Work type"
+msgstr "Формат работы"
+
+#: apps/vacancies/models.py:65
+msgid "Minimum salary"
+msgstr "Минимальная зарплата"
+
+#: apps/vacancies/models.py:72
+msgid "Maximum salary"
+msgstr "Максимальная зарплата"
+
+#: apps/vacancies/models.py:78
+msgid "Is active"
+msgstr "Активна"
+
+#: apps/vacancies/models.py:79
+msgid "Expires at"
+msgstr "Действует до"
+
+#: apps/vacancies/models.py:112
+msgid "Job category translation"
+msgstr "Перевод категории вакансий"
+
+#: apps/vacancies/models.py:113
+msgid "Job category translations"
+msgstr "Переводы категорий вакансий"
+
+#: apps/vacancies/models.py:146
+msgid "Vacancy translation"
+msgstr "Перевод вакансии"
+
+#: apps/vacancies/models.py:147
+msgid "Vacancy translations"
+msgstr "Переводы вакансий"
+
+#: apps/vacancies/models.py:165
+msgid "Vacancy notification log"
+msgstr "Запись журнала уведомлений о вакансии"
+
+#: apps/vacancies/models.py:166
+msgid "Vacancy notification logs"
+msgstr "Журнал уведомлений о вакансиях"

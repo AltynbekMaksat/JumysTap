@@ -8,7 +8,6 @@ from rest_framework.exceptions import ErrorDetail, Throttled, ValidationError
 from rest_framework.response import Response
 
 from apps.users.models import Role
-from settings.language import UserLanguageMixin
 from settings.rate_limit import rate_limit
 
 from .cache_utils import APPLICATION_TTL, get_user_version, make_cache_key
@@ -54,7 +53,7 @@ class ApplicationCacheMixin:
 
 
 class ApplicationViewSet(
-    UserLanguageMixin, ApplicationCacheMixin, viewsets.ModelViewSet
+    ApplicationCacheMixin, viewsets.ModelViewSet
 ):
     filter_backends: ClassVar[list] = [filters.OrderingFilter]
     ordering_fields: ClassVar[list] = ["created_at", "updated_at", "status"]

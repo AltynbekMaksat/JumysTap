@@ -1,3 +1,5 @@
+import re
+
 from datetime import datetime, time, timedelta
 from unittest import mock
 
@@ -7,6 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
+from rest_framework_simplejwt.tokens import AccessToken
 
 from apps.applications.models import Application, ApplicationStatus, Resume
 from apps.companies.models import Company
@@ -44,19 +47,18 @@ def set_language(user, code):
 
 
 class MessagesTests(SimpleTestCase):
-    def test_every_key_has_all_three_languages(self):
-        for key, texts in MESSAGES.items():
-            self.assertEqual(set(texts), {"en", "ru", "kk"}, key)
-            for language, text in texts.items():
-                self.assertTrue(text.strip(), f"{key}/{language} is empty")
-
+    def test_every_key_has_all_three_languages(self): 
+        for key in MESSAGES:
+            for lang in ("ru", "kk"):
+                self.assertNotEqual(render(lang, key), render("en", key), f"{key} [{lang}]")
+    
+    
     def test_placeholders_match_across_languages(self):
         for key in MESSAGES:
-            if not key.startswith("notify_") or not key.endswith("_body"):
-                continue
-            for placeholder in ("{when}", "{old}"):
-                present = {placeholder in text for text in MESSAGES[key].values()}
-                self.assertEqual(len(present), 1, f"{key} {placeholder}")
+            expected = set(re.findall(r"{(\w*)}", render("en", key)))
+            for lang in ("ru", "kk"):
+                found = set(re.findall(r"{(\w*)}", render(lang, key)))
+                self.assertEqual(found, expected, f"{key} [{lang}]")
 
     def test_render_languages_and_fallback(self):
         self.assertEqual(render("en", "status_scheduled"), "Scheduled")
@@ -188,7 +190,8 @@ class ApiTranslationTests(TranslationTestBase):
     def test_user_preferred_language_used_without_header(self):
         set_language(self.seeker, "kk")
         interview = self.make_interview()
-        self.client.force_authenticate(User.objects.get(pk=self.seeker.pk))
+        token = AccessToken.for_user(self.seeker)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
         url = reverse("interview-detail", kwargs={"pk": interview.pk})
         self.assertEqual(self.client.get(url).data["status_display"], "Жоспарланған")
 

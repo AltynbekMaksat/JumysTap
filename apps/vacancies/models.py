@@ -1,18 +1,19 @@
 from typing import ClassVar
 
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class JobCategory(models.Model):
-    name = models.CharField(max_length=100, unique=True)
-    description = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    name = models.CharField(_("Name"), max_length=100, unique=True)
+    description = models.TextField(_("Description"), blank=True)
+    created_at = models.DateTimeField(_("Created at"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("Updated at"), auto_now=True)
 
     class Meta:
         ordering: ClassVar[list] = ["name"]
-        verbose_name = "Job Category"
-        verbose_name_plural = "Job Categories"
+        verbose_name = _("Job Category")
+        verbose_name_plural = _("Job Categories")
 
     def __str__(self) -> str:
         return self.name
@@ -20,57 +21,69 @@ class JobCategory(models.Model):
 
 class Vacancy(models.Model):
     class EmploymentType(models.TextChoices):
-        FULL_TIME = "full_time", "Full-time"
-        PART_TIME = "part_time", "Part-time"
-        CONTRACT = "contract", "Contract"
-        REMOTE = "remote", "Remote"
-        INTERNSHIP = "internship", "Internship"
-        FREELANCE = "freelance", "Freelance"
+        FULL_TIME = "full_time", _("Full-time")
+        PART_TIME = "part_time", _("Part-time")
+        CONTRACT = "contract", _("Contract")
+        REMOTE = "remote", _("Remote")
+        INTERNSHIP = "internship", _("Internship")
+        FREELANCE = "freelance", _("Freelance")
 
     class WorkType(models.TextChoices):
-        ONSITE = "onsite", "On-site"
-        REMOTE = "remote", "Remote"
-        HYBRID = "hybrid", "Hybrid"
+        ONSITE = "onsite", _("On-site")
+        REMOTE = "remote", _("Remote")
+        HYBRID = "hybrid", _("Hybrid")
 
     company = models.ForeignKey(
         "companies.Company",
         on_delete=models.CASCADE,
         related_name="vacancies",
+        verbose_name=_("Company"),
     )
     category = models.ForeignKey(
         JobCategory,
         on_delete=models.PROTECT,
         related_name="vacancies",
+        verbose_name=_("Category"),
     )
-    title = models.CharField(max_length=255)
-    description = models.TextField()
-    requirements = models.TextField(blank=True)
+    title = models.CharField(_("Title"), max_length=255)
+    description = models.TextField(_("Description"))
+    requirements = models.TextField(_("Requirements"), blank=True)
     employment_type = models.CharField(
+        _("Employment type"),
         max_length=50,
         choices=EmploymentType.choices,
         default=EmploymentType.FULL_TIME,
     )
     work_type = models.CharField(
+        _("Work type"),
         max_length=20,
         choices=WorkType.choices,
         default=WorkType.ONSITE,
     )
-    location = models.CharField(max_length=255, blank=True)
+    location = models.CharField(_("Location"), max_length=255, blank=True)
     salary_min = models.DecimalField(
-        max_digits=10, decimal_places=2, null=True, blank=True
+        _("Minimum salary"),
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
     )
     salary_max = models.DecimalField(
-        max_digits=10, decimal_places=2, null=True, blank=True
+        _("Maximum salary"),
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
     )
-    is_active = models.BooleanField(default=True)
-    expires_at = models.DateTimeField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    is_active = models.BooleanField(_("Is active"), default=True)
+    expires_at = models.DateTimeField(_("Expires at"), null=True, blank=True)
+    created_at = models.DateTimeField(_("Created at"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("Updated at"), auto_now=True)
 
     class Meta:
         ordering: ClassVar[list] = ["-created_at"]
-        verbose_name = "Vacancy"
-        verbose_name_plural = "Vacancies"
+        verbose_name = _("Vacancy")
+        verbose_name_plural = _("Vacancies")
 
     def __str__(self) -> str:
         return self.title
@@ -78,24 +91,26 @@ class Vacancy(models.Model):
 
 class JobCategoryTranslation(models.Model):
     LANGUAGE_CHOICES = (
-        ("en", "English"),
-        ("ru", "Russian"),
-        ("kk", "Kazakh"),
+        ("en", _("English")),
+        ("ru", _("Russian")),
+        ("kk", _("Kazakh")),
     )
 
     category = models.ForeignKey(
         JobCategory,
         on_delete=models.CASCADE,
         related_name="translations",
+        verbose_name=_("Category"),
     )
     language = models.CharField(
-        max_length=2,
-        choices=LANGUAGE_CHOICES,
+        _("Language"), max_length=2, choices=LANGUAGE_CHOICES
     )
-    name = models.CharField(max_length=100)
-    description = models.TextField(blank=True)
+    name = models.CharField(_("Name"), max_length=100)
+    description = models.TextField(_("Description"), blank=True)
 
     class Meta:
+        verbose_name = _("Job category translation")
+        verbose_name_plural = _("Job category translations")
         constraints: ClassVar[list] = [
             models.UniqueConstraint(
                 fields=["category", "language"],
@@ -109,25 +124,27 @@ class JobCategoryTranslation(models.Model):
 
 class VacancyTranslation(models.Model):
     LANGUAGE_CHOICES = (
-        ("en", "English"),
-        ("ru", "Russian"),
-        ("kk", "Kazakh"),
+        ("en", _("English")),
+        ("ru", _("Russian")),
+        ("kk", _("Kazakh")),
     )
 
     vacancy = models.ForeignKey(
         Vacancy,
         on_delete=models.CASCADE,
         related_name="translations",
+        verbose_name=_("Vacancy"),
     )
     language = models.CharField(
-        max_length=2,
-        choices=LANGUAGE_CHOICES,
+        _("Language"), max_length=2, choices=LANGUAGE_CHOICES
     )
-    title = models.CharField(max_length=255)
-    description = models.TextField()
-    requirements = models.TextField(blank=True)
+    title = models.CharField(_("Title"), max_length=255)
+    description = models.TextField(_("Description"))
+    requirements = models.TextField(_("Requirements"), blank=True)
 
     class Meta:
+        verbose_name = _("Vacancy translation")
+        verbose_name_plural = _("Vacancy translations")
         constraints: ClassVar[list] = [
             models.UniqueConstraint(
                 fields=["vacancy", "language"],
@@ -140,10 +157,13 @@ class VacancyTranslation(models.Model):
 
 
 class VacancyNotificationLog(models.Model):
-    event_key = models.CharField(max_length=255, unique=True,)
+    event_key = models.CharField(_("Event key"), max_length=255, unique=True)
+    recipient = models.EmailField(_("Recipient"))
+    created_at = models.DateTimeField(_("Created at"), auto_now_add=True)
 
-    recipient = models.EmailField()
-    created_at= models.DateTimeField(auto_now_add=True)
+    class Meta:
+        verbose_name = _("Vacancy notification log")
+        verbose_name_plural = _("Vacancy notification logs")
 
     def __str__(self) -> str:
         return self.event_key

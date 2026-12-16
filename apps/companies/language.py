@@ -1,79 +1,25 @@
 from typing import Any
 
-SUPPORTED_LANGUAGES = {"en", "ru", "kk"}
+from django.utils.translation import pgettext_lazy
 
-
-def normalize_language(value: str | None) -> str | None:
-    if not value:
-        return None
-
-    language = value.split(",")[0].split("-")[0].strip().lower()
-
-    return language if language in SUPPORTED_LANGUAGES else None
-
-
-def get_requested_language(request: Any) -> str:
-    if request is None:
-        return "en"
-
-    header = request.META.get("HTTP_ACCEPT_LANGUAGE")
-    language = normalize_language(header)
-
-    if language:
-        return language
-
-    user = getattr(request, "user", None)
-
-    if user is not None and user.is_authenticated:
-        language = normalize_language(getattr(user, "preferred_language", None))
-
-        if language:
-            return language
-
-    language = normalize_language(getattr(request, "LANGUAGE_CODE", None))
-
-    return language or "en"
+from base.i18n import current_language, render_text
 
 
 MESSAGES = {
-    "company_name_short": {
-        "en": "Company name must contain at least 2 characters.",
-        "ru": "Название компании должно содержать минимум 2 символа.",
-        "kk": "Компания атауы кемінде ә таңбадан тұруы керек.",
-    },
-    "company_inducrty_required": {
-        "en": "Industry cannot be empty.",
-        "ru": "Отрасль компании не может быть пустой.",
-        "kk": "Компания саласы бос болмауы керек.",
-    },
-    "review_comment_required": {
-        "en": "Review comment cannot be empty.",
-        "ru": "Комментарий отзыва не может быть пустым.",
-        "kk": "Пікір мәтіні бос болмауы керек.",
-    },
-    "review_rating_invalid": {
-        "en": "Rating must be between 1 and 5.",
-        "ru": "Оценка должна быть от 1 до 5.",
-        "kk": "Баға 1 мен 5 аралығында болуы керек.",
-    },
-    "company_employer_only": {
-        "en": "Rating must be between 1 and 5.",
-        "ru": "Изменять компании могут только работадатели или администраторы.",
-        "kk": "Компанияларды тек жұмыс берушілер немене әкімшелер өзгерте алады.",
-    },
-    "company_owner_only": {
-        "en": "Rating must be between 1 and 5.",
-        "ru": "Изменять компанию может только владелец или администатор.",
-        "kk": "Компанияны тек иесі немесе әкімші өзгерте алады.",
-    },
-    "review_author_only": {
-        "en": "Rating must be between 1 and 5.",
-        "ru": "Изменять отзыв может только автор или администратор.",
-        "kk": "Пікірді тек авторы немесе әкімші өзгерте алады.",
-    },
+    'company_name_short': pgettext_lazy('apps.companies.language.MESSAGES.company_name_short', 'Company name must contain at least 2 characters.'),
+    'company_industry_required': pgettext_lazy('apps.companies.language.MESSAGES.company_industry_required', 'Industry cannot be empty.'),
+    'review_comment_required': pgettext_lazy('apps.companies.language.MESSAGES.review_comment_required', 'Review comment cannot be empty.'),
+    'review_rating_invalid': pgettext_lazy('apps.companies.language.MESSAGES.review_rating_invalid', 'Rating must be between 1 and 5.'),
+    'company_employer_only': pgettext_lazy('apps.companies.language.MESSAGES.company_employer_only', 'Only employers or administrators can modify companies.'),
+    'company_owner_only': pgettext_lazy('apps.companies.language.MESSAGES.company_owner_only', 'Only the company owner or an administrator can modify this company.'),
+    'review_author_only': pgettext_lazy('apps.companies.language.MESSAGES.review_author_only', 'Only the author or an administrator can modify this review.'),
 }
 
 
 def translate_message(request: Any, key: str) -> str:
-    language = get_requested_language(request)
-    return MESSAGES[key].get(language, MESSAGES[key]["en"])
+    return render_text(MESSAGES[key])
+
+
+def get_requested_language(request) -> str:
+    # middleware / JWT authentication already chose the language
+    return current_language()
