@@ -4,6 +4,7 @@ from rest_framework import serializers
 from apps.users.models import Role
 from .notifications import enqueue_new_application
 from .services import change_application_status
+from .language import status_label
 
 from .models import (
     STATUS_TRANSITIONS,
@@ -11,11 +12,13 @@ from .models import (
     ApplicationStatus,
     ApplicationStatusHistory,
 )
-from .services import change_application_status
+
+
 class ApplicationStatusHistorySerializer(serializers.ModelSerializer):
     changed_by = serializers.CharField(
         source="changed_by.username", read_only=True
     )
+
     class Meta:
         model = ApplicationStatusHistory
         fields = [
@@ -28,19 +31,25 @@ class ApplicationStatusHistorySerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
-class ApplicationSerializer(serializers.ModelSerializer):
+
+class ApplicationReadSerializer(serializers.ModelSerializer):
     user = serializers.CharField(source="user.username", read_only=True)
-    vacancy_list = serializers.CharField(source="vacancy.title", read_only=True)
+    vacancy_title = serializers.CharField(
+        source="vacancy.title",
+        read_only=True
+    )
     resume_title = serializers.CharField(source="resume.title", read_only=True)
     status_display = serializers.SerializerMethodField()
     status_history = ApplicationStatusHistorySerializer(
-        many=True, read_only=True
+        many=True,
+        read_only=True
     )
 
     class Meta:
         model = Application
         fields = [
             "id",
+            "user",
             "vacancy",
             "vacancy_title",
             "resume",
@@ -50,17 +59,30 @@ class ApplicationSerializer(serializers.ModelSerializer):
             "status_display",
             "status_history",
             "created_at",
-            "updated_at"
+            "updated_at",
         ]
-        read_only_fields = ["status", "created_at", "updated_at"]
-        validators = []
+        read_only_fields = fields
+
     def get_status_display(self, obj):
         return status_label(obj.status)
+
+
+class ApplicationCreateSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Application
+        fields = [
+            "vacancy",
+            "resume",
+            "cover_letter"
+        ]
+        validators = []
+
     def validate(self, attrs):
         user = self.context["request"].user
         vacancy = attrs["vacancy"]
         resume = attrs["resume"]
-        
+
         if user.role != Role.JOB_SEEKER:
             raise serializers.ValidationError(
                 "Only job seekers can apply for vacancies"
@@ -74,13 +96,14 @@ class ApplicationSerializer(serializers.ModelSerializer):
         if resume.user_id != user.pk:
             raise serializers.ValidationError(
                 {"resume": "You can apply only with your own resume"}
-            )   
+            )
 
         if Application.objects.filter(user=user, vacancy=vacancy).exists():
             raise serializers.ValidationError(
                 {"vacancy": "You have already applied for this vacancy"}
-            )  
-        return attrs 
+            )
+        return attrs
+
     def create(self, validated_data):
         user = self.context["request"].user
 
@@ -104,10 +127,11 @@ class ApplicationSerializer(serializers.ModelSerializer):
         enqueue_new_application(application)
         return application
 
+
 class ApplicationUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Application
-        fields = [ "cover_letter"]
+        fields = ["cover_letter"]
 
 
 class ApplicationStatusUpdateSerializer(serializers.Serializer):
@@ -123,10 +147,11 @@ class ApplicationStatusUpdateSerializer(serializers.Serializer):
         if value not in STATUS_TRANSITIONS[current]:
             allowed = ", ".join(sorted(STATUS_TRANSITIONS[current])) or "none"
             raise serializers.ValidationError(
-                f"Cannot change status from '{current}' to '{value}'"
+                f"Cannot change status from '{current}' to '{value}'. "
+                f"Allowed: {allowed}"
             )
-        return value 
-    
+        return value
+
     def update(self, instance, validated_data):
         return change_application_status(
             instance,

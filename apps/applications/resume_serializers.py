@@ -1,7 +1,15 @@
 from rest_framework import serializers
 from django.db import transaction
-from .models import Education, Experience, Resume, ResumeSkill, ResumeTranslation, Skill
+from .models import (
+    Education,
+    Experience,
+    Resume,
+    ResumeSkill,
+    ResumeTranslation,
+    Skill,
+)
 from .language import current_language, level_label, t
+
 
 def validate_date_range(attrs, instance=None):
     start = attrs.get("start_date", getattr(instance, "start_date", None))
@@ -11,7 +19,8 @@ def validate_date_range(attrs, instance=None):
         raise serializers.ValidationError(
             {"end_date": "End date cannot be earlier than start date"}
         )
-        return attrs
+    return attrs
+
 
 class OwnResumeField(serializers.PrimaryKeyRelatedField):
     def get_queryset(self):
@@ -19,6 +28,7 @@ class OwnResumeField(serializers.PrimaryKeyRelatedField):
         if request is None or not request.user.is_authenticated:
             return Resume.objects.none()
         return Resume.objects.filter(user=request.user)
+
 
 class ResumeChildSerializer(serializers.ModelSerializer):
     resume = OwnResumeField()
@@ -30,7 +40,8 @@ class ResumeChildSerializer(serializers.ModelSerializer):
             )
         return resume
 
-class EducationSerializer(serializers.ModelSerializer):
+
+class EducationSerializer(ResumeChildSerializer):
     class Meta:
         model = Education
         fields = [
@@ -43,10 +54,12 @@ class EducationSerializer(serializers.ModelSerializer):
             "end_date",
             "description",
         ]
+
     def validate(self, attrs):
         return validate_date_range(attrs, self.instance)
 
-class ExperienceSerializer(serializers.ModelSerializer):
+
+class ExperienceSerializer(ResumeChildSerializer):
     class Meta:
         model = Experience
         fields = [
@@ -57,15 +70,18 @@ class ExperienceSerializer(serializers.ModelSerializer):
             "start_date",
             "end_date",
             "description",
-        ]   
+        ]
+
     def validate(self, attrs):
-        return validate_date_range(attrs, self.instance)     
+        return validate_date_range(attrs, self.instance)
+
 
 class SkillSerializer(serializers.ModelSerializer):
     class Meta:
         model = Skill
-        fields = ["id", "name"]       
-    def validate_name(self, attrs):
+        fields = ["id", "name"]
+
+    def validate_name(self, value):
         name = value.strip()
         if not name:
             raise serializers.ValidationError("Skill name cannot be empty")
@@ -76,11 +92,13 @@ class SkillSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 "Skill with this name already exists"
             )
-        return name 
+        return name
 
-class ResumeSkillSerializer(serializers.ModelSerializer):
+
+class ResumeSkillSerializer(ResumeChildSerializer):
     skill_name = serializers.CharField(source="skill.name", read_only=True)
     level_display = serializers.SerializerMethodField()
+
     class Meta:
         model = ResumeSkill
         fields = [
@@ -93,7 +111,7 @@ class ResumeSkillSerializer(serializers.ModelSerializer):
         ]
         validators = []
 
-    def validate_name(self, attrs):
+    def validate(self, attrs):
         resume = attrs.get("resume", getattr(self.instance, "resume", None))
         skill = attrs.get("skill", getattr(self.instance, "skill", None))
 
@@ -103,11 +121,13 @@ class ResumeSkillSerializer(serializers.ModelSerializer):
             duplicates = duplicates.exclude(pk=self.instance.pk)
         if duplicates.exists():
             raise serializers.ValidationError(
-                {"skill": "This skill is already exists"}
+                {"skill": "This skill is already added to the resume"}
             )
         return attrs
+
     def get_level_display(self, obj):
         return level_label(obj.level) if obj.level else ""
+
 
 class ResumeTranslationSerializer(ResumeChildSerializer):
     class Meta:
@@ -120,9 +140,12 @@ class ResumeTranslationSerializer(ResumeChildSerializer):
             "summary"
         ]
         validators = []
+
     def validate(self, attrs):
         resume = attrs.get("resume", getattr(self.instance, "resume", None))
-        language = attrs.get("language", getattr(self.instance, "language", None))
+        language = attrs.get(
+            "language", getattr(self.instance, "language", None)
+        )
 
         if language == resume.language:
             raise serializers.ValidationError(
@@ -139,11 +162,14 @@ class ResumeTranslationSerializer(ResumeChildSerializer):
             )
         return attrs
 
-class ResumeSerializer(serializers.ModelSerializer):
+
+class ResumeReadSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(read_only=True)
     educations = EducationSerializer(many=True, read_only=True)
     experiences = ExperienceSerializer(many=True, read_only=True)
-    skills = ResumeSkillSerializer(source="resume_skills", many=True, read_only=True)
+    skills = ResumeSkillSerializer(
+        source="resume_skills", many=True, read_only=True
+    )
 
     class Meta:
         model = Resume
@@ -153,15 +179,20 @@ class ResumeSerializer(serializers.ModelSerializer):
             "title",
             "summary",
             "is_default",
+            "language",
+            "educations",
+            "experiences",
+            "skills",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["crated_at", "updated_at"]
+        read_only_fields = fields
+
     def to_representation(self, instance):
         data = super().to_representation(instance)
         language = current_language()
         if language != instance.language:
-            for translation in instance.translation.all():
+            for translation in instance.translations.all():
                 if translation.language == language:
                     data["title"] = translation.title
                     data["summary"] = translation.summary
@@ -170,15 +201,24 @@ class ResumeSerializer(serializers.ModelSerializer):
         data.setdefault("shown_language", instance.language)
         return data
 
+
+class ResumeWriteSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Resume
+        fields = ["title", "summary", "is_default", "language"]
+
     def validate_title(self, value):
         title = value.strip()
         if not title:
             raise serializers.ValidationError("Title cannot be empty")
         return title
 
-    @transaction.atomic 
+    @transaction.atomic
     def save(self, **kwargs):
         resume = super().save(**kwargs)
         if resume.is_default:
-            Resume.objects.filter(user=resume.user, is_default=True).exclude(pk=resume.pk).update(is_default=False)
-        return resume    
+            Resume.objects.filter(
+                user=resume.user, is_default=True
+            ).exclude(pk=resume.pk).update(is_default=False)
+        return resume

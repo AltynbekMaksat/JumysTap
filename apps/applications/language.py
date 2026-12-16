@@ -19,11 +19,18 @@ MESSAGES = {
         "kk": "Қарауды күтіп тұрған өтінімдер: {count}",
     },
     "mail_reminder_body": {
-        "en": "Hello, {name}!\n\nThese applications have been waitinig for more "
-            "than {hours} h:\n{lines}\n\nJumysTap",
-        "ru": "Здравствуйте, {name}!\n\nЭти заявки ждут рассмотрения больше ",
-            "чем {hours} ч:\n{lines}\n\nJumysTap"
-        "kk": "Сәлеметсіз бе, {name}!\n\nБұл өтінімдер {hours} сағаттан астам қарауды күтуде:\n{lines}\n\nJumysTap",
+        "en": (
+            "Hello, {name}!\n\nThese applications have been waiting "
+            "for more than {hours} h:\n{lines}\n\nJumysTap"
+        ),
+        "ru": (
+            "Здравствуйте, {name}!\n\nЭти заявки ждут рассмотрения "
+            "больше чем {hours} ч:\n{lines}\n\nJumysTap"
+        ),
+        "kk": (
+            "Сәлеметсіз бе, {name}!\n\nБұл өтінімдер {hours} сағаттан "
+            "астам қарауды күтуде:\n{lines}\n\nJumysTap"
+        ),
     },
     "skill_name_empty": {
         "en": "Skill name cannot be empty.",
@@ -101,9 +108,18 @@ MESSAGES = {
         "kk": "Өтінімнің мәртебесі қазірдің өзінде «{status}».",
     },
     "status_transition": {
-        "en": "Cannot change status from '{current}' to '{new}'. Allowed: {allowed}.",
-        "ru": "Нельзя сменить статус с «{current}» на «{new}». Можно: {allowed}.",
-        "kk": "Мәртебені «{current}» күйінен «{new}» күйіне ауыстыруға болмайды. Рұқсат: {allowed}.",
+        "en": (
+            "Cannot change status from '{current}' to '{new}'. "
+            "Allowed: {allowed}."
+        ),
+        "ru": (
+            "Нельзя сменить статус с «{current}» на «{new}». "
+            "Можно: {allowed}."
+        ),
+        "kk": (
+            "Мәртебені «{current}» күйінен «{new}» күйіне "
+            "ауыстыруға болмайды. Рұқсат: {allowed}."
+        ),
     },
     "status_none": {
         "en": "none",
@@ -136,9 +152,18 @@ MESSAGES = {
         "kk": "Өтінімді тек оның авторы өзгерте алады.",
     },
     "cannot_withdraw": {
-        "en": "You cannot withdraw an application after an interview or a final decision.",
-        "ru": "Нельзя отозвать заявку после интервью или окончательного решения.",
-        "kk": "Сұхбаттан немесе соңғы шешімнен кейін өтінімді қайтарып алуға болмайды.",
+        "en": (
+            "You cannot withdraw an application after an interview "
+            "or a final decision."
+        ),
+        "ru": (
+            "Нельзя отозвать заявку после интервью "
+            "или окончательного решения."
+        ),
+        "kk": (
+            "Сұхбаттан немесе соңғы шешімнен кейін өтінімді "
+            "қайтарып алуға болмайды."
+        ),
     },
     "edit_before_viewed": {
         "en": "You can edit the application only before it is viewed.",
@@ -166,12 +191,21 @@ MESSAGES = {
         "kk": "«{vacancy}» бос орнына өтініміңіз: {status}",
     },
     "mail_status_body": {
-        "en": "Hello, {name}!\n\nThe status of your application for \"{vacancy}\" "
-              "at {company} has changed to: {status}.\n{comment}\nJumys Tap",
-        "ru": "Здравствуйте, {name}!\n\nСтатус вашей заявки на «{vacancy}» "
-              "в компании {company} изменился: {status}.\n{comment}\nJumys Tap",
-        "kk": "Сәлеметсіз бе, {name}!\n\n{company} компаниясындағы «{vacancy}» "
-              "бос орнына өтініміңіздің мәртебесі өзгерді: {status}.\n{comment}\nJumys Tap",
+        "en": (
+            "Hello, {name}!\n\nThe status of your application "
+            "for \"{vacancy}\" at {company} has changed to: "
+            "{status}.\n{comment}\nJumys Tap"
+        ),
+        "ru": (
+            "Здравствуйте, {name}!\n\nСтатус вашей заявки "
+            "на «{vacancy}» в компании {company} изменился: "
+            "{status}.\n{comment}\nJumys Tap"
+        ),
+        "kk": (
+            "Сәлеметсіз бе, {name}!\n\n{company} компаниясындағы "
+            "«{vacancy}» бос орнына өтініміңіздің мәртебесі "
+            "өзгерді: {status}.\n{comment}\nJumys Tap"
+        ),
     },
     "mail_comment": {
         "en": "Comment: {comment}\n",
@@ -184,12 +218,19 @@ MESSAGES = {
         "kk": "«{vacancy}» бос орнына жаңа өтінім",
     },
     "mail_new_body": {
-        "en": "Hello, {name}!\n\n{applicant} applied for \"{vacancy}\" "
-              "with the resume \"{resume}\".\n\nJumys Tap",
-        "ru": "Здравствуйте, {name}!\n\nНовый отклик на «{vacancy}» от {applicant} "
-              "с резюме «{resume}».\n\nJumys Tap",
-        "kk": "Сәлеметсіз бе, {name}!\n\n{applicant} «{vacancy}» бос орнына "
-              "«{resume}» түйіндемесімен өтінім берді.\n\nJumys Tap",
+        "en": (
+            "Hello, {name}!\n\n{applicant} applied for \"{vacancy}\" "
+            "with the resume \"{resume}\".\n\nJumys Tap"
+        ),
+        "ru": (
+            "Здравствуйте, {name}!\n\nНовый отклик на «{vacancy}» "
+            "от {applicant} с резюме «{resume}».\n\nJumys Tap"
+        ),
+        "kk": (
+            "Сәлеметсіз бе, {name}!\n\n{applicant} «{vacancy}» "
+            "бос орнына «{resume}» түйіндемесімен өтінім берді."
+            "\n\nJumys Tap"
+        ),
     },
 }
 

@@ -5,8 +5,12 @@ from .notifications import enqueue_status_change
 
 
 @transaction.atomic
-def change_application_status(application, new_status, changed_by, comment=""):
-    application = Application.objects.select_for_update().get(pk=application.pk)
+def change_application_status(
+    application, new_status, changed_by, comment=""
+):
+    application = Application.objects.select_for_update().get(
+        pk=application.pk
+    )
     application.status = new_status
     application.save(update_fields=["status", "updated_at"])
 
