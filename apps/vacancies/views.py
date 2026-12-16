@@ -2,11 +2,12 @@ from decimal import Decimal, InvalidOperation
 from typing import ClassVar
 
 from django.core.cache import cache
-from django.db.models import Q
+from django.db.models import Count, Q
 from rest_framework import filters, viewsets
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
+from base.mixins import ActionSerializerMixin
 from settings.rate_limit import rate_limit
 
 from .cache_utils import (
@@ -24,12 +25,28 @@ from .permissions import (
     IsEmployerOrReadOnly,
     IsVacancyCompanyOwnerOrReadOnly,
 )
-from .serializers import JobCategorySerializer, VacancySerializer
+from .serializers import (
+    JobCategoryReadSerializer,
+    JobCategoryWriteSerializer,
+    VacancyDetailSerializer,
+    VacancyListSerializer,
+    VacancyWriteSerializer,
+)
 
 
-class JobCategoryViewSet(viewsets.ModelViewSet):
-    queryset = JobCategory.objects.prefetch_related("translations").all()
-    serializer_class = JobCategorySerializer
+class JobCategoryViewSet(ActionSerializerMixin, viewsets.ModelViewSet):
+    queryset = (
+        JobCategory.objects.annotate(
+            vacancies_count=Count("vacancies", filter=Q(vacancies__is_active=True))
+        )
+        .prefetch_related("translations")
+        .all()
+    )
+    serializer_class = JobCategoryReadSerializer
+    serializer_classes: ClassVar[dict] = {
+        "read": JobCategoryReadSerializer,
+        "write": JobCategoryWriteSerializer,
+    }
     permission_classes: ClassVar[list] = [IsAdminOrReadOnly]
     filter_backends: ClassVar[list] = [filters.SearchFilter, filters.OrderingFilter]
     search_fields: ClassVar[list] = ["name", "description"]
@@ -77,8 +94,13 @@ class JobCategoryViewSet(viewsets.ModelViewSet):
         return super().destroy(request, *args, **kwargs)
 
 
-class VacancyViewSet(viewsets.ModelViewSet):
-    serializer_class = VacancySerializer
+class VacancyViewSet(ActionSerializerMixin, viewsets.ModelViewSet):
+    serializer_class = VacancyDetailSerializer
+    serializer_classes: ClassVar[dict] = {
+        "list": VacancyListSerializer,
+        "retrieve": VacancyDetailSerializer,
+        "write": VacancyWriteSerializer,
+    }
     permission_classes: ClassVar[list] = [
         IsEmployerOrReadOnly,
         IsVacancyCompanyOwnerOrReadOnly,
