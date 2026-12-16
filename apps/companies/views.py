@@ -1,15 +1,14 @@
-from typing import ClassVar, Any, Callable
-
-from django.db.models import QuerySet
+from collections.abc import Callable
+from typing import Any, ClassVar
 
 from django.conf import settings
 from django.core.cache import cache
+from django.db.models import QuerySet
 from django.shortcuts import get_object_or_404
-
 from rest_framework import generics, viewsets
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
-from rest_framework.response import Response
 from rest_framework.request import Request
+from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 
 from settings.rate_limit import rate_limit
@@ -22,11 +21,22 @@ from .permissions import (
     IsEmployerOrReadOnly,
     IsReviewAuthorOrReadOnly,
 )
-from .serializers import CompanyReadSerializer, CompanyWriteSerializer, ReviewReadSerializer, ReviewWriteSerializer
+from .serializers import (
+    CompanyReadSerializer,
+    CompanyWriteSerializer,
+    ReviewReadSerializer,
+    ReviewWriteSerializer,
+)
 
 
 class CompanyCacheMixin:
-    def cache_response(self, request: Request, key: str, timeout: int, callback: Callable[[Request], Response]) -> Response:
+    def cache_response(
+        self,
+        request: Request,
+        key: str,
+        timeout: int,
+        callback: Callable[[Request], Response],
+    ) -> Response:
         cache_data = cache.get(key)
 
         if cache_data is not None:
