@@ -1,9 +1,9 @@
-from typing import Any, Optional
+from typing import Any
 
 SUPPORTED_LANGUAGES = {"en", "ru", "kk"}
 
 
-def normalize_language(value: Optional[str]) -> Optional[str]:
+def normalize_language(value: str | None) -> str | None:
     if not value:
         return None
 
@@ -25,18 +25,15 @@ def get_requested_language(request: Any) -> str:
     user = getattr(request, "user", None)
 
     if user is not None and user.is_authenticated:
-        language = normalize_language(
-            getattr(user, "preferred_language", None)
-        )
+        language = normalize_language(getattr(user, "preferred_language", None))
 
         if language:
             return language
 
-    language = normalize_language(
-        getattr(request, "LANGUAGE_CODE", None)
-    )
+    language = normalize_language(getattr(request, "LANGUAGE_CODE", None))
 
     return language or "en"
+
 
 MESSAGES = {
     "company_name_short": {

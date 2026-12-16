@@ -11,7 +11,7 @@ from .models import CompanyNotificationLog, CompanyVerification, Review
 def send_once(key, email, subject, message):
     if not email:
         return "no_email"
-    
+
     try:
         with transaction.atomic():
             CompanyNotificationLog.objects.create(
@@ -20,7 +20,7 @@ def send_once(key, email, subject, message):
             )
     except IntegrityError:
         return "duplicate"
-    
+
     try:
         send_mail(
             subject,
@@ -37,12 +37,11 @@ def send_once(key, email, subject, message):
 
     return "sent"
 
+
 @shared_task
 def notify_owner_new_review(review_id):
     review = (
-        Review.objects.select_related("company__owner")
-        .filter(pk=review_id)
-        .first()
+        Review.objects.select_related("company__owner").filter(pk=review_id).first()
     )
 
     if review is None:
@@ -68,8 +67,7 @@ def notify_owner_verification_result(
     expected_status,
 ):
     verification = (
-        CompanyVerification.objects
-        .select_related("company__owner")
+        CompanyVerification.objects.select_related("company__owner")
         .filter(pk=verification_id)
         .first()
     )
@@ -86,24 +84,16 @@ def notify_owner_verification_result(
     company = verification.company
 
     return send_once(
-        key=(
-            f"verification:{verification.pk}:"
-            f"{verification.status}"
-        ),
+        key=(f"verification:{verification.pk}:{verification.status}"),
         email=company.owner.email,
         subject="Company verification result",
-        message=(
-            f"Company: {company.name}\n"
-            f"Result: {verification.status}"
-        ),
+        message=(f"Company: {company.name}\nResult: {verification.status}"),
     )
 
 
 @shared_task
 def remind_admins_pending_verifications():
-    pending_count = CompanyVerification.objects.filter(
-        status="pending"
-    ).count()
+    pending_count = CompanyVerification.objects.filter(status="pending").count()
 
     if pending_count == 0:
         return 0
@@ -122,16 +112,10 @@ def remind_admins_pending_verifications():
 
     for admin in admins:
         result = send_once(
-            key=(
-                f"verification-reminder:"
-                f"{year}:{week}:{admin.pk}"
-            ),
+            key=(f"verification-reminder:{year}:{week}:{admin.pk}"),
             email=admin.email,
             subject="Pending company verifications",
-            message=(
-                f"{pending_count} company verification "
-                "request(s) are pending."
-            ),
+            message=(f"{pending_count} company verification request(s) are pending."),
         )
 
         if result == "sent":
