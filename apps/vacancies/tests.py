@@ -164,7 +164,7 @@ class VacancyCRUDTests(APITestCase):
             {"work_type": "remote", "salary_min": "950000"},
         )
         self.assertEqual(resp.status_code, 200)
-        titles = [item["title"] for item in resp.data]
+        titles = [item["title"] for item in resp.data["results"]]
         self.assertIn("Go Microservices Engineer", titles)
         self.assertNotIn("Python Django Developer", titles)
 

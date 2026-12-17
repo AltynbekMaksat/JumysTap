@@ -3,7 +3,7 @@ import logging
 from django.db import transaction
 from django.utils import translation
 
-from settings.language import user_language
+from base.i18n import user_language
 
 from .language import status_label, t
 

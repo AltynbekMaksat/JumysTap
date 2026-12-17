@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Q
+from django.utils.translation import gettext_lazy as _
 
 from .messages import translate_active
 
@@ -13,14 +14,14 @@ class Interview(models.Model):
     """Interview scheduled for one application."""
 
     class Type(models.TextChoices):
-        ONLINE = "online", "Online"
-        OFFLINE = "offline", "Offline"
-        PHONE = "phone", "Phone"
+        ONLINE = "online", _("Online")
+        OFFLINE = "offline", _("Offline")
+        PHONE = "phone", _("Phone")
 
     class Status(models.TextChoices):
-        SCHEDULED = "scheduled", "Scheduled"
-        COMPLETED = "completed", "Completed"
-        CANCELLED = "cancelled", "Cancelled"
+        SCHEDULED = "scheduled", _("Scheduled")
+        COMPLETED = "completed", _("Completed")
+        CANCELLED = "cancelled", _("Cancelled")
 
     MAX_TYPE = 50
     MAX_LOCATION = 255
@@ -34,29 +35,37 @@ class Interview(models.Model):
         "applications.Application",
         on_delete=models.CASCADE,
         related_name="interviews",
+        verbose_name=_("Application"),
     )
 
-    date = models.DateField()
-    start_time = models.TimeField()
-    end_time = models.TimeField()
+    date = models.DateField(_("Date"))
+    start_time = models.TimeField(_("Start time"))
+    end_time = models.TimeField(_("End time"))
 
-    type = models.CharField(max_length=MAX_TYPE, choices=Type.choices)
+    type = models.CharField(_("Type"), max_length=MAX_TYPE, choices=Type.choices)
 
-    location = models.CharField(max_length=MAX_LOCATION, blank=True)
+    location = models.CharField(_("Location"), max_length=MAX_LOCATION, blank=True)
 
-    meeting_link = models.URLField(max_length=MAX_URL, blank=True)
+    meeting_link = models.URLField(_("Meeting link"), max_length=MAX_URL, blank=True)
 
     status = models.CharField(
-        max_length=MAX_STATUS, choices=Status.choices, default=Status.SCHEDULED
+        _("Status"),
+        max_length=MAX_STATUS,
+        choices=Status.choices,
+        default=Status.SCHEDULED,
     )
 
-    confirmed_at = models.DateTimeField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    confirmed_at = models.DateTimeField(_("Confirmed at"), null=True, blank=True)
+    created_at = models.DateTimeField(_("Created at"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("Updated at"), auto_now=True)
+    reminder_sent_at = models.DateTimeField(
+        _("Reminder sent at"), null=True, blank=True
+    )
 
     class Meta:
         ordering = ["date", "start_time"]
+        verbose_name = _("Interview")
+        verbose_name_plural = _("Interviews")
         constraints = [
             models.CheckConstraint(
                 condition=Q(end_time__gt=F("start_time")),
@@ -80,14 +89,17 @@ class Interview(models.Model):
             raise ValidationError(errors)
 
     def __str__(self):
-        return f"Interview {self.id} ({self.date} {self.start_time}, {self.status})"
+        return (
+            f"{_('Interview')} {self.id} "
+            f"({self.date} {self.start_time}, {self.get_status_display()})"
+        )
 
 
 class InterviewFeedBack(models.Model):
     class Recommendation(models.TextChoices):
-        HIRE = "hire", "Hire"
-        MAYBE = "maybe", "Maybe"
-        NO_HIRE = "no_hire", "Do not hire"
+        HIRE = "hire", _("Hire")
+        MAYBE = "maybe", _("Maybe")
+        NO_HIRE = "no_hire", _("Do not hire")
 
     MAX_REC = 20
 
@@ -96,15 +108,17 @@ class InterviewFeedBack(models.Model):
         Interview,
         on_delete=models.CASCADE,
         related_name="feedback",
+        verbose_name=_("Interview"),
     )
 
     rating = models.PositiveSmallIntegerField(
-        validators=[MinValueValidator(1), MaxValueValidator(5)]
+        _("Rating"),
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
     )
 
-    notes = models.TextField(blank=True)
+    notes = models.TextField(_("Notes"), blank=True)
     recommendation = models.CharField(
-        max_length=MAX_REC, choices=Recommendation.choices
+        _("Recommendation"), max_length=MAX_REC, choices=Recommendation.choices
     )
 
     created_by = models.ForeignKey(
@@ -112,20 +126,20 @@ class InterviewFeedBack(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         related_name="interview_feedbacks",
+        verbose_name=_("Created by"),
     )
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(_("Created at"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("Updated at"), auto_now=True)
 
     class Meta:
-        verbose_name = "Interview feedback"
-        verbose_name_plural = "Interviews feedback"
+        verbose_name = _("Interview feedback")
+        verbose_name_plural = _("Interviews feedback")
 
     def __str__(self):
         return (
-            f"Feedback for {self.interview_id}: "
-            f"{self.rating}/5 ({self.recommendation})"
+            f"{_('Interview feedback')} {self.interview_id}: "
+            f"{self.rating}/5 ({self.get_recommendation_display()})"
         )
-
 
 

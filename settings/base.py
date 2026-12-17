@@ -40,11 +40,10 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "apps.users.middleware.UserLanguageMiddleware",
+    "base.i18n.LanguageMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -251,3 +250,4 @@ APPLICATION_RATE_LIMITS = {
 
 INTERVIEW_CACHE_TIMEOUT = 120
 INTERVIEW_LIST_CACHE_TIMEOUT = 60
+

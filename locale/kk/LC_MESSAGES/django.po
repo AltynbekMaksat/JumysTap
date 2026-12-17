@@ -2,11 +2,933 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: JumysTap\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 19:59+0000\n"
 "Language: kk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#: apps/applications/apps.py:8 apps/applications/models.py:348
+msgid "Applications"
+msgstr "Өтініштер"
+
+#: apps/applications/language.py:6
+msgctxt "apps.applications.language.MESSAGES.end_before_start"
+msgid "End date cannot be earlier than start date."
+msgstr "Аяқталу күні басталу күнінен ерте болмауы керек."
+
+#: apps/applications/language.py:7
+msgctxt "apps.applications.language.MESSAGES.cannot_move_record"
+msgid "You cannot move this record to another resume."
+msgstr "Бұл жазбаны басқа түйіндемеге ауыстыруға болмайды."
+
+#: apps/applications/language.py:8
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.mail_reminder_subject"
+msgid "{count} application(s) are waiting for your review"
+msgstr "Қарауды күтіп тұрған өтінімдер: {count}"
+
+#: apps/applications/language.py:9
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.mail_reminder_body"
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"These applications have been waiting for more than {hours} h:\n"
+"{lines}\n"
+"\n"
+"JumysTap"
+msgstr ""
+"Сәлеметсіз бе, {name}!\n"
+"\n"
+"Бұл өтінімдер {hours} сағаттан астам қарауды күтуде:\n"
+"{lines}\n"
+"\n"
+"JumysTap"
+
+#: apps/applications/language.py:10
+msgctxt "apps.applications.language.MESSAGES.skill_name_empty"
+msgid "Skill name cannot be empty."
+msgstr "Дағды атауы бос болмауы керек."
+
+#: apps/applications/language.py:11
+msgctxt "apps.applications.language.MESSAGES.skill_exists"
+msgid "Skill with this name already exists."
+msgstr "Мұндай атаумен дағды бұрыннан бар."
+
+#: apps/applications/language.py:12
+msgctxt "apps.applications.language.MESSAGES.skill_already_added"
+msgid "This skill is already added to the resume."
+msgstr "Бұл дағды түйіндемеге қосылып қойған."
+
+#: apps/applications/language.py:13
+msgctxt "apps.applications.language.MESSAGES.title_empty"
+msgid "Title cannot be empty."
+msgstr "Атауы бос болмауы керек."
+
+#: apps/applications/language.py:14
+msgctxt "apps.applications.language.MESSAGES.too_many_requests"
+msgid "Too many requests. Try again later"
+msgstr "Сұраныстар тым көп. Кейінірек қайталаңыз"
+
+#: apps/applications/language.py:15
+msgctxt "apps.applications.language.MESSAGES.invalid_resume_id"
+msgid "Invalid resume id."
+msgstr "Түйіндеме id-і қате."
+
+#: apps/applications/language.py:16
+msgctxt "apps.applications.language.MESSAGES.translation_exists"
+msgid "This resume already has a translation into this language."
+msgstr "Түйіндеменің бұл тілге аудармасы бұрыннан бар."
+
+#: apps/applications/language.py:17
+msgctxt "apps.applications.language.MESSAGES.translation_same_language"
+msgid "The translation language must differ from the resume language."
+msgstr "Аударма тілі түйіндеме тілінен өзгеше болуы керек."
+
+#: apps/applications/language.py:18
+msgctxt "apps.applications.language.MESSAGES.resume_seekers_only"
+msgid "Only job seekers can manage resumes."
+msgstr "Түйіндемені тек жұмыс іздеушілер басқара алады."
+
+#: apps/applications/language.py:19
+msgctxt "apps.applications.language.MESSAGES.resume_own_data_only"
+msgid "You can manage only your own resume data."
+msgstr "Тек өз түйіндемеңіздің деректерін өзгерте аласыз."
+
+#: apps/applications/language.py:20
+msgctxt "apps.applications.language.MESSAGES.apply_seekers_only"
+msgid "Only job seekers can apply for vacancies."
+msgstr "Бос орындарға тек жұмыс іздеушілер өтінім бере алады."
+
+#: apps/applications/language.py:21
+msgctxt "apps.applications.language.MESSAGES.vacancy_inactive"
+msgid "This vacancy is no longer active."
+msgstr "Бұл бос орын енді белсенді емес."
+
+#: apps/applications/language.py:22
+msgctxt "apps.applications.language.MESSAGES.own_resume_only"
+msgid "You can apply only with your own resume."
+msgstr "Тек өз түйіндемеңізбен өтінім бере аласыз."
+
+#: apps/applications/language.py:23
+msgctxt "apps.applications.language.MESSAGES.already_applied"
+msgid "You have already applied for this vacancy."
+msgstr "Сіз бұл бос орынға өтінім беріп қойғансыз."
+
+#: apps/applications/language.py:24
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.status_same"
+msgid "Application already has status '{status}'."
+msgstr "Өтінімнің мәртебесі қазірдің өзінде «{status}»."
+
+#: apps/applications/language.py:25
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.status_transition"
+msgid "Cannot change status from '{current}' to '{new}'. Allowed: {allowed}."
+msgstr ""
+"Мәртебені «{current}» күйінен «{new}» күйіне ауыстыруға болмайды. Рұқсат: "
+"{allowed}."
+
+#: apps/applications/language.py:26
+msgctxt "apps.applications.language.MESSAGES.status_none"
+msgid "none"
+msgstr "жоқ"
+
+#: apps/applications/language.py:27
+msgctxt "apps.applications.language.MESSAGES.unknown_status"
+msgid "Unknown status."
+msgstr "Белгісіз мәртебе."
+
+#: apps/applications/language.py:28
+msgctxt "apps.applications.language.MESSAGES.vacancy_id_number"
+msgid "Vacancy id must be a number."
+msgstr "Бос орын id-і сан болуы керек."
+
+#: apps/applications/language.py:29
+msgctxt "apps.applications.language.MESSAGES.company_id_number"
+msgid "Company id must be a number."
+msgstr "Компания id-і сан болуы керек."
+
+#: apps/applications/language.py:30
+msgctxt "apps.applications.language.MESSAGES.no_access_application"
+msgid "You do not have access to this application."
+msgstr "Бұл өтінімге қол жеткізуіңіз жоқ."
+
+#: apps/applications/language.py:31
+msgctxt "apps.applications.language.MESSAGES.applicant_only"
+msgid "Only the applicant can change this application."
+msgstr "Өтінімді тек оның авторы өзгерте алады."
+
+#: apps/applications/language.py:32
+msgctxt "apps.applications.language.MESSAGES.cannot_withdraw"
+msgid ""
+"You cannot withdraw an application after an interview or a final decision."
+msgstr ""
+"Сұхбаттан немесе соңғы шешімнен кейін өтінімді қайтарып алуға болмайды."
+
+#: apps/applications/language.py:33
+msgctxt "apps.applications.language.MESSAGES.edit_before_viewed"
+msgid "You can edit the application only before it is viewed."
+msgstr "Өтінімді тек ол қаралғанға дейін өзгертуге болады."
+
+#: apps/applications/language.py:34
+msgctxt "apps.applications.language.MESSAGES.status_employers_only"
+msgid "Only employers can change application status."
+msgstr "Өтінім мәртебесін тек жұмыс берушілер өзгерте алады."
+
+#: apps/applications/language.py:35
+msgctxt "apps.applications.language.MESSAGES.status_vacancy_owner_only"
+msgid "Only the vacancy owner can change the application status."
+msgstr "Өтінім мәртебесін тек бос орын иесі өзгерте алады."
+
+#: apps/applications/language.py:36
+msgctxt "apps.applications.language.MESSAGES.application_submitted"
+msgid "Application submitted."
+msgstr "Өтінім жіберілді."
+
+#: apps/applications/language.py:37
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.mail_status_subject"
+msgid "Your application for \"{vacancy}\": {status}"
+msgstr "«{vacancy}» бос орнына өтініміңіз: {status}"
+
+#: apps/applications/language.py:38
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.mail_status_body"
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"The status of your application for \"{vacancy}\" at {company} has changed to: {status}.\n"
+"{comment}\n"
+"Jumys Tap"
+msgstr ""
+"Сәлеметсіз бе, {name}!\n"
+"\n"
+"{company} компаниясындағы «{vacancy}» бос орнына өтініміңіздің мәртебесі өзгерді: {status}.\n"
+"{comment}\n"
+"Jumys Tap"
+
+#: apps/applications/language.py:39
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.mail_comment"
+msgid "Comment: {comment}\n"
+msgstr "Пікір: {comment}\n"
+
+#: apps/applications/language.py:40
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.mail_new_subject"
+msgid "New application for \"{vacancy}\""
+msgstr "«{vacancy}» бос орнына жаңа өтінім"
+
+#: apps/applications/language.py:41
+#, python-brace-format
+msgctxt "apps.applications.language.MESSAGES.mail_new_body"
+msgid ""
+"Hello, {name}!\n"
+"\n"
+"{applicant} applied for \"{vacancy}\" with the resume \"{resume}\".\n"
+"\n"
+"Jumys Tap"
+msgstr ""
+"Сәлеметсіз бе, {name}!\n"
+"\n"
+"{applicant} «{vacancy}» бос орнына «{resume}» түйіндемесімен өтінім берді.\n"
+"\n"
+"Jumys Tap"
+
+#: apps/applications/language.py:44
+msgctxt "apps.applications.language.STATUS_LABELS.applied"
+msgid "Applied"
+msgstr "Жіберілді"
+
+#: apps/applications/language.py:45
+msgctxt "apps.applications.language.STATUS_LABELS.viewed"
+msgid "Viewed"
+msgstr "Қаралды"
+
+#: apps/applications/language.py:46
+msgctxt "apps.applications.language.STATUS_LABELS.interview"
+msgid "Interview"
+msgstr "Сұхбат"
+
+#: apps/applications/language.py:47
+msgctxt "apps.applications.language.STATUS_LABELS.accepted"
+msgid "Accepted"
+msgstr "Қабылданды"
+
+#: apps/applications/language.py:48
+msgctxt "apps.applications.language.STATUS_LABELS.rejected"
+msgid "Rejected"
+msgstr "Қабылданбады"
+
+#: apps/applications/language.py:51
+msgctxt "apps.applications.language.LEVEL_LABELS.beginner"
+msgid "Beginner"
+msgstr "Бастапқы"
+
+#: apps/applications/language.py:52
+msgctxt "apps.applications.language.LEVEL_LABELS.intermediate"
+msgid "Intermediate"
+msgstr "Орташа"
+
+#: apps/applications/language.py:53
+msgctxt "apps.applications.language.LEVEL_LABELS.advanced"
+msgid "Advanced"
+msgstr "Жоғары"
+
+#: apps/applications/language.py:54
+msgctxt "apps.applications.language.LEVEL_LABELS.expert"
+msgid "Expert"
+msgstr "Сарапшы"
+
+#: apps/applications/models.py:30
+msgid "Beginner"
+msgstr "Бастапқы"
+
+#: apps/applications/models.py:31
+msgid "Intermediate"
+msgstr "Орташа"
+
+#: apps/applications/models.py:32
+msgid "Advanced"
+msgstr "Жоғары"
+
+#: apps/applications/models.py:33
+msgid "Expert"
+msgstr "Сарапшы"
+
+#: apps/applications/models.py:46 apps/applications/models.py:314
+#: apps/companies/models.py:43 apps/users/models.py:46
+msgid "User"
+msgstr "Пайдаланушы"
+
+#: apps/applications/models.py:49 apps/applications/models.py:102
+#: apps/vacancies/models.py:48 apps/vacancies/models.py:141
+msgid "Title"
+msgstr "Атауы"
+
+#: apps/applications/models.py:53 apps/applications/models.py:106
+msgid "Summary"
+msgstr "Қысқаша мәлімет"
+
+#: apps/applications/models.py:57
+msgid "Default"
+msgstr "Әдепкі"
+
+#: apps/applications/models.py:61 apps/applications/models.py:97
+#: apps/companies/models.py:85 apps/vacancies/models.py:106
+#: apps/vacancies/models.py:139
+msgid "Language"
+msgstr "Тіл"
+
+#: apps/applications/models.py:67 apps/applications/models.py:338
+#: apps/applications/models.py:415 apps/companies/models.py:20
+#: apps/companies/models.py:53 apps/companies/models.py:138
+#: apps/interviews/models.py:59 apps/interviews/models.py:132
+#: apps/users/models.py:34 apps/users/models.py:53 apps/vacancies/models.py:10
+#: apps/vacancies/models.py:80 apps/vacancies/models.py:162
+msgid "Created at"
+msgstr "Құрылған күні"
+
+#: apps/applications/models.py:71 apps/applications/models.py:342
+#: apps/companies/models.py:21 apps/companies/models.py:54
+#: apps/companies/models.py:125 apps/interviews/models.py:60
+#: apps/interviews/models.py:133 apps/users/models.py:35
+#: apps/users/models.py:54 apps/vacancies/models.py:11
+#: apps/vacancies/models.py:81
+msgid "Updated at"
+msgstr "Жаңартылған күні"
+
+#: apps/applications/models.py:77 apps/applications/models.py:94
+#: apps/applications/models.py:135 apps/applications/models.py:183
+#: apps/applications/models.py:248 apps/applications/models.py:325
+msgid "Resume"
+msgstr "Түйіндеме"
+
+#: apps/applications/models.py:78
+msgid "Resumes"
+msgstr "Түйіндемелер"
+
+#: apps/applications/models.py:112
+msgid "Resume translation"
+msgstr "Түйіндеме аудармасы"
+
+#: apps/applications/models.py:113
+msgid "Resume translations"
+msgstr "Түйіндеме аудармалары"
+
+#: apps/applications/models.py:138
+msgid "Institution"
+msgstr "Оқу орны"
+
+#: apps/applications/models.py:142
+msgid "Degree"
+msgstr "Дәрежесі"
+
+#: apps/applications/models.py:146
+msgid "Field of study"
+msgstr "Мамандығы"
+
+#: apps/applications/models.py:150 apps/applications/models.py:194
+msgid "Start date"
+msgstr "Басталу күні"
+
+#: apps/applications/models.py:155 apps/applications/models.py:199
+msgid "End date"
+msgstr "Аяқталу күні"
+
+#: apps/applications/models.py:160 apps/applications/models.py:204
+#: apps/companies/models.py:17 apps/companies/models.py:90
+#: apps/vacancies/models.py:9 apps/vacancies/models.py:49
+#: apps/vacancies/models.py:109 apps/vacancies/models.py:142
+msgid "Description"
+msgstr "Сипаттамасы"
+
+#: apps/applications/models.py:166
+msgid "Education"
+msgstr "Білім"
+
+#: apps/applications/models.py:167
+msgid "Educations"
+msgstr "Білім"
+
+#: apps/applications/models.py:186
+msgid "Company name"
+msgstr "Компания атауы"
+
+#: apps/applications/models.py:190
+msgid "Position"
+msgstr "Лауазымы"
+
+#: apps/applications/models.py:210
+msgid "Experience"
+msgstr "Жұмыс тәжірибесі"
+
+#: apps/applications/models.py:211
+msgid "Experiences"
+msgstr "Жұмыс тәжірибесі"
+
+#: apps/applications/models.py:224 apps/companies/models.py:16
+#: apps/companies/models.py:89 apps/vacancies/models.py:8
+#: apps/vacancies/models.py:108
+msgid "Name"
+msgstr "Атауы"
+
+#: apps/applications/models.py:231 apps/applications/models.py:253
+msgid "Skill"
+msgstr "Дағды"
+
+#: apps/applications/models.py:232
+msgid "Skills"
+msgstr "Дағдылар"
+
+#: apps/applications/models.py:256
+msgid "Level"
+msgstr "Деңгейі"
+
+#: apps/applications/models.py:263
+msgid "Resume skill"
+msgstr "Түйіндемедегі дағды"
+
+#: apps/applications/models.py:264
+msgid "Resume skills"
+msgstr "Түйіндемедегі дағдылар"
+
+#: apps/applications/models.py:277
+msgid "Applied"
+msgstr "Жіберілді"
+
+#: apps/applications/models.py:278
+msgid "Viewed"
+msgstr "Қаралды"
+
+#: apps/applications/models.py:279 apps/interviews/models.py:67
+#: apps/interviews/models.py:111
+msgid "Interview"
+msgstr "Сұхбат"
+
+#: apps/applications/models.py:280
+msgid "Accepted"
+msgstr "Қабылданды"
+
+#: apps/applications/models.py:281 apps/companies/models.py:110
+msgid "Rejected"
+msgstr "Қабылданбады"
+
+#: apps/applications/models.py:319 apps/vacancies/models.py:85
+#: apps/vacancies/models.py:136
+msgid "Vacancy"
+msgstr "Бос орын"
+
+#: apps/applications/models.py:328 apps/applications/models.py:377
+#: apps/companies/models.py:120 apps/interviews/models.py:52
+msgid "Status"
+msgstr "Мәртебесі"
+
+#: apps/applications/models.py:334
+msgid "Cover letter"
+msgstr "Ілеспе хат"
+
+#: apps/applications/models.py:347 apps/applications/models.py:374
+#: apps/interviews/models.py:38
+msgid "Application"
+msgstr "Өтініш"
+
+#: apps/applications/models.py:383
+msgid "Changed at"
+msgstr "Өзгертілген күні"
+
+#: apps/applications/models.py:389
+msgid "Changed by"
+msgstr "Кім өзгертті"
+
+#: apps/applications/models.py:392 apps/companies/models.py:52
+msgid "Comment"
+msgstr "Түсініктеме"
+
+#: apps/applications/models.py:398
+msgid "Application status history entry"
+msgstr "Өтініш мәртебесі тарихының жазбасы"
+
+#: apps/applications/models.py:399
+msgid "Application status history"
+msgstr "Өтініш мәртебесінің тарихы"
+
+#: apps/applications/models.py:407 apps/companies/models.py:136
+#: apps/vacancies/models.py:160
+msgid "Event key"
+msgstr "Оқиға кілті"
+
+#: apps/applications/models.py:412 apps/companies/models.py:137
+#: apps/vacancies/models.py:161
+msgid "Recipient"
+msgstr "Алушы"
+
+#: apps/applications/models.py:421
+msgid "Application notification log"
+msgstr "Өтініш хабарламасы журналының жазбасы"
+
+#: apps/applications/models.py:422
+msgid "Application notification logs"
+msgstr "Өтініш хабарламаларының журналы"
+
+#: apps/companies/apps.py:8 apps/companies/models.py:26
+msgid "Companies"
+msgstr "Компаниялар"
+
+#: apps/companies/language.py:9
+msgctxt "apps.companies.language.MESSAGES.company_name_short"
+msgid "Company name must contain at least 2 characters."
+msgstr "Компания атауы кемінде 2 таңбадан тұруы керек."
+
+#: apps/companies/language.py:10
+msgctxt "apps.companies.language.MESSAGES.company_industry_required"
+msgid "Industry cannot be empty."
+msgstr "Компания саласы бос болмауы керек."
+
+#: apps/companies/language.py:11
+msgctxt "apps.companies.language.MESSAGES.review_comment_required"
+msgid "Review comment cannot be empty."
+msgstr "Пікір мәтіні бос болмауы керек."
+
+#: apps/companies/language.py:12
+msgctxt "apps.companies.language.MESSAGES.review_rating_invalid"
+msgid "Rating must be between 1 and 5."
+msgstr "Баға 1 мен 5 аралығында болуы керек."
+
+#: apps/companies/language.py:13
+msgctxt "apps.companies.language.MESSAGES.company_employer_only"
+msgid "Only employers or administrators can modify companies."
+msgstr "Компанияларды тек жұмыс берушілер немесе әкімшілер өзгерте алады."
+
+#: apps/companies/language.py:14
+msgctxt "apps.companies.language.MESSAGES.company_owner_only"
+msgid "Only the company owner or an administrator can modify this company."
+msgstr "Компанияны тек иесі немесе әкімші өзгерте алады."
+
+#: apps/companies/language.py:15
+msgctxt "apps.companies.language.MESSAGES.review_author_only"
+msgid "Only the author or an administrator can modify this review."
+msgstr "Пікірді тек авторы немесе әкімші өзгерте алады."
+
+#: apps/companies/models.py:14
+msgid "Owner"
+msgstr "Иесі"
+
+#: apps/companies/models.py:18 apps/interviews/models.py:47
+#: apps/users/models.py:50 apps/vacancies/models.py:63
+msgid "Location"
+msgstr "Орналасқан жері"
+
+#: apps/companies/models.py:19
+msgid "Industry"
+msgstr "Саласы"
+
+#: apps/companies/models.py:25 apps/companies/models.py:37
+#: apps/companies/models.py:82 apps/companies/models.py:117
+#: apps/vacancies/models.py:40
+msgid "Company"
+msgstr "Компания"
+
+#: apps/companies/models.py:46 apps/interviews/models.py:115
+msgid "Rating"
+msgstr "Бағасы"
+
+#: apps/companies/models.py:58
+msgid "Review"
+msgstr "Пікір"
+
+#: apps/companies/models.py:59
+msgid "Reviews"
+msgstr "Пікірлер"
+
+#: apps/companies/models.py:73 apps/users/models.py:12
+#: apps/vacancies/models.py:94 apps/vacancies/models.py:127
+msgid "English"
+msgstr "Ағылшын тілі"
+
+#: apps/companies/models.py:74 apps/users/models.py:13
+#: apps/vacancies/models.py:95 apps/vacancies/models.py:128
+msgid "Russian"
+msgstr "Орыс тілі"
+
+#: apps/companies/models.py:75 apps/users/models.py:14
+#: apps/vacancies/models.py:96 apps/vacancies/models.py:129
+msgid "Kazakh"
+msgstr "Қазақ тілі"
+
+#: apps/companies/models.py:93
+msgid "Company translation"
+msgstr "Компания аудармасы"
+
+#: apps/companies/models.py:94
+msgid "Company translations"
+msgstr "Компания аудармалары"
+
+#: apps/companies/models.py:108
+msgid "Pending"
+msgstr "Қарастырылуда"
+
+#: apps/companies/models.py:109
+msgid "Approved"
+msgstr "Мақұлданды"
+
+#: apps/companies/models.py:128
+msgid "Company verification"
+msgstr "Компанияны тексеру"
+
+#: apps/companies/models.py:129
+msgid "Company verifications"
+msgstr "Компанияларды тексеру"
+
+#: apps/companies/models.py:141
+msgid "Company notification log"
+msgstr "Компания хабарламасы журналының жазбасы"
+
+#: apps/companies/models.py:142
+msgid "Company notification logs"
+msgstr "Компания хабарламаларының журналы"
+
+#: apps/interviews/apps.py:8 apps/interviews/models.py:68
+msgid "Interviews"
+msgstr "Сұхбаттар"
+
+#: apps/interviews/messages.py:12
+msgctxt "apps.interviews.messages.MESSAGES.must_be_future"
+msgid "Interview must be in the future."
+msgstr "Сұхбат болашақ уақытқа тағайындалуы керек."
+
+#: apps/interviews/messages.py:13
+msgctxt "apps.interviews.messages.MESSAGES.end_after_start"
+msgid "End time must be after start time."
+msgstr "Аяқталу уақыты басталу уақытынан кейін болуы керек."
+
+#: apps/interviews/messages.py:14
+msgctxt "apps.interviews.messages.MESSAGES.overlap"
+msgid "This candidate already has an interview at that time."
+msgstr "Бұл үміткердің осы уақытта басқа сұхбаты бар."
+
+#: apps/interviews/messages.py:15
+msgctxt "apps.interviews.messages.MESSAGES.link_required"
+msgid "Meeting link is required for online interviews."
+msgstr "Онлайн сұхбат үшін кездесу сілтемесі міндетті."
+
+#: apps/interviews/messages.py:16
+msgctxt "apps.interviews.messages.MESSAGES.location_required"
+msgid "Location is required for offline interviews."
+msgstr "Офлайн сұхбат үшін өтетін орны міндетті."
+
+#: apps/interviews/messages.py:17
+msgctxt "apps.interviews.messages.MESSAGES.only_scheduled_editable"
+msgid "Only scheduled interviews can be changed."
+msgstr "Тек жоспарланған сұхбатты ғана өзгертуге болады."
+
+#: apps/interviews/messages.py:18
+msgctxt "apps.interviews.messages.MESSAGES.schedule_own_only"
+msgid "You can only schedule interviews for your own vacancies."
+msgstr "Сұхбатты тек өз вакансияларыңыз бойынша тағайындауға болады."
+
+#: apps/interviews/messages.py:19
+msgctxt "apps.interviews.messages.MESSAGES.vacancy_inactive"
+msgid "This vacancy is no longer active."
+msgstr "Бұл вакансия енді белсенді емес."
+
+#: apps/interviews/messages.py:20
+msgctxt "apps.interviews.messages.MESSAGES.not_shortlisted"
+msgid "Only shortlisted candidates can be invited to an interview."
+msgstr "Сұхбатқа тек іріктелген үміткерлерді шақыруға болады."
+
+#: apps/interviews/messages.py:21
+msgctxt "apps.interviews.messages.MESSAGES.feedback_own_only"
+msgid "You can only record results for your own interviews."
+msgstr "Нәтижені тек өз сұхбаттарыңызға жазуға болады."
+
+#: apps/interviews/messages.py:22
+msgctxt "apps.interviews.messages.MESSAGES.feedback_add_own_only"
+msgid "You can only add feedback to your own interviews."
+msgstr "Пікірді тек өз сұхбаттарыңызға қосуға болады."
+
+#: apps/interviews/messages.py:23
+msgctxt "apps.interviews.messages.MESSAGES.feedback_completed_only"
+msgid "Feedback can only be added to completed interviews."
+msgstr "Пікірді тек аяқталған сұхбатқа қосуға болады."
+
+#: apps/interviews/messages.py:24
+msgctxt "apps.interviews.messages.MESSAGES.feedback_exists"
+msgid "Feedback already exists for this interview."
+msgstr "Бұл сұхбатқа пікір бұрыннан бар."
+
+#: apps/interviews/messages.py:25
+msgctxt "apps.interviews.messages.MESSAGES.not_scheduled"
+msgid "Interview is not in scheduled status."
+msgstr "Сұхбат «жоспарланған» күйінде емес."
+
+#: apps/interviews/messages.py:26
+msgctxt "apps.interviews.messages.MESSAGES.not_started"
+msgid "Interview has not started yet."
+msgstr "Сұхбат әлі басталған жоқ."
+
+#: apps/interviews/messages.py:27
+msgctxt "apps.interviews.messages.MESSAGES.cannot_delete_completed"
+msgid "Completed interviews cannot be deleted."
+msgstr "Аяқталған сұхбатты жоюға болмайды."
+
+#: apps/interviews/messages.py:28
+msgctxt "apps.interviews.messages.MESSAGES.perm_employer_only"
+msgid "Only employers are able to access this resource."
+msgstr "Бұл ресурс тек жұмыс берушілерге қолжетімді."
+
+#: apps/interviews/messages.py:29
+msgctxt "apps.interviews.messages.MESSAGES.perm_owner_only"
+msgid "Only the employer who owns this vacancy can do this."
+msgstr "Бұл әрекетті тек вакансияның иесі жұмыс беруші орындай алады."
+
+#: apps/interviews/messages.py:30
+msgctxt "apps.interviews.messages.MESSAGES.perm_seeker_only"
+msgid "Only the invited job seeker can do this."
+msgstr "Бұл әрекетті тек шақырылған жұмыс іздеуші орындай алады."
+
+#: apps/interviews/messages.py:31
+msgctxt "apps.interviews.messages.MESSAGES.perm_not_participant"
+msgid "You are not a participant of this interview."
+msgstr "Сіз бұл сұхбаттың қатысушысы емессіз."
+
+#: apps/interviews/messages.py:32
+msgctxt "apps.interviews.messages.MESSAGES.status_scheduled"
+msgid "Scheduled"
+msgstr "Жоспарланған"
+
+#: apps/interviews/messages.py:33
+msgctxt "apps.interviews.messages.MESSAGES.status_completed"
+msgid "Completed"
+msgstr "Аяқталған"
+
+#: apps/interviews/messages.py:34
+msgctxt "apps.interviews.messages.MESSAGES.status_cancelled"
+msgid "Cancelled"
+msgstr "Жойылған"
+
+#: apps/interviews/messages.py:35
+msgctxt "apps.interviews.messages.MESSAGES.type_online"
+msgid "Online"
+msgstr "Онлайн"
+
+#: apps/interviews/messages.py:36
+msgctxt "apps.interviews.messages.MESSAGES.type_offline"
+msgid "Offline"
+msgstr "Офлайн"
+
+#: apps/interviews/messages.py:37
+msgctxt "apps.interviews.messages.MESSAGES.type_phone"
+msgid "Phone"
+msgstr "Телефон арқылы"
+
+#: apps/interviews/messages.py:38
+msgctxt "apps.interviews.messages.MESSAGES.notify_scheduled_subject"
+msgid "Interview invitation"
+msgstr "Сұхбатқа шақыру"
+
+#: apps/interviews/messages.py:39
+#, python-brace-format
+msgctxt "apps.interviews.messages.MESSAGES.notify_scheduled_body"
+msgid "An interview is scheduled for {when}."
+msgstr "Сұхбат {when} уақытына тағайындалды."
+
+#: apps/interviews/messages.py:40
+msgctxt "apps.interviews.messages.MESSAGES.notify_rescheduled_subject"
+msgid "Interview rescheduled"
+msgstr "Сұхбат уақыты ауыстырылды"
+
+#: apps/interviews/messages.py:41
+#, python-brace-format
+msgctxt "apps.interviews.messages.MESSAGES.notify_rescheduled_body"
+msgid "The interview was moved from {old} to {when}."
+msgstr "Сұхбат {old} уақытынан {when} уақытына ауыстырылды."
+
+#: apps/interviews/messages.py:42
+msgctxt "apps.interviews.messages.MESSAGES.notify_cancelled_subject"
+msgid "Interview cancelled"
+msgstr "Сұхбат жойылды"
+
+#: apps/interviews/messages.py:43
+#, python-brace-format
+msgctxt "apps.interviews.messages.MESSAGES.notify_cancelled_body"
+msgid "The interview planned for {when} was cancelled."
+msgstr "{when} уақытына жоспарланған сұхбат жойылды."
+
+#: apps/interviews/messages.py:44
+msgctxt "apps.interviews.messages.MESSAGES.notify_reminder_subject"
+msgid "Interview reminder"
+msgstr "Сұхбат туралы еске салу"
+
+#: apps/interviews/messages.py:45
+#, python-brace-format
+msgctxt "apps.interviews.messages.MESSAGES.notify_reminder_body"
+msgid "Reminder: your interview starts at {when}."
+msgstr "Еске салу: сұхбат {when} уақытында өтеді."
+
+#: apps/interviews/models.py:17
+msgid "Online"
+msgstr "Онлайн"
+
+#: apps/interviews/models.py:18
+msgid "Offline"
+msgstr "Офлайн"
+
+#: apps/interviews/models.py:19 apps/users/models.py:49
+msgid "Phone"
+msgstr "Телефон"
+
+#: apps/interviews/models.py:22
+msgid "Scheduled"
+msgstr "Жоспарланған"
+
+#: apps/interviews/models.py:23
+msgid "Completed"
+msgstr "Аяқталған"
+
+#: apps/interviews/models.py:24
+msgid "Cancelled"
+msgstr "Бас тартылған"
+
+#: apps/interviews/models.py:41
+msgid "Date"
+msgstr "Күні"
+
+#: apps/interviews/models.py:42
+msgid "Start time"
+msgstr "Басталу уақыты"
+
+#: apps/interviews/models.py:43
+msgid "End time"
+msgstr "Аяқталу уақыты"
+
+#: apps/interviews/models.py:45
+msgid "Type"
+msgstr "Түрі"
+
+#: apps/interviews/models.py:49
+msgid "Meeting link"
+msgstr "Кездесу сілтемесі"
+
+#: apps/interviews/models.py:58
+msgid "Confirmed at"
+msgstr "Расталған күні"
+
+#: apps/interviews/models.py:62
+msgid "Reminder sent at"
+msgstr "Еске салу жіберілген күн"
+
+#: apps/interviews/models.py:100
+msgid "Hire"
+msgstr "Жұмысқа алу"
+
+#: apps/interviews/models.py:101
+msgid "Maybe"
+msgstr "Күмәнді"
+
+#: apps/interviews/models.py:102
+msgid "Do not hire"
+msgstr "Жұмысқа алмау"
+
+#: apps/interviews/models.py:119
+msgid "Notes"
+msgstr "Жазбалар"
+
+#: apps/interviews/models.py:121
+msgid "Recommendation"
+msgstr "Ұсыныс"
+
+#: apps/interviews/models.py:129
+msgid "Created by"
+msgstr "Кім құрды"
+
+#: apps/interviews/models.py:136
+msgid "Interview feedback"
+msgstr "Сұхбат бойынша пікір"
+
+#: apps/interviews/models.py:137
+msgid "Interviews feedback"
+msgstr "Сұхбаттар бойынша пікірлер"
+
+#: apps/users/apps.py:8
+msgid "Users"
+msgstr "Пайдаланушылар"
+
+#: apps/users/models.py:7
+msgid "Job Seeker"
+msgstr "Жұмыс іздеуші"
+
+#: apps/users/models.py:8
+msgid "Employer"
+msgstr "Жұмыс беруші"
+
+#: apps/users/models.py:18
+msgid "email address"
+msgstr "Электрондық пошта мекенжайы"
+
+#: apps/users/models.py:21
+msgid "Role"
+msgstr "Рөлі"
+
+#: apps/users/models.py:28
+msgid "Preferred language"
+msgstr "Таңдаулы тіл"
+
+#: apps/users/models.py:51
+msgid "Bio"
+msgstr "Өзі туралы"
+
+#: apps/users/models.py:57
+msgid "Job seeker profile"
+msgstr "Жұмыс іздеушінің профилі"
+
+#: apps/users/models.py:58
+msgid "Job seeker profiles"
+msgstr "Жұмыс іздеушілердің профильдері"
 
 #: apps/users/permissions.py:8
 msgid "Only job seekers can access this resource."
@@ -16,21 +938,65 @@ msgstr "Бұл ресурсқа тек жұмыс іздеушілер қол ж
 msgid "You can only access your own resources."
 msgstr "Сіз тек өз ресурстарыңызға қол жеткізе аласыз."
 
-#: apps/users/serializers.py:42 apps/users/serializers.py:98
+#: apps/users/serializers.py:42 apps/users/serializers.py:101
 msgid "A user with this email already exists."
-msgstr "Бұл электрондық пошта мекенжайымен тіркелген пайдаланушы бар."
+msgstr "Мұндай электрондық поштасы бар пайдаланушы бар."
 
 #: apps/users/serializers.py:52
 msgid "Passwords do not match."
 msgstr "Құпиясөздер сәйкес келмейді."
 
-#: apps/users/serializers.py:128
-msgid "Enter a valid phone number."
-msgstr "Дұрыс телефон нөмірін енгізіңіз."
+#: apps/users/serializers.py:131
+msgid "Enter a valid phone number in format +7XXXXXXXXXX."
+msgstr "Телефон нөмірін +7XXXXXXXXXX форматында енгізіңіз."
 
-#: apps/users/serializers.py:138
-msgid "Location cannot exceed 255 characters."
-msgstr "Орналасқан жері 255 таңбадан аспауы керек."
+#: apps/users/tasks.py:37
+msgid "Welcome to JumysTap!"
+msgstr "JumysTap-қа қош келдіңіз!"
+
+#: apps/users/tasks.py:39
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"Welcome to JumysTap!\n"
+"We are glad to have you with us."
+msgstr ""
+"Сәлеметсіз бе, %(name)s!\n"
+"\n"
+"JumysTap-қа қош келдіңіз!\n"
+"Сізді көргенімізге қуаныштымыз."
+
+#: apps/users/tasks.py:66
+msgid "phone number"
+msgstr "телефон нөмірі"
+
+#: apps/users/tasks.py:69
+msgid "location"
+msgstr "орналасқан жері"
+
+#: apps/users/tasks.py:72
+msgid "bio"
+msgstr "өзіңіз туралы"
+
+#: apps/users/tasks.py:77
+msgid "Complete your JumysTap profile"
+msgstr "JumysTap профиліңізді толтырыңыз"
+
+#: apps/users/tasks.py:79
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"Your job seeker profile is not complete yet.\n"
+"Please add: %(fields)s.\n"
+"A complete profile helps employers learn more about you."
+msgstr ""
+"Сәлеметсіз бе, %(name)s!\n"
+"\n"
+"Сіздің профиліңіз толық толтырылмаған.\n"
+"Мыналарды қосыңыз: %(fields)s.\n"
+"Толық профиль жұмыс берушілерге сіз туралы көбірек білуге көмектеседі."
 
 #: apps/users/views.py:45
 msgid "Job seeker profile does not exist."
@@ -39,3 +1005,205 @@ msgstr "Жұмыс іздеушінің профилі жоқ."
 #: apps/users/views.py:62
 msgid "Profile already exists."
 msgstr "Профиль бұрыннан бар."
+
+#: apps/vacancies/apps.py:8 apps/vacancies/models.py:86
+msgid "Vacancies"
+msgstr "Бос орындар"
+
+#: apps/vacancies/language.py:9
+msgctxt "apps.vacancies.language.MESSAGES.category_name_short"
+msgid "Category name must be at least 2 characters long."
+msgstr "Санат атауы кемінде 2 таңбадан тұруы керек."
+
+#: apps/vacancies/language.py:10
+msgctxt "apps.vacancies.language.MESSAGES.vacancy_title_short"
+msgid "Vacancy title must be at least 2 characters long."
+msgstr "Бос жұмыс орнының атауы кемінде 2 таңбадан тұруы керек."
+
+#: apps/vacancies/language.py:11
+msgctxt "apps.vacancies.language.MESSAGES.vacancy_description_empty"
+msgid "Vacancy description cannot be empty."
+msgstr "Бос жұмыс орнының сипаттамасы бос болмауы керек."
+
+#: apps/vacancies/language.py:12
+msgctxt "apps.vacancies.language.MESSAGES.salary_min_negative"
+msgid "Minimum salary cannot be negative."
+msgstr "Ең төменгі жалақы теріс болмауы керек."
+
+#: apps/vacancies/language.py:13
+msgctxt "apps.vacancies.language.MESSAGES.salary_max_negative"
+msgid "Maximum salary cannot be negative."
+msgstr "Ең жоғарғы жалақы теріс болмауы керек."
+
+#: apps/vacancies/language.py:14
+msgctxt "apps.vacancies.language.MESSAGES.salary_range_invalid"
+msgid "Maximum salary must be greater than or equal to minimum salary."
+msgstr "Ең жоғарғы жалақы ең төменгі жалақыдан кем болмауы керек."
+
+#: apps/vacancies/language.py:15
+msgctxt "apps.vacancies.language.MESSAGES.vacancy_employer_only"
+msgid "Only employers or administrators can create vacancies."
+msgstr "Бос жұмыс орындарын тек жұмыс берушілер немесе әкімшілер жасай алады."
+
+#: apps/vacancies/language.py:16
+msgctxt "apps.vacancies.language.MESSAGES.vacancy_owner_only"
+msgid "Only the company owner or an administrator can modify this vacancy."
+msgstr "Бос жұмыс орнын тек компания иесі немесе әкімші өзгерте алады."
+
+#: apps/vacancies/language.py:17
+msgctxt "apps.vacancies.language.MESSAGES.category_admin_only"
+msgid "Only administrators can create, update, or delete job categories."
+msgstr "Санаттарды тек әкімшілер жасай, өзгерте немесе жоя алады."
+
+#: apps/vacancies/models.py:15
+msgid "Job Category"
+msgstr "Бос орын санаты"
+
+#: apps/vacancies/models.py:16
+msgid "Job Categories"
+msgstr "Бос орын санаттары"
+
+#: apps/vacancies/models.py:24
+msgid "Full-time"
+msgstr "Толық жұмыс күні"
+
+#: apps/vacancies/models.py:25
+msgid "Part-time"
+msgstr "Толық емес жұмыс күні"
+
+#: apps/vacancies/models.py:26
+msgid "Contract"
+msgstr "Келісімшарт"
+
+#: apps/vacancies/models.py:27 apps/vacancies/models.py:33
+msgid "Remote"
+msgstr "Қашықтан"
+
+#: apps/vacancies/models.py:28
+msgid "Internship"
+msgstr "Тағылымдама"
+
+#: apps/vacancies/models.py:29
+msgid "Freelance"
+msgstr "Фриланс"
+
+#: apps/vacancies/models.py:32
+msgid "On-site"
+msgstr "Кеңседе"
+
+#: apps/vacancies/models.py:34
+msgid "Hybrid"
+msgstr "Аралас формат"
+
+#: apps/vacancies/models.py:46 apps/vacancies/models.py:103
+msgid "Category"
+msgstr "Санат"
+
+#: apps/vacancies/models.py:50 apps/vacancies/models.py:143
+msgid "Requirements"
+msgstr "Талаптар"
+
+#: apps/vacancies/models.py:52
+msgid "Employment type"
+msgstr "Жұмыспен қамту түрі"
+
+#: apps/vacancies/models.py:58
+msgid "Work type"
+msgstr "Жұмыс форматы"
+
+#: apps/vacancies/models.py:65
+msgid "Minimum salary"
+msgstr "Ең төменгі жалақы"
+
+#: apps/vacancies/models.py:72
+msgid "Maximum salary"
+msgstr "Ең жоғары жалақы"
+
+#: apps/vacancies/models.py:78
+msgid "Is active"
+msgstr "Белсенді"
+
+#: apps/vacancies/models.py:79
+msgid "Expires at"
+msgstr "Жарамдылық мерзімі"
+
+#: apps/vacancies/models.py:112
+msgid "Job category translation"
+msgstr "Бос орын санатының аудармасы"
+
+#: apps/vacancies/models.py:113
+msgid "Job category translations"
+msgstr "Бос орын санаттарының аудармалары"
+
+#: apps/vacancies/models.py:146
+msgid "Vacancy translation"
+msgstr "Бос орын аудармасы"
+
+#: apps/vacancies/models.py:147
+msgid "Vacancy translations"
+msgstr "Бос орын аудармалары"
+
+#: apps/vacancies/models.py:165
+msgid "Vacancy notification log"
+msgstr "Бос орын хабарламасы журналының жазбасы"
+
+#: apps/vacancies/models.py:166
+msgid "Vacancy notification logs"
+msgstr "Бос орын хабарламаларының журналы"
+
+#: apps/vacancies/tasks.py:57
+msgid "Your vacancy has been published"
+msgstr "Сіздің бос орныңыз жарияланды"
+
+#: apps/vacancies/tasks.py:59
+#, python-format
+msgid ""
+"Company: %(company)s\n"
+"Vacancy: %(vacancy)s\n"
+"Category: %(category)s"
+msgstr ""
+"Компания: %(company)s\n"
+"Бос орын: %(vacancy)s\n"
+"Санат: %(category)s"
+
+#: apps/vacancies/tasks.py:93
+msgid "Vacancy activated"
+msgstr "Бос орын белсендірілді"
+
+#: apps/vacancies/tasks.py:94
+msgid "Your vacancy is now active."
+msgstr "Сіздің бос орныңыз енді белсенді."
+
+#: apps/vacancies/tasks.py:96
+msgid "Vacancy deactivated"
+msgstr "Бос орын өшірілді"
+
+#: apps/vacancies/tasks.py:97
+msgid "Your vacancy has been deactivated."
+msgstr "Сіздің бос орныңыз өшірілді."
+
+#: apps/vacancies/tasks.py:98
+#, python-format
+msgid ""
+"Company: %(company)s\n"
+"Vacancy: %(vacancy)s"
+msgstr ""
+"Компания: %(company)s\n"
+"Бос орын: %(vacancy)s"
+
+#: apps/vacancies/tasks.py:129
+msgid "Your vacancy has expired"
+msgstr "Бос орныңыздың мерзімі аяқталды"
+
+#: apps/vacancies/tasks.py:131
+#, python-format
+msgid ""
+"Company: %(company)s\n"
+"Vacancy '%(vacancy)s' has expired and was deactivated."
+msgstr ""
+"Компания: %(company)s\n"
+"«%(vacancy)s» бос орнының мерзімі аяқталып, ол өшірілді."
+
+#: settings/rate_limit.py:73
+msgid "Too many requests. Try again later."
+msgstr "Сұраулар тым көп. Кейінірек қайталап көріңіз."

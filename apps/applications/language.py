@@ -1,274 +1,69 @@
-from django.utils import translation
+from django.utils.translation import pgettext_lazy
 
-from settings.language import DEFAULT_LANGUAGE, normalize_language
+from base.i18n import current_language, render_text
 
 MESSAGES = {
-    "end_before_start": {
-        "en": "End date cannot be earlier than start date.",
-        "ru": "Дата окончания не может быть раньше даты начала.",
-        "kk": "Аяқталу күні басталу күнінен ерте болмауы керек.",
-    },
-    "cannot_move_record": {
-        "en": "You cannot move this record to another resume.",
-        "ru": "Эту запись нельзя перенести в другое резюме.",
-        "kk": "Бұл жазбаны басқа түйіндемеге ауыстыруға болмайды.",
-    },
-    "mail_reminder_subject": {
-        "en": "{count} application(s) are waiting for your review",
-        "ru": "Заявок, ожидающих рассмотрения: {count}",
-        "kk": "Қарауды күтіп тұрған өтінімдер: {count}",
-    },
-    "mail_reminder_body": {
-        "en": (
-            "Hello, {name}!\n\nThese applications have been waiting "
-            "for more than {hours} h:\n{lines}\n\nJumysTap"
-        ),
-        "ru": (
-            "Здравствуйте, {name}!\n\nЭти заявки ждут рассмотрения "
-            "больше чем {hours} ч:\n{lines}\n\nJumysTap"
-        ),
-        "kk": (
-            "Сәлеметсіз бе, {name}!\n\nБұл өтінімдер {hours} сағаттан "
-            "астам қарауды күтуде:\n{lines}\n\nJumysTap"
-        ),
-    },
-    "skill_name_empty": {
-        "en": "Skill name cannot be empty.",
-        "ru": "Название навыка не может быть пустым.",
-        "kk": "Дағды атауы бос болмауы керек.",
-    },
-    "skill_exists": {
-        "en": "Skill with this name already exists.",
-        "ru": "Навык с таким названием уже существует.",
-        "kk": "Мұндай атаумен дағды бұрыннан бар.",
-    },
-    "skill_already_added": {
-        "en": "This skill is already added to the resume.",
-        "ru": "Этот навык уже добавлен в резюме.",
-        "kk": "Бұл дағды түйіндемеге қосылып қойған.",
-    },
-    "title_empty": {
-        "en": "Title cannot be empty.",
-        "ru": "Название не может быть пустым.",
-        "kk": "Атауы бос болмауы керек.",
-    },
-    "too_many_requests": {
-        "en": "Too many requests. Try again later",
-        "ru": "Слишком много запросов. Попробуйте позже",
-        "kk": "Сұраныстар тым көп. Кейінірек қайталаңыз",
-    },
-    "invalid_resume_id": {
-        "en": "Invalid resume id.",
-        "ru": "Неверный id резюме.",
-        "kk": "Түйіндеме id-і қате.",
-    },
-    "translation_exists": {
-        "en": "This resume already has a translation into this language.",
-        "ru": "У резюме уже есть перевод на этот язык.",
-        "kk": "Түйіндеменің бұл тілге аудармасы бұрыннан бар.",
-    },
-    "translation_same_language": {
-        "en": "The translation language must differ from the resume language.",
-        "ru": "Язык перевода должен отличаться от языка резюме.",
-        "kk": "Аударма тілі түйіндеме тілінен өзгеше болуы керек.",
-    },
-    "resume_seekers_only": {
-        "en": "Only job seekers can manage resumes.",
-        "ru": "Управлять резюме могут только соискатели.",
-        "kk": "Түйіндемені тек жұмыс іздеушілер басқара алады.",
-    },
-    "resume_own_data_only": {
-        "en": "You can manage only your own resume data.",
-        "ru": "Можно менять только данные своих резюме.",
-        "kk": "Тек өз түйіндемеңіздің деректерін өзгерте аласыз.",
-    },
-    "apply_seekers_only": {
-        "en": "Only job seekers can apply for vacancies.",
-        "ru": "Откликаться на вакансии могут только соискатели.",
-        "kk": "Бос орындарға тек жұмыс іздеушілер өтінім бере алады.",
-    },
-    "vacancy_inactive": {
-        "en": "This vacancy is no longer active.",
-        "ru": "Эта вакансия больше не активна.",
-        "kk": "Бұл бос орын енді белсенді емес.",
-    },
-    "own_resume_only": {
-        "en": "You can apply only with your own resume.",
-        "ru": "Откликаться можно только со своим резюме.",
-        "kk": "Тек өз түйіндемеңізбен өтінім бере аласыз.",
-    },
-    "already_applied": {
-        "en": "You have already applied for this vacancy.",
-        "ru": "Вы уже откликнулись на эту вакансию.",
-        "kk": "Сіз бұл бос орынға өтінім беріп қойғансыз.",
-    },
-    "status_same": {
-        "en": "Application already has status '{status}'.",
-        "ru": "У заявки уже статус «{status}».",
-        "kk": "Өтінімнің мәртебесі қазірдің өзінде «{status}».",
-    },
-    "status_transition": {
-        "en": (
-            "Cannot change status from '{current}' to '{new}'. "
-            "Allowed: {allowed}."
-        ),
-        "ru": (
-            "Нельзя сменить статус с «{current}» на «{new}». "
-            "Можно: {allowed}."
-        ),
-        "kk": (
-            "Мәртебені «{current}» күйінен «{new}» күйіне "
-            "ауыстыруға болмайды. Рұқсат: {allowed}."
-        ),
-    },
-    "status_none": {
-        "en": "none",
-        "ru": "нельзя",
-        "kk": "жоқ",
-    },
-    "unknown_status": {
-        "en": "Unknown status.",
-        "ru": "Неизвестный статус.",
-        "kk": "Белгісіз мәртебе.",
-    },
-    "vacancy_id_number": {
-        "en": "Vacancy id must be a number.",
-        "ru": "id вакансии должен быть числом.",
-        "kk": "Бос орын id-і сан болуы керек.",
-    },
-    "company_id_number": {
-        "en": "Company id must be a number.",
-        "ru": "id компании должен быть числом.",
-        "kk": "Компания id-і сан болуы керек.",
-    },
-    "no_access_application": {
-        "en": "You do not have access to this application.",
-        "ru": "У вас нет доступа к этой заявке.",
-        "kk": "Бұл өтінімге қол жеткізуіңіз жоқ.",
-    },
-    "applicant_only": {
-        "en": "Only the applicant can change this application.",
-        "ru": "Изменять заявку может только её автор.",
-        "kk": "Өтінімді тек оның авторы өзгерте алады.",
-    },
-    "cannot_withdraw": {
-        "en": (
-            "You cannot withdraw an application after an interview "
-            "or a final decision."
-        ),
-        "ru": (
-            "Нельзя отозвать заявку после интервью "
-            "или окончательного решения."
-        ),
-        "kk": (
-            "Сұхбаттан немесе соңғы шешімнен кейін өтінімді "
-            "қайтарып алуға болмайды."
-        ),
-    },
-    "edit_before_viewed": {
-        "en": "You can edit the application only before it is viewed.",
-        "ru": "Изменить заявку можно только до того, как её просмотрели.",
-        "kk": "Өтінімді тек ол қаралғанға дейін өзгертуге болады.",
-    },
-    "status_employers_only": {
-        "en": "Only employers can change application status.",
-        "ru": "Менять статус заявки могут только работодатели.",
-        "kk": "Өтінім мәртебесін тек жұмыс берушілер өзгерте алады.",
-    },
-    "status_vacancy_owner_only": {
-        "en": "Only the vacancy owner can change the application status.",
-        "ru": "Менять статус заявки может только владелец вакансии.",
-        "kk": "Өтінім мәртебесін тек бос орын иесі өзгерте алады.",
-    },
-    "application_submitted": {
-        "en": "Application submitted.",
-        "ru": "Заявка отправлена.",
-        "kk": "Өтінім жіберілді.",
-    },
-    "mail_status_subject": {
-        "en": "Your application for \"{vacancy}\": {status}",
-        "ru": "Ваша заявка на «{vacancy}»: {status}",
-        "kk": "«{vacancy}» бос орнына өтініміңіз: {status}",
-    },
-    "mail_status_body": {
-        "en": (
-            "Hello, {name}!\n\nThe status of your application "
-            "for \"{vacancy}\" at {company} has changed to: "
-            "{status}.\n{comment}\nJumys Tap"
-        ),
-        "ru": (
-            "Здравствуйте, {name}!\n\nСтатус вашей заявки "
-            "на «{vacancy}» в компании {company} изменился: "
-            "{status}.\n{comment}\nJumys Tap"
-        ),
-        "kk": (
-            "Сәлеметсіз бе, {name}!\n\n{company} компаниясындағы "
-            "«{vacancy}» бос орнына өтініміңіздің мәртебесі "
-            "өзгерді: {status}.\n{comment}\nJumys Tap"
-        ),
-    },
-    "mail_comment": {
-        "en": "Comment: {comment}\n",
-        "ru": "Комментарий: {comment}\n",
-        "kk": "Пікір: {comment}\n",
-    },
-    "mail_new_subject": {
-        "en": "New application for \"{vacancy}\"",
-        "ru": "Новая заявка на «{vacancy}»",
-        "kk": "«{vacancy}» бос орнына жаңа өтінім",
-    },
-    "mail_new_body": {
-        "en": (
-            "Hello, {name}!\n\n{applicant} applied for \"{vacancy}\" "
-            "with the resume \"{resume}\".\n\nJumys Tap"
-        ),
-        "ru": (
-            "Здравствуйте, {name}!\n\nНовый отклик на «{vacancy}» "
-            "от {applicant} с резюме «{resume}».\n\nJumys Tap"
-        ),
-        "kk": (
-            "Сәлеметсіз бе, {name}!\n\n{applicant} «{vacancy}» "
-            "бос орнына «{resume}» түйіндемесімен өтінім берді."
-            "\n\nJumys Tap"
-        ),
-    },
+    'end_before_start': pgettext_lazy('apps.applications.language.MESSAGES.end_before_start', 'End date cannot be earlier than start date.'),
+    'cannot_move_record': pgettext_lazy('apps.applications.language.MESSAGES.cannot_move_record', 'You cannot move this record to another resume.'),
+    'mail_reminder_subject': pgettext_lazy('apps.applications.language.MESSAGES.mail_reminder_subject', '{count} application(s) are waiting for your review'),
+    'mail_reminder_body': pgettext_lazy('apps.applications.language.MESSAGES.mail_reminder_body', 'Hello, {name}!\n\nThese applications have been waiting for more than {hours} h:\n{lines}\n\nJumysTap'),
+    'skill_name_empty': pgettext_lazy('apps.applications.language.MESSAGES.skill_name_empty', 'Skill name cannot be empty.'),
+    'skill_exists': pgettext_lazy('apps.applications.language.MESSAGES.skill_exists', 'Skill with this name already exists.'),
+    'skill_already_added': pgettext_lazy('apps.applications.language.MESSAGES.skill_already_added', 'This skill is already added to the resume.'),
+    'title_empty': pgettext_lazy('apps.applications.language.MESSAGES.title_empty', 'Title cannot be empty.'),
+    'too_many_requests': pgettext_lazy('apps.applications.language.MESSAGES.too_many_requests', 'Too many requests. Try again later'),
+    'invalid_resume_id': pgettext_lazy('apps.applications.language.MESSAGES.invalid_resume_id', 'Invalid resume id.'),
+    'translation_exists': pgettext_lazy('apps.applications.language.MESSAGES.translation_exists', 'This resume already has a translation into this language.'),
+    'translation_same_language': pgettext_lazy('apps.applications.language.MESSAGES.translation_same_language', 'The translation language must differ from the resume language.'),
+    'resume_seekers_only': pgettext_lazy('apps.applications.language.MESSAGES.resume_seekers_only', 'Only job seekers can manage resumes.'),
+    'resume_own_data_only': pgettext_lazy('apps.applications.language.MESSAGES.resume_own_data_only', 'You can manage only your own resume data.'),
+    'apply_seekers_only': pgettext_lazy('apps.applications.language.MESSAGES.apply_seekers_only', 'Only job seekers can apply for vacancies.'),
+    'vacancy_inactive': pgettext_lazy('apps.applications.language.MESSAGES.vacancy_inactive', 'This vacancy is no longer active.'),
+    'own_resume_only': pgettext_lazy('apps.applications.language.MESSAGES.own_resume_only', 'You can apply only with your own resume.'),
+    'already_applied': pgettext_lazy('apps.applications.language.MESSAGES.already_applied', 'You have already applied for this vacancy.'),
+    'status_same': pgettext_lazy('apps.applications.language.MESSAGES.status_same', "Application already has status '{status}'."),
+    'status_transition': pgettext_lazy('apps.applications.language.MESSAGES.status_transition', "Cannot change status from '{current}' to '{new}'. Allowed: {allowed}."),
+    'status_none': pgettext_lazy('apps.applications.language.MESSAGES.status_none', 'none'),
+    'unknown_status': pgettext_lazy('apps.applications.language.MESSAGES.unknown_status', 'Unknown status.'),
+    'vacancy_id_number': pgettext_lazy('apps.applications.language.MESSAGES.vacancy_id_number', 'Vacancy id must be a number.'),
+    'company_id_number': pgettext_lazy('apps.applications.language.MESSAGES.company_id_number', 'Company id must be a number.'),
+    'no_access_application': pgettext_lazy('apps.applications.language.MESSAGES.no_access_application', 'You do not have access to this application.'),
+    'applicant_only': pgettext_lazy('apps.applications.language.MESSAGES.applicant_only', 'Only the applicant can change this application.'),
+    'cannot_withdraw': pgettext_lazy('apps.applications.language.MESSAGES.cannot_withdraw', 'You cannot withdraw an application after an interview or a final decision.'),
+    'edit_before_viewed': pgettext_lazy('apps.applications.language.MESSAGES.edit_before_viewed', 'You can edit the application only before it is viewed.'),
+    'status_employers_only': pgettext_lazy('apps.applications.language.MESSAGES.status_employers_only', 'Only employers can change application status.'),
+    'status_vacancy_owner_only': pgettext_lazy('apps.applications.language.MESSAGES.status_vacancy_owner_only', 'Only the vacancy owner can change the application status.'),
+    'application_submitted': pgettext_lazy('apps.applications.language.MESSAGES.application_submitted', 'Application submitted.'),
+    'mail_status_subject': pgettext_lazy('apps.applications.language.MESSAGES.mail_status_subject', 'Your application for "{vacancy}": {status}'),
+    'mail_status_body': pgettext_lazy('apps.applications.language.MESSAGES.mail_status_body', 'Hello, {name}!\n\nThe status of your application for "{vacancy}" at {company} has changed to: {status}.\n{comment}\nJumys Tap'),
+    'mail_comment': pgettext_lazy('apps.applications.language.MESSAGES.mail_comment', 'Comment: {comment}\n'),
+    'mail_new_subject': pgettext_lazy('apps.applications.language.MESSAGES.mail_new_subject', 'New application for "{vacancy}"'),
+    'mail_new_body': pgettext_lazy('apps.applications.language.MESSAGES.mail_new_body', 'Hello, {name}!\n\n{applicant} applied for "{vacancy}" with the resume "{resume}".\n\nJumys Tap'),
 }
-
 STATUS_LABELS = {
-    "applied": {"en": "Applied", "ru": "Отправлена", "kk": "Жіберілді"},
-    "viewed": {"en": "Viewed", "ru": "Просмотрена", "kk": "Қаралды"},
-    "interview": {"en": "Interview", "ru": "Интервью", "kk": "Сұхбат"},
-    "accepted": {"en": "Accepted", "ru": "Принята", "kk": "Қабылданды"},
-    "rejected": {"en": "Rejected", "ru": "Отклонена", "kk": "Қабылданбады"},
+    'applied': pgettext_lazy('apps.applications.language.STATUS_LABELS.applied', 'Applied'),
+    'viewed': pgettext_lazy('apps.applications.language.STATUS_LABELS.viewed', 'Viewed'),
+    'interview': pgettext_lazy('apps.applications.language.STATUS_LABELS.interview', 'Interview'),
+    'accepted': pgettext_lazy('apps.applications.language.STATUS_LABELS.accepted', 'Accepted'),
+    'rejected': pgettext_lazy('apps.applications.language.STATUS_LABELS.rejected', 'Rejected'),
 }
-
 LEVEL_LABELS = {
-    "beginner": {"en": "Beginner", "ru": "Начальный", "kk": "Бастапқы"},
-    "intermediate": {"en": "Intermediate", "ru": "Средний", "kk": "Орташа"},
-    "advanced": {"en": "Advanced", "ru": "Продвинутый", "kk": "Жоғары"},
-    "expert": {"en": "Expert", "ru": "Эксперт", "kk": "Сарапшы"},
+    'beginner': pgettext_lazy('apps.applications.language.LEVEL_LABELS.beginner', 'Beginner'),
+    'intermediate': pgettext_lazy('apps.applications.language.LEVEL_LABELS.intermediate', 'Intermediate'),
+    'advanced': pgettext_lazy('apps.applications.language.LEVEL_LABELS.advanced', 'Advanced'),
+    'expert': pgettext_lazy('apps.applications.language.LEVEL_LABELS.expert', 'Expert'),
 }
-
-
-def current_language():
-    return normalize_language(translation.get_language()) or DEFAULT_LANGUAGE
-
-
-def _pick(variants, language=None):
-    language = normalize_language(language) or current_language()
-    return variants.get(language, variants[DEFAULT_LANGUAGE])
 
 
 def t(key, language=None, **kwargs):
-    text = _pick(MESSAGES[key], language)
-    return text.format(**kwargs) if kwargs else text
+    return render_text(MESSAGES[key], language, **kwargs)
 
 
 def status_label(status, language=None):
-    variants = STATUS_LABELS.get(status)
-    return _pick(variants, language) if variants else status
+    text = STATUS_LABELS.get(status)
+    return render_text(text, language) if text else status
 
 
 def level_label(level, language=None):
-    variants = LEVEL_LABELS.get(level)
-    return _pick(variants, language) if variants else level
+    text = LEVEL_LABELS.get(level)
+    return render_text(text, language) if text else level
