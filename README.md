@@ -6,7 +6,7 @@
 
 ## Key Features
 
-- **Custom User & Role Management (`apps.users`):** Custom `User` model with username authentication, JWT tokens (`SimpleJWT`), user roles (`job_seeker`, `employer`), preferred language persistence, and `JobSeekerProfile`.
+- **Custom User & Role Management (`apps.users`):** Custom `User` model with email authentication, JWT tokens (`SimpleJWT`), user roles (`job_seeker`, `employer`), preferred language persistence, and `JobSeekerProfile`.
 - **Company Profiles & Verification (`apps.companies`):** Company management, verification workflow (`pending`, `approved`, `rejected`), ratings & reviews with uniqueness constraints, and multilingual translations.
 - **Vacancies & Job Categories (`apps.vacancies`):** Advanced filtering (category, company, employment/work type, salary range, active status), search, ordering, custom pagination, Redis cache invalidation, and rate limiting.
 - **Resumes & Applications (`apps.applications`):** Structured resumes (`Education`, `Experience`, `Skill`, `ResumeSkill`), state-machine validated application status transitions (`applied` -> `viewed` -> `interview` -> `accepted`/`rejected`), and full status audit history.
@@ -36,9 +36,9 @@ JumysTap/
 │   ├── vacancies/      # Job categories, vacancies, Redis caching, rate limits
 │   ├── applications/   # Resumes, skills, applications, status history
 │   └── interviews/     # Interviews, reminders, interview feedback
-├── base/               # Shared pagination, serializer mixins, cache utilities and translations
+├── base/               # Shared CustomPageNumberPagination and ActionSerializerMixin
 ├── docs/               # Database ER diagram (er_diagram.png)
-├── locale/             # Gettext catalogs (ru, kk; English source strings)
+├── locale/             # Translation files (en, ru, kk)
 ├── requirements/       # Environment dependencies
 └── settings/           # Modular Django settings, URLs, Celery config
 
@@ -69,15 +69,15 @@ pip install -r requirements/base.txt
 ### 3. Configure environment variables
 Create a `.env` file in the project root with your database, secret key, and Redis settings:
 ```env
-DJANGO_SECRET_KEY=your-secret-key
+SECRET_KEY=your-secret-key
+DEBUG=True
 DB_NAME=jumystap
 DB_USER=postgres
 DB_PASSWORD=postgres
 DB_HOST=localhost
 DB_PORT=5432
-REDIS_URL=redis://localhost:6379/1
-CELERY_BROKER_URL=redis://localhost:6379/0
-CELERY_RESULT_BACKEND=redis://localhost:6379/0
+REDIS_URL=redis://localhost:6379/0
+CELERY_BROKER_URL=redis://localhost:6379/1
 ```
 
 ### 4. Apply migrations and seed initial data
@@ -102,11 +102,11 @@ celery -A settings beat -l info
 | Module | Base Prefix | Key Endpoints |
 | :--- | :--- | :--- |
 | **Users & Auth** | `/api/users/` | `register/`, `login/`, `token/refresh/`, `me/`, `profile/` |
-| **Companies** | `/api/companies/` | `/`, `/{id}/`, `/{id}/reviews/` (verification is managed in Django Admin) |
+| **Companies** | `/api/companies/` | `/`, `/{id}/`, `/{id}/reviews/`, `/{id}/verification/` |
 | **Vacancies** | `/api/vacancies/` | `/`, `/{id}/`, `categories/`, `categories/{id}/` |
 | **Resumes** | `/api/resumes/` | `/`, `/{id}/`, `educations/`, `experiences/`, `skills/` |
 | **Applications** | `/api/applications/` | `/`, `/{id}/`, `/{id}/status/`, `/{id}/history/` |
-| **Interviews** | `/api/interviews/` | `interviews/`, `interviews/{id}/`, `interviews/{id}/confirm/`, `interview-feedbacks/` |
+| **Interviews** | `/api/interviews/` | `/`, `/{id}/`, `/{id}/confirm/`, `/{id}/feedback/` |
 
 ---
 
@@ -123,32 +123,3 @@ celery -A settings beat -l info
 - **Dauirkhankyzy Balnur** — Companies, Verification & Reviews
 - **Aigerim** — Resumes, Applications & Status Workflow
 - **Ayala Nurakyn** — Interviews & Feedback
-
-## Localization
-
-System messages are translated using Django gettext. English is the source language;
-Russian and Kazakh catalogs are stored in `locale/`. Content translations remain in
-existing database models. The language priority is `?lang=`, `Accept-Language`,
-user preference, then English. Redis caches the user preference. Celery tasks select
-the recipient's language explicitly. To update catalogs (GNU gettext is required):
-
-```bash
-python manage.py makemessages -l ru -l kk
-python manage.py compilemessages
-```
-
-## Verification
-
-Start PostgreSQL and Redis before running the following commands. Run seeds only on a
-dedicated demo database, never on a public production deployment.
-
-```bash
-python manage.py check
-python manage.py makemigrations --check --dry-run
-python manage.py migrate
-python manage.py seed_all
-python manage.py test
-```
-
-Use the `X-Cache` header to inspect HIT/MISS on cached API endpoints. See
-`docs/er_diagram.png` for the project models and relationships.

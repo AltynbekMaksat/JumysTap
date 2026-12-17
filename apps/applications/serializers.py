@@ -4,7 +4,7 @@ from rest_framework import serializers
 from apps.users.models import Role
 from .notifications import enqueue_new_application
 from .services import change_application_status
-from .language import status_label, t
+from .language import status_label
 
 from .models import (
     STATUS_TRANSITIONS,
@@ -85,22 +85,22 @@ class ApplicationCreateSerializer(serializers.ModelSerializer):
 
         if user.role != Role.JOB_SEEKER:
             raise serializers.ValidationError(
-                t("apply_seekers_only")
+                "Only job seekers can apply for vacancies"
             )
 
         if not vacancy.is_active:
             raise serializers.ValidationError(
-                {"vacancy": t("vacancy_inactive")}
+                {"vacancy": "This vacancy is no longer active"}
             )
 
         if resume.user_id != user.pk:
             raise serializers.ValidationError(
-                {"resume": t("own_resume_only")}
+                {"resume": "You can apply only with your own resume"}
             )
 
         if Application.objects.filter(user=user, vacancy=vacancy).exists():
             raise serializers.ValidationError(
-                {"vacancy": t("already_applied")}
+                {"vacancy": "You have already applied for this vacancy"}
             )
         return attrs
 
@@ -122,7 +122,7 @@ class ApplicationCreateSerializer(serializers.ModelSerializer):
                 )
         except IntegrityError:
             raise serializers.ValidationError(
-                {"vacancy": t("already_applied")}
+                {"vacancy": "You have already applied for this vacancy"}
             )
         enqueue_new_application(application)
         return application
@@ -142,12 +142,13 @@ class ApplicationStatusUpdateSerializer(serializers.Serializer):
         current = self.instance.status
         if value == current:
             raise serializers.ValidationError(
-                t("status_same", status=value)
+                f"Application already has status '{value}'"
             )
         if value not in STATUS_TRANSITIONS[current]:
             allowed = ", ".join(sorted(STATUS_TRANSITIONS[current])) or "none"
             raise serializers.ValidationError(
-                t("status_transition", current=current, new=value, allowed=allowed)
+                f"Cannot change status from '{current}' to '{value}'. "
+                f"Allowed: {allowed}"
             )
         return value
 

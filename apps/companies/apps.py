@@ -6,4 +6,4 @@ class CompaniesConfig(AppConfig):
     name = "apps.companies"
 
     def ready(self):
-        from . import cache_extra_signals, signals  # noqa: F401
+        from . import cache_extra_signals  # noqa: F401

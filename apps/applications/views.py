@@ -1,7 +1,7 @@
 from typing import ClassVar
 
 from django.conf import settings
-from base.cache import access_scope, cached_response, get_version
+from django.core.cache import cache
 from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ErrorDetail, Throttled, ValidationError
@@ -35,13 +35,22 @@ class ApplicationCacheMixin:
         user = request.user
         key = make_cache_key(
             prefix,
-            access_scope(user),
+            user.pk,
             get_user_version(user),
-            get_version("applications:related:version"),
             current_language(),
-            request.build_absolute_uri(),
+            request.get_full_path(),
         )
-        return cached_response(key, APPLICATION_TTL, callback)
+        data = cache.get(key)
+        if data is not None:
+            response = Response(data)
+            response["X-Cache"] = "HIT"
+            return response
+
+        response = callback()
+        if response.status_code == 200:
+            cache.set(key, response.data, APPLICATION_TTL)
+        response["X-Cache"] = "MISS"
+        return response
 
 
 class ApplicationViewSet(
@@ -130,7 +139,6 @@ class ApplicationViewSet(
         limit=READ_LIMIT, period=READ_PERIOD, scope="applications-read"
     )
     def retrieve(self, request, *args, **kwargs):
-        self.get_object()
         return self.cached_response(
             request,
             "detail",
@@ -179,7 +187,6 @@ class ApplicationViewSet(
         limit=READ_LIMIT, period=READ_PERIOD, scope="applications-read"
     )
     def history(self, request, pk=None):
-        self.get_object()
         def load():
             application = self.get_object()
             serializer = ApplicationStatusHistorySerializer(

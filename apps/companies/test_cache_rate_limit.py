@@ -75,7 +75,7 @@ class CompanyCacheRateLimitTests(APITestCase):
         second_response = self.client.get("/api/companies/")
         self.assertEqual(second_response.status_code, 200)
         self.assertEqual(
-            second_response.data["results"][0]["name"],
+            second_response.data[0]["name"],
             "New Company Name",
         )
 
@@ -88,7 +88,7 @@ class CompanyCacheRateLimitTests(APITestCase):
 
         first = self.client.get(url)
         self.assertEqual(first.status_code, 200)
-        self.assertEqual(len(first.data["results"]), 0)
+        self.assertEqual(len(first.data), 0)
 
         with (
             patch("celery.app.task.Task.apply_async"),
@@ -102,20 +102,20 @@ class CompanyCacheRateLimitTests(APITestCase):
 
         after_create = self.client.get(url)
         self.assertEqual(after_create.status_code, 200)
-        self.assertEqual(len(after_create.data["results"]), 1)
+        self.assertEqual(len(after_create.data), 1)
 
         with self.captureOnCommitCallbacks(execute=True):
             review.rating = 5
             review.save(update_fields=["rating"])
 
         after_update = self.client.get(url)
-        self.assertEqual(after_update.data["results"][0]["rating"], 5)
+        self.assertEqual(after_update.data[0]["rating"], 5)
 
         with self.captureOnCommitCallbacks(execute=True):
             review.delete()
 
         after_delete = self.client.get(url)
-        self.assertEqual(len(after_delete.data["results"]), 0)
+        self.assertEqual(len(after_delete.data), 0)
 
     def test_translation_invalidates_cache(self):
         from .models import CompanyTranslation

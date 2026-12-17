@@ -129,7 +129,7 @@ class ApplicationCacheRateLimitTests(APITestCase):
     def test_users_do_not_share_cache(self):
         self.client.force_authenticate(user=self.job_seeker)
         seeker_response = self.client.get("/api/applications/")
-        self.assertEqual(len(seeker_response.data["results"]), 1)
+        self.assertEqual(len(seeker_response.data), 1)
 
         other = get_user_model().objects.create_user(
             username="cache_other",
@@ -141,7 +141,7 @@ class ApplicationCacheRateLimitTests(APITestCase):
         other_response = self.client.get("/api/applications/")
 
         self.assertEqual(other_response["X-Cache"], "MISS")
-        self.assertEqual(len(other_response.data["results"]), 0)
+        self.assertEqual(len(other_response.data), 0)
 
     def test_create_rate_limit_returns_429(self):
         self.client.force_authenticate(user=self.job_seeker)

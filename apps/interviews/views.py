@@ -2,26 +2,22 @@ from types import SimpleNamespace
 
 from django.db import transaction
 from django.utils import timezone
-from rest_framework import status, viewsets, serializers
+from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
-from apps.applications.models import Application
 from apps.users.models import Role
 from base.pagination import CustomPageNumberPagination
 from settings.rate_limit import rate_limit
-from settings.language import UserLanguageMixin
 
 from .cache_utils import DETAIL_TTL, LIST_TTL, InterviewCacheMixin
 from .messages import translate
 from .models import Interview, InterviewFeedBack
 from .serializers import (
     InterviewSerializer,
-    InterviewReadSerializer,
     InterviewFeedbackSerializer,
     InterviewFeedbackManageSerializer,
-    InterviewFeedbackManageReadSerializer,
 )
 from .permissions import (
     IsEmployer,
@@ -30,11 +26,7 @@ from .permissions import (
     IsInterviewParticipant,
     is_interview_employer,
 )
-from .services import (
-    SCHEDULABLE_STATUSES,
-    interview_start_datetime,
-    mark_applications_interview,
-)
+from .services import mark_applications_interview, interview_start_datetime
 from .tasks import (
     notify_interview_cancelled,
     notify_interview_rescheduled,
@@ -43,20 +35,8 @@ from .tasks import (
 )
 
 
-class InterviewQuerySerializer(serializers.Serializer):
-    status = serializers.ChoiceField(choices=Interview.Status.choices, required=False)
-    type = serializers.ChoiceField(choices=Interview.Type.choices, required=False)
-    date = serializers.DateField(required=False)
-    application = serializers.UUIDField(required=False)
-
-
-class InterviewViewSet(UserLanguageMixin, InterviewCacheMixin, viewsets.ModelViewSet):
+class InterviewViewSet(InterviewCacheMixin, viewsets.ModelViewSet):
     serializer_class = InterviewSerializer
-
-    def get_serializer_class(self):
-        if self.action in ("list", "retrieve"):
-            return InterviewReadSerializer
-        return InterviewSerializer
     pagination_class = CustomPageNumberPagination
     http_method_names = [
         "get", "post", "put", "patch", "delete", "head", "options"
@@ -69,16 +49,13 @@ class InterviewViewSet(UserLanguageMixin, InterviewCacheMixin, viewsets.ModelVie
             "feedback",
         )
 
-        if not user.is_staff:
-            if user.role == Role.EMPLOYER:
-                qs = qs.filter(application__vacancy__company__owner=user)
-            else:
-                qs = qs.filter(application__user=user)
-        if self.action == "list":
-            filters = InterviewQuerySerializer(data=self.request.query_params.dict())
-            filters.is_valid(raise_exception=True)
-            qs = qs.filter(**filters.validated_data)
-        return qs
+        if user.is_staff:
+            return qs
+
+        if user.role == Role.EMPLOYER:
+            return qs.filter(application__vacancy__company__owner=user)
+
+        return qs.filter(application__user=user)
 
     def get_permissions(self):
         if self.action in ("list", "retrieve"):
@@ -111,7 +88,6 @@ class InterviewViewSet(UserLanguageMixin, InterviewCacheMixin, viewsets.ModelVie
 
     @rate_limit(limit=300, period=3600, scope="interview-detail")
     def retrieve(self, request, *args, **kwargs):
-        self.get_object()
         key = self.interview_cache_key("detail", kwargs.get("pk"))
         return self.cache_response(
             key,
@@ -135,12 +111,8 @@ class InterviewViewSet(UserLanguageMixin, InterviewCacheMixin, viewsets.ModelVie
     def destroy(self, request, *args, **kwargs):
         return super().destroy(request, *args, **kwargs)
 
-    @transaction.atomic
     def perform_create(self, serializer):
         application = serializer.validated_data["application"]
-        application = Application.objects.select_for_update().get(pk=application.pk)
-        if application.status not in SCHEDULABLE_STATUSES:
-            raise ValidationError({"application": translate(self.request, "not_shortlisted")})
 
         if not is_interview_employer(
             self.request.user,
@@ -150,7 +122,7 @@ class InterviewViewSet(UserLanguageMixin, InterviewCacheMixin, viewsets.ModelVie
                 translate(self.request, "schedule_own_only")
             )
 
-        interview = serializer.save(application=application)
+        interview = serializer.save()
         mark_applications_interview(
             interview.application,
             self.request.user,
@@ -260,15 +232,10 @@ class InterviewViewSet(UserLanguageMixin, InterviewCacheMixin, viewsets.ModelVie
             return Response(self.get_serializer(interview).data)
 
 
-class InterviewFeedbackViewSet(UserLanguageMixin, viewsets.ModelViewSet):
+class InterviewFeedbackViewSet(viewsets.ModelViewSet):
     """CRUD for interview results, only the emplyer owns the vacancy."""
 
     serializer_class = InterviewFeedbackManageSerializer
-
-    def get_serializer_class(self):
-        if self.action in ("list", "retrieve"):
-            return InterviewFeedbackManageReadSerializer
-        return InterviewFeedbackManageSerializer
     pagination_class = CustomPageNumberPagination
     permission_classes = [IsEmployer]
     http_method_names = [

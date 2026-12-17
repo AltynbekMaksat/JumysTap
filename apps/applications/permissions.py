@@ -60,38 +60,39 @@ class ApplicationPermission(BasePermission):
         if not user.is_authenticated:
             return False
         if view.action == "create":
-            self.message = t("apply_seekers_only")
+            self.message = "Only job seekers can apply for vacancies"
             return is_job_seeker(user)
         return True
 
     def has_object_permission(self, request, view, obj) -> bool:
         user = request.user
         if request.method in SAFE_METHODS:
-            self.message = t("no_access_application")
+            self.message = "You do not have access to this application"
             return (
                 obj.user_id == user.pk
                 or owns_vacancy(user, obj)
                 or user.is_staff
             )
         if obj.user_id != user.pk:
-            self.message = t("applicant_only")
+            self.message = "Only the applicant can change this application"
             return False
         if view.action == "destroy":
             self.message = (
-                t("cannot_withdraw")
+                "You cannot withdraw an application after an interview "
+                "or a final decision"
             )
             return obj.status in WITHDRAWABLE_STATUSES
-        self.message = t("edit_before_viewed")
+        self.message = "You can edit the application only before it is viewed"
         return obj.status in EDITABLE_STATUSES
 
 
 class CanChangeApplicationStatus(BasePermission):
     def has_permission(self, request, view) -> bool:
-        self.message = t("status_employers_only")
+        self.message = "Only employers can change application status"
         return is_employer(request.user)
 
     def has_object_permission(self, request, view, obj) -> bool:
         self.message = (
-            t("status_vacancy_owner_only")
+            "Only the vacancy owner can change the application status"
         )
         return owns_vacancy(request.user, obj)

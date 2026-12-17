@@ -1,7 +1,6 @@
 from typing import Any, ClassVar
 
 from rest_framework import serializers
-from django.utils.translation import gettext as _
 
 from .language import get_requested_language, translate_message
 from .models import JobCategory, JobCategoryTranslation, Vacancy, VacancyTranslation
@@ -180,11 +179,6 @@ class VacancyWriteSerializer(serializers.ModelSerializer):
             "expires_at",
         ]
         read_only_fields: ClassVar[list[str]] = ["id"]
-
-    def validate_company(self, company):
-        if self.instance is not None and company.pk != self.instance.company_id:
-            raise serializers.ValidationError(_("The company of an existing vacancy cannot be changed."))
-        return company
 
     def validate_title(self, value: str) -> str:
         value = value.strip()

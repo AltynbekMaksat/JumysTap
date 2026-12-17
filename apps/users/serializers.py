@@ -1,8 +1,6 @@
 
 import re
 
-from django.utils.translation import gettext as _
-
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
@@ -40,7 +38,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError(
-                _("A user with this email already exists.")
+                "A user with this email already exists."
             )
 
         return value
@@ -50,7 +48,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {
                     "password_confirmation": (
-                        _("Passwords do not match.")
+                        "Passwords do not match."
                     )
                 }
             )
@@ -85,7 +83,6 @@ class UserSerializer(serializers.ModelSerializer):
         )
         read_only_fields = (
             "id",
-            "role",
             "created_at",
             "updated_at",
         )
@@ -100,7 +97,7 @@ class UserSerializer(serializers.ModelSerializer):
 
         if queryset.exists():
             raise serializers.ValidationError(
-                _("A user with this email already exists.")
+                "A user with this email already exists."
             )
 
         return value
@@ -130,7 +127,7 @@ class JobSeekerProfileSerializer(serializers.ModelSerializer):
 
         if not re.fullmatch(r"\+7\d{10}", value):
             raise serializers.ValidationError(
-                _("Enter a valid phone number in format +7XXXXXXXXXX.")
+                "Enter a valid phone number in format +7XXXXXXXXXX."
             )
 
         return value
@@ -140,13 +137,3 @@ class JobSeekerProfileSerializer(serializers.ModelSerializer):
 
     def validate_bio(self, value):
         return value.strip()
-
-
-class UserReadSerializer(UserSerializer):
-    class Meta(UserSerializer.Meta):
-        read_only_fields = UserSerializer.Meta.fields
-
-
-class JobSeekerProfileReadSerializer(JobSeekerProfileSerializer):
-    class Meta(JobSeekerProfileSerializer.Meta):
-        read_only_fields = JobSeekerProfileSerializer.Meta.fields

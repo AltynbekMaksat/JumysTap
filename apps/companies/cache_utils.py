@@ -1,16 +1,31 @@
-from base.cache import bump_version as _increment_version, get_version, namespaced_key
+import hashlib
 
 from django.conf import settings
+from django.core.cache import cache
 
 COMPANY_TTL = getattr(settings, "COMPANY_CACHE_TIMEOUT", 300)
 REVIEW_TTL = getattr(settings, "COMPANY_REVIEW_CACHE_TIMEOUT", 120)
 
 
-make_cache_key = namespaced_key('companies')
+def make_cache_key(prefix, *parts):
+    raw = ":".join(str(part) for part in parts)
+    digest = hashlib.sha256(raw.encode()).hexdigest()[:20]
+    return f"companies:{prefix}:{digest}"
+
 
 def get_cache_version(company_id):
     key = f"companies:version:{company_id}"
-    return get_version(key)
+    cache.add(key, 1, timeout=None)
+    return cache.get(key, 1)
+
+
+def _increment_version(key):
+    cache.add(key, 1, timeout=None)
+    try:
+        return cache.incr(key)
+    except ValueError:
+        cache.add(key, 1, timeout=None)
+        return cache.incr(key)
 
 
 def invalidate_company_cache(company_id):

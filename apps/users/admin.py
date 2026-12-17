@@ -15,15 +15,15 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
         "date_joined",
     )
 
-    list_filter = ("role", "preferred_language", "is_active", "is_staff")
+    list_filter = ("role", "is_active", "is_staff")
     search_fields = ("username", "email", "first_name", "last_name")
 
     fieldsets = BaseUserAdmin.fieldsets + (
-        ("JumysTap", {"fields": ("role", "preferred_language")}),
+        ("JumysTap", {"fields": ("role",)}),
     )
 
     add_fieldsets = BaseUserAdmin.add_fieldsets + (
-        ("JumysTap", {"fields": ("email", "role", "preferred_language")}),
+        ("JumysTap", {"fields": ("email", "role")}),
     )
 
 

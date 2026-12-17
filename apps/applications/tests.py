@@ -61,7 +61,7 @@ class ResumeCRUDTests(APITestCase):
         response = self.client.get("/api/resumes/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.data["results"]), 1)
+        self.assertEqual(len(response.data), 1)
 
     def test_resume_detail(self) -> None:
         self.client.force_authenticate(user=self.job_seeker)
@@ -191,7 +191,7 @@ class ApplicationCRUDTests(APITestCase):
         response = self.client.get("/api/applications/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.data["results"]), 1)
+        self.assertEqual(len(response.data), 1)
 
     def test_application_detail(self) -> None:
         self.client.force_authenticate(user=self.job_seeker)

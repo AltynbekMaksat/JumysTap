@@ -158,14 +158,5 @@ class InterviewSerializer(TranslatedErrorsMixin, serializers.ModelSerializer):
         if not is_staff_side:
             data.pop("feedback", None)
         return data
-
-
-
-class InterviewReadSerializer(InterviewSerializer):
-    class Meta(InterviewSerializer.Meta):
-        read_only_fields = InterviewSerializer.Meta.fields
-
-
-class InterviewFeedbackManageReadSerializer(InterviewFeedbackManageSerializer):
-    class Meta(InterviewFeedbackManageSerializer.Meta):
-        read_only_fields = InterviewFeedbackManageSerializer.Meta.fields
+    
+                

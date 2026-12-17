@@ -1,4 +1,3 @@
-from settings.language import UserLanguageMixin
 from django.utils.translation import gettext_lazy as _
 from rest_framework import generics, status
 from rest_framework.exceptions import NotFound
@@ -11,8 +10,6 @@ from .serializers import (
     JobSeekerProfileSerializer,
     RegisterSerializer,
     UserSerializer,
-    UserReadSerializer,
-    JobSeekerProfileReadSerializer,
 )
 
 
@@ -22,28 +19,21 @@ class RegisterView(generics.CreateAPIView):
     permission_classes = [AllowAny]
 
 
-class UserMeView(UserLanguageMixin, generics.RetrieveUpdateDestroyAPIView):
+class UserMeView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = UserSerializer
-    permission_classes = [IsAuthenticated, IsOwnerOrAdmin]
-
-    def get_serializer_class(self):
-        return UserReadSerializer if self.request.method in ("GET", "HEAD") else UserSerializer
+    permission_classes = [IsAuthenticated]
 
     def get_object(self) -> User:
-        self.check_object_permissions(self.request, self.request.user)
         return self.request.user
 
 
-class JobSeekerProfileView(UserLanguageMixin, generics.GenericAPIView):
+class JobSeekerProfileView(generics.GenericAPIView):
     serializer_class = JobSeekerProfileSerializer
     permission_classes = [
         IsAuthenticated,
         IsJobSeeker,
         IsOwnerOrAdmin,
     ]
-
-    def get_serializer_class(self):
-        return JobSeekerProfileReadSerializer if self.request.method in ("GET", "HEAD") else JobSeekerProfileSerializer
 
     def get_profile(self) -> JobSeekerProfile:
         try:

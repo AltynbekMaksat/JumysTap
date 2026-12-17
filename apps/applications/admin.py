@@ -169,12 +169,3 @@ class ApplicationNotificationLogAdmin(ModelAdmin):
 
     def has_add_permission(self, request) -> bool:
         return False
-
-
-@admin.register(ResumeTranslation)
-class ResumeTranslationAdmin(ModelAdmin):
-    list_display = ("resume", "language", "title")
-    list_filter = ("language",)
-    search_fields = ("resume__title", "title", "summary")
-    list_select_related = ("resume",)
-    autocomplete_fields = ("resume",)

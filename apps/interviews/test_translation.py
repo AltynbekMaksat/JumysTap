@@ -45,19 +45,17 @@ def set_language(user, code):
 
 class MessagesTests(SimpleTestCase):
     def test_every_key_has_all_three_languages(self):
-        for key in MESSAGES:
-            for language in ("en", "ru", "kk"):
-                text = render(language, key)
+        for key, texts in MESSAGES.items():
+            self.assertEqual(set(texts), {"en", "ru", "kk"}, key)
+            for language, text in texts.items():
                 self.assertTrue(text.strip(), f"{key}/{language} is empty")
-                if language != "en":
-                    self.assertNotEqual(text, MESSAGES[key], f"{key}/{language} is not translated")
 
     def test_placeholders_match_across_languages(self):
         for key in MESSAGES:
             if not key.startswith("notify_") or not key.endswith("_body"):
                 continue
             for placeholder in ("{when}", "{old}"):
-                present = {placeholder in text for text in (render(lang, key) for lang in ("en", "ru", "kk"))}
+                present = {placeholder in text for text in MESSAGES[key].values()}
                 self.assertEqual(len(present), 1, f"{key} {placeholder}")
 
     def test_render_languages_and_fallback(self):

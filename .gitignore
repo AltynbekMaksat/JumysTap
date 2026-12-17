@@ -33,7 +33,3 @@ db.sqlite3
 # Django
 media/
 staticfiles/
-
-# Local generated files
-celerybeat-schedule.db
-test_results.txt
